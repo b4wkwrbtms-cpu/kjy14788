@@ -3,7 +3,8 @@
 #   꼴 b=말풍선(1~4줄) w=넓은 풍선(5~12줄) p=밝은 종이(13줄+) / 쪽 L·R / 색 0~5, 9=이름 모름
 #   표시 s=시작 e=끝 t=속마음 y=기도 i=종이 속 대사(is 시작·ie 끝)
 import json, re, os, sys, collections
-BOOKS = list(range(1, 18)) + [18, 27, 32, 38, 40, 41, 42, 43, 44, 66]
+NAR = set(list(range(1, 18)) + [18, 27, 32, 38, 40, 41, 42, 43, 44, 66])   # 이야기책: 말풍선 + 밝은 종이
+BOOKS = list(range(1, 67))   # 11-29 사용자: 적당히 오가는 대화는 어느 책이든 꼭 말풍선으로 → 나머지 책은 화자를 아는 짧은 대화만
 VERB = r'(말했다|말씀하셨다|대답했다|대답하셨다|물었다|물으셨다|외쳤다|소리쳤다|명령했다|명령하셨다|여쭈었다|전했다|부탁했다|기도했다|아뢰었다|꾸짖으셨다|간청했다|덧붙였다|외치셨다|이르셨다|부르짖었다|노래했다|빌었다|알렸다|보고했다|맹세했다|울부짖었다|고백했다|찬양했다|불렀다|부르셨다|지시했다|일렀다)\.$'
 FOLDV = r'(말했다|말씀하셨다|대답했다|대답하셨다|물었다|물으셨다)\.$'
 SUBJ = re.compile(r'(\S+?)(이|가|은|는|께서)(?=[ ,])')
@@ -97,6 +98,7 @@ def run(root, write=True):
                 who = info[-2]['who']; stat['주고받기로 읽은 대답'] += 1
             kind = 'p' if (n >= 13 or L[s][0] != L[e][0]) else ('w' if n >= 5 else 'b')
             sk = (l[3] if l and len(l) > 3 else '')
+            if b not in NAR and (kind == 'p' or not who): stat['다른 책: 긴 말씀·화자 모름(그대로 둠)'] += 1; continue
             info.append(dict(s=s, e=e, n=n, who=who, fold=fold, p=p, kind=kind, sk=sk, to=(l[2] if l and len(l) > 2 else ''), tag=(who if (fold or not narr_names) else None)))
         # 4) 장마다 쪽·색
         bych = collections.defaultdict(list)
@@ -149,7 +151,7 @@ def run(root, write=True):
             if code[m]: per[c][n][k] = code[m]
         for c, cx in X.items():
             if not isinstance(cx, dict) or not c.isdigit(): continue
-            cx.pop('dg', None); cx.pop('dq', None)
+            cx.pop('dg', None); cx.pop('dq', None); cx.pop('dgh', None)
             ci = int(c)
             if ci in per:
                 dg = {}
@@ -158,6 +160,7 @@ def run(root, write=True):
                     for k, v in d.items(): arr[k] = v
                     dg[str(n)] = arr
                 cx['dg'] = dg
+                if b not in NAR: cx['dgh'] = 1
             m0 = first.get(ci)
             if m0 is not None and m0 in tmap and tmap[m0]['s'] < m0:
                 t = tmap[m0]; sc, sn = L[t['s']][0], L[t['s']][1]

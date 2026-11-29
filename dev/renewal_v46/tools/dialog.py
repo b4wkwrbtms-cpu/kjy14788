@@ -3,8 +3,10 @@
 #   꼴 b=말풍선(1~4줄) w=넓은 풍선(5~12줄) p=밝은 종이(13줄+) / 쪽 L·R / 색 0~5, 9=이름 모름
 #   표시 s=시작 e=끝 t=속마음 y=기도 i=종이 속 대사(is 시작·ie 끝)
 import json, re, os, sys, collections
-NAR = set(list(range(1, 18)) + [18, 27, 32, 38, 40, 41, 42, 43, 44, 66])   # 이야기책: 말풍선 + 밝은 종이
-BOOKS = list(range(1, 67))   # 11-29 사용자: 적당히 오가는 대화는 어느 책이든 꼭 말풍선으로 → 나머지 책은 화자를 아는 짧은 대화만
+NAR = set(list(range(1, 18)) + [40, 41, 42, 43, 44, 66])   # 11-29 최종안: 이야기책 23권에만 적용
+BOOKS = sorted(NAR)
+FIXLOG = []
+APPROVED = json.load(open('/home/claude/renewal/notes5/sp_fix_approved.json'))
 VERB = r'(말했다|말씀하셨다|대답했다|대답하셨다|물었다|물으셨다|외쳤다|소리쳤다|명령했다|명령하셨다|여쭈었다|전했다|부탁했다|기도했다|아뢰었다|꾸짖으셨다|간청했다|덧붙였다|외치셨다|이르셨다|부르짖었다|노래했다|빌었다|알렸다|보고했다|맹세했다|울부짖었다|고백했다|찬양했다|불렀다|부르셨다|지시했다|일렀다)\.$'
 FOLDV = r'(말했다|말씀하셨다|대답했다|대답하셨다|물었다|물으셨다)\.$'
 SUBJ = re.compile(r'(\S+?)(이|가|은|는|께서)(?=[ ,])')
@@ -87,7 +89,10 @@ def run(root, write=True):
                 if g: who = g; narr_names = True
                 elif l: who = l[1]
             elif l: who = l[1]
-            if l and g and canon(g, b) != canon(l[1], b) and not (g in l[1] or l[1] in g): stat['서술이 표시를 이김'] += 1
+            if l and g and g in known and canon(g, b) != canon(l[1], b) and not (g in l[1] or l[1] in g):
+                # 서술의 주어와 표시가 다를 때: 직접 검토해 승인한 곳(sp_fix_approved.json)만 서술 쪽으로 바로잡고, 나머지는 표시가 더 구체적인 이름이라 그대로 쓴다
+                if [b, L[s][0], L[s][1], l[1], g] in APPROVED: stat['서술과 달라 바로잡은 표시'] += 1; l[1] = g
+                else: FIXLOG.append([b, L[s][0], L[s][1], l[1], g, L[p][3][:40]]); who = l[1]
             # 접기: 같은 절 안의 단순한 줄만, 이름을 알 때만
             if prev_is_narr and who and L[p][1] == L[s][1] and re.search(FOLDV, L[p][3]) and len(L[p][3]) <= 22 and \
                re.match(r'^(그러자 |그때 |그래서 |그리고 |그러나 |그러면서 )?(\S+ )?\S+(이|가|은|는|께서)( \S+(에게|께))?( 또| 다시)? \S+\.$', L[p][3]):
@@ -106,14 +111,15 @@ def run(root, write=True):
         carry = None
         for c in sorted(bych):
             side = {}; col = {}
-            alt = 1 if any(t['who'] and (canon(t['who'], b) in ('하나님', '예수님') or t['who'] in DIV) for t in bych[c]) else 0
+            hasdiv = any(t['who'] and (canon(t['who'], b) in ('하나님', '예수님') or t['who'] in DIV) for t in bych[c]); alt = 0
             for t in bych[c]:
                 if not t['who']: t['side'] = 'L'; t['col'] = 9; continue
                 idn = canon(t['who'], b)
                 if idn not in side:
                     if idn in ('하나님', '예수님') or t['who'] in DIV: side[idn] = 'L'; col[idn] = 0
                     else:
-                        side[idn] = 'L' if alt % 2 == 0 else 'R'
+                        # 최종안: 처음 말한 사람 왼쪽, 받는 사람 오른쪽, 그 밖은 왼쪽 (하나님·예수님이 있으면 그분이 왼쪽, 첫 사람이 오른쪽)
+                        side[idn] = ('R' if alt == 0 else 'L') if hasdiv else ('L' if alt != 1 else 'R')
                         alt += 1; col[idn] = 1 + (len([1 for v in col.values() if v]) % 5)
                 t['side'] = side[idn]; t['col'] = col[idn]
         # 5) 줄 부호
@@ -166,6 +172,7 @@ def run(root, write=True):
                 t = tmap[m0]; sc, sn = L[t['s']][0], L[t['s']][1]
                 cx['dq'] = [t['who'] or '', f'{sc}:{sn}', t['col']]; stat['말씀 한가운데서 시작하는 장'] += 1
         if write: json.dump(X, open(xp, 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(FIXLOG, open('/home/claude/renewal/notes5/sp_fixlog_rest.json', 'w'), ensure_ascii=False, indent=0)
     return stat
 if __name__ == '__main__':
     print(dict(run(sys.argv[1] if len(sys.argv) > 1 else '/home/claude/kjy14788/bible', write='--dry' not in sys.argv)))

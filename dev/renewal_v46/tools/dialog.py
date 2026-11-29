@@ -45,12 +45,14 @@ def run(root, write=True):
         while i < N:
             t = L[i][3]
             if t.startswith('“'):
-                d = 0; j = i
+                d = 0; sd = 0; j = i; broken = False
                 while j < N:
-                    d += L[j][3].count('“') - L[j][3].count('”')
+                    # 대사가 열린 채로(작은따옴표 밖에서) 새 큰따옴표 줄이 또 시작하면 닫는 따옴표가 빠진 것 → 이 구간은 그대로 둔다
+                    if j > i and d == 1 and sd <= 0 and L[j][3].startswith('“'): broken = True; break
+                    d += L[j][3].count('“') - L[j][3].count('”'); sd += L[j][3].count('‘') - L[j][3].count('’')
                     if d <= 0: break
                     j += 1
-                if j >= N: break
+                if broken or j >= N: stat['따옴표 짝 안 맞음(그대로 둠)'] += 1; i += 1; continue
                 clean = L[j][3].endswith('”') and all(not (L[m][3].startswith('“') and m > i and False) for m in range(i, j + 1))
                 if j - i > 400: i += 1; continue
                 turns.append([i, j, clean]); i = j + 1

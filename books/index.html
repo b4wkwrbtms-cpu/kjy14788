@@ -550,7 +550,7 @@ p.vk-legend { font-size: .78em; opacity: .8; margin-top: 1.2em; line-height: 1.9
    데이터: ../bible/sm.json · ../bible/smt/*.json · ../bible/smv.json · ../bible/krv · ../bible/mz
    켈러 원고는 저장소에 없음 → 앱에 잠긴 채 들어 있는 kp.bin을 열쇠말로 열거나 고른 팩 파일을 이 폰에만 둠
    ===================================================================== */
-const VER = "1.5";
+const VER = "1.6";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1415,7 +1415,7 @@ function bibDocHtml(d) {
         const lns = String(mzCh.v[n - 1] || "").split("\n").map((t, k) => ({ sup: /^\s*〔.*〕\s*$/.test(t), h: (labs[k] ? spLabel(labs[k]) : "") + glWrap(markLine(t, lin[n], links, done)) }));
         const r = dgLines(lns, dgc, num); ls = r.h; ppn = r.open; inpp = /^p..[ty]?(?!s)/.test(dgc[0] || "");
       } else ls = String(mzCh.v[n - 1] || "").split("\n").map((t, k) => { const sup = /^\s*〔.*〕\s*$/.test(t); return `${labs[k] ? spLabel(labs[k]) : ""}<span class="ln${sup ? " sup-t" : ""}">${k === 0 ? num : ""}${glWrap(markLine(t, lin[n], links, done))}</span>`; }).join("");
-      h += (heads[n] ? `<h2 class="b-h${inpp ? " in-pp" : ""}">${esc(heads[n])}</h2>` : "") + `<p class="mz${x && x.dg && o.sp ? " dgm" : ""}${ppn ? " ppn" : ""}" data-pi="v${n}">${ls}</p>`;
+      h += (heads[n] ? `<h2 class="b-h${inpp ? " in-pp" : ""}">${esc(heads[n])}</h2>` : "") + `<p class="mz${x && x.dg && o.sp && (!x.dgh || (dgc && dgc.length)) ? " dgm" : ""}${ppn ? " ppn" : ""}" data-pi="v${n}">${ls}</p>`;
     } else h += `<p class="kv" data-pi="v${n}">${num}${markLine(String(kv[n - 1] || ""), lin[n], null, done)}</p>`;
   }
   if (x && x.one) h += `<p class="b-one">${esc(x.one)}</p>`;

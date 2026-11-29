@@ -390,6 +390,39 @@ mark.hl.has-note { border-bottom: 1.5px dotted var(--acc); }
 .r-col sup.vn-t.sm { color: var(--acc); font-weight: 800; } .r-col sup.vn-t.sm::after { content: "•"; }
 .r-col h2.b-h { margin: 1.7em 0 .6em; font-size: 1.02em; font-weight: 600; line-height: 1.5; color: var(--acc); break-after: avoid; }
 .r-col h2.b-h::before { content: ""; display: block; width: 26px; height: 1.5px; background: var(--acc); margin: 0 0 .5em; opacity: .7; }
+/* 11-29 대화 표시: 짧은 대화는 좌우 말풍선, 긴 말씀은 밝은 종이 (자료 x.dg) */
+.thm { --pap: #fdfaf4; --q0: #8a5a12; --q1: #2f5d86; --q2: #4a6238; --q3: #6a4470; --q4: #2a6b66; --q5: #8a3f3f; --q9: #77706a; --qmix: 9%; }
+.thm.th-sepia { --pap: #f7efdc; }
+.thm.th-gray { --pap: #33373f; } .thm.th-night { --pap: #0f0f0f; } .thm.th-warm { --pap: #1c150e; }
+.thm.th-gray, .thm.th-night, .thm.th-warm { --q0: #d8b86a; --q1: #8fb4e6; --q2: #a6c48a; --q3: #c4a2d6; --q4: #7fc8c0; --q5: #e09a9a; --q9: #8f939b; --qmix: 14%; }
+.mode-scroll .r-col { --bleed: var(--mg, 24px); }
+.r-col .dq.c0 { --c: var(--q0); } .r-col .dq.c1 { --c: var(--q1); } .r-col .dq.c2 { --c: var(--q2); } .r-col .dq.c3 { --c: var(--q3); } .r-col .dq.c4 { --c: var(--q4); } .r-col .dq.c5 { --c: var(--q5); } .r-col .dq.c9 { --c: var(--q9); }
+.r-col p.mz.dgm .sp-lab, .r-col p.mz .ln.dh { display: none; }
+.r-col .pgl { font-size: .74em; color: var(--mut); white-space: nowrap; margin-left: .06em; }
+.r-col .dq.b, .r-col .dq.w { display: flex; flex-direction: column; position: relative; width: fit-content; max-width: 88%; margin: .5em 0 .75em; padding: .38em .8em .44em; border-radius: 14px; background: color-mix(in srgb, var(--c) var(--qmix), var(--bg)); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.r-col .dq.w { width: auto; max-width: none; }
+.r-col .dq.R { margin-left: auto; }
+.r-col .dq.b .ln:last-child, .r-col .dq.w .ln:last-child { margin-bottom: 0; }
+.r-col .dq[data-nm].b, .r-col .dq[data-nm].w { margin-top: 1.75em; }
+.r-col .dq[data-nm].b::before, .r-col .dq[data-nm].w::before { content: attr(data-nm); position: absolute; top: -1.75em; font: 700 .62em/1.6 var(--ui); color: var(--c); white-space: nowrap; }
+.r-col .dq.L::before { left: .5em; } .r-col .dq.R::before { right: .5em; }
+.r-col .dq.L.s { border-top-left-radius: 3px; } .r-col .dq.R.s { border-top-right-radius: 3px; }
+.r-col .dq.b:not(.s), .r-col .dq.w:not(.s) { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: 0; }
+.r-col .dq.b:not(.e), .r-col .dq.w:not(.e) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
+.r-col .dq.th { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 40%, var(--bg)); }
+.r-col p.mz.ppn { margin-bottom: 0; } .r-col p.mz.ppn > .dq:last-child { padding-bottom: 1em; }
+.r-col .dq.p { display: block; margin: 0 calc(-1 * var(--bleed, 24px)); padding: 0 var(--bleed, 24px); background: var(--pap); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.r-col .dq.p.s { margin-top: 1.2em; border-top: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); }
+.r-col .dq.p.e { padding-bottom: .7em; margin-bottom: 1.3em; border-bottom: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); }
+.r-col .pq-h { display: flex; align-items: center; gap: .7em; padding: 1.05em 0 1.1em; font: 400 .68em/1 var(--ff); color: var(--mut); }
+.r-col .pq-h i { font-style: normal; } .r-col .pq-h i::before { content: attr(data-t); }
+.r-col .pq-h i:first-child { color: var(--c); font-weight: 700; letter-spacing: .03em; }
+.r-col .pq-h i.r { flex: 1; height: 1px; background: color-mix(in srgb, var(--c) 28%, var(--line)); }
+.r-col .dq.i { display: block; width: fit-content; max-width: 92%; margin: .35em 0 .55em; padding: .3em .75em .36em; border-radius: 3px 13px 13px 13px; background: color-mix(in srgb, var(--q9) 10%, var(--pap)); }
+.r-col .dq.i .ln:last-child { margin-bottom: 0; }
+.r-col h2.b-h.in-pp { background: var(--pap); margin: 0 calc(-1 * var(--bleed, 24px)); padding: 1.5em var(--bleed, 24px) .6em; }
+.r-col .d-run { margin: .5em 0 0; font: 400 .74em/1.5 var(--ff); color: var(--mut); } .r-col .d-run b { font-weight: 700; }
+.r-col .d-run.c0 b { color: var(--q0); } .r-col .d-run.c1 b { color: var(--q1); } .r-col .d-run.c2 b { color: var(--q2); } .r-col .d-run.c3 b { color: var(--q3); } .r-col .d-run.c4 b { color: var(--q4); } .r-col .d-run.c5 b { color: var(--q5); }
 .r-col .sp-lab { display: block; font: .68em/1.35 var(--ui); color: var(--mut); margin: .7em 0 .15em; }
 .r-col p.mz .sp-lab:first-child { margin-top: 0; }
 .r-col .sp-lab b { color: var(--acc); font-weight: 700; }
@@ -517,7 +550,7 @@ p.vk-legend { font-size: .78em; opacity: .8; margin-top: 1.2em; line-height: 1.9
    데이터: ../bible/sm.json · ../bible/smt/*.json · ../bible/smv.json · ../bible/krv · ../bible/mz
    켈러 원고는 저장소에 없음 → 앱에 잠긴 채 들어 있는 kp.bin을 열쇠말로 열거나 고른 팩 파일을 이 폰에만 둠
    ===================================================================== */
-const VER = "1.4";
+const VER = "1.5";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
@@ -991,7 +1024,7 @@ function layout() {
     const fs = S.look.fs * (parseFloat(getComputedStyle($("reader")).getPropertyValue("--fk")) || 1);
     const colW0 = Math.min(w - 2 * mg, Math.round(fs * 34));
     const side = Math.floor((w - colW0) / 2), colW = w - 2 * side;
-    c.style.cssText = `height:${h}px;padding:14px ${side}px 10px;column-width:${colW}px;column-gap:${2 * side}px;column-fill:auto;width:${w}px;box-sizing:border-box;`;
+    c.style.cssText = `height:${h}px;padding:14px ${side}px 10px;column-width:${colW}px;column-gap:${2 * side}px;column-fill:auto;width:${w}px;box-sizing:border-box;--bleed:${side}px;`;
     R.w = w; R.side = side; R.mode = "page"; countPages();
   } else { c.style.cssText = ""; R.w = 0; R.pages = 1; R.mode = "scroll"; $("pgEnd").style.left = "0px"; }
 }
@@ -1302,6 +1335,37 @@ function markLine(text, linNames, links, done) {
   out.forEach(s => { html += esc(text.slice(p, s.a)); const t = esc(text.slice(s.a, s.z)); html += s.id ? `<a class="nl ${NK[s.k] ? NK[s.k][1] : ""}${s.lin ? " lin" : ""}" data-nt="${esc(s.id)}" role="button" tabindex="0">${t}</a>` : `<u class="lin">${t}</u>`; p = s.z; });
   return html + esc(text.slice(p));
 }
+function glWrap(h) { return h.split(/(<[^>]+>)/).map(x => x[0] === "<" ? x : x.replace(/\(([^()]{1,24})\)/g, '<span class="pgl">($1)</span>')).join(""); }
+/* 11-29 대화 표시: 줄 부호(x.dg)대로 말풍선·밝은 종이로 묶는다. 이름표는 data 속성으로만 넣어 본문 글자 수가 달라지지 않게 한다. */
+function dgLines(lns, cs, num) {
+  const RE = /^([bwp])([LR])(\d)([ty]?)(s?)(e?)(is|i)?(ie)?(?:\|([^|]*))?(?:\|(.*))?$/;
+  let out = "", grp = null, inn = false, numDone = false, open = false;
+  const close = () => { if (inn) { out += "</span>"; inn = false; } if (grp) { out += "</span>"; grp = null; } };
+  lns.forEach((ln, k) => {
+    const code = cs[k] || "";
+    if (code === "h") { out += `<span class="ln dh">${ln.h}</span>`; return; }
+    const nm = numDone ? "" : num; numDone = true;
+    const body = `<span class="ln${ln.sup ? " sup-t" : ""}">${nm}${ln.h}</span>`;
+    const m = RE.exec(code);
+    if (!m) { close(); out += body; open = false; return; }
+    const [, kind, side, col, ty, st, en, i1, i2, who, to] = m;
+    if (!grp || st) {
+      close();
+      const tag = who ? who + (ty === "y" ? " · 기도" : ty === "t" ? " · 속마음" : "") : (ty === "y" ? "기도" : ty === "t" ? "속마음" : "");
+      let hasE = !!en; for (let j = k + 1; !hasE && j < cs.length; j++) { const q = RE.exec(cs[j] || ""); if (!q || q[5]) break; if (q[6]) hasE = true; }
+      out += `<span class="dq ${kind} ${side} c${col}${st ? " s" : ""}${hasE ? " e" : ""}${ty === "t" ? " th" : ""}"${kind !== "p" && st && tag ? ` data-nm="${esc(tag)}"` : ""}>`;
+      if (kind === "p" && st && tag) out += `<span class="pq-h" aria-hidden="true"><i data-t="${esc(tag)}"></i><i class="r"></i>${to ? `<i data-t="${esc(to)}에게"></i>` : ""}</span>`;
+      grp = kind;
+    }
+    if (i1 === "is") { if (inn) out += "</span>"; out += '<span class="dq i">'; inn = true; }
+    out += body;
+    if (i2 && inn) { out += "</span>"; inn = false; }
+    open = !en;
+    if (en) close();
+  });
+  close();
+  return { h: out, open };
+}
 function spLabel(l) {
   const [, who, to, kind, kt] = l; let h = `<span class="sp-lab"><b>${esc(who)}</b>`;
   if (kind === "thought") h += ` <i>속마음</i>`;
@@ -1323,7 +1387,7 @@ function bibDocHtml(d) {
   const x = xChap(b, c), lin = linOf(b, c, ver), anyLin = Object.keys(lin).length > 0, sv = smvOf(b, c), done = new Set();
   R.bver = ver; R.opened = R.opened || {};
   const nv = showMz ? mzCh.v.length : kv.length; d.len = bibLen(b, c, ver) || 1500;
-  let h = `<header class="d-head"><p class="d-kick">${b < 39 ? "구약" : "신약"} · ${esc(BIB[b][0])} · ${showMz ? "20대 말투" : "개역한글"}</p><h1 class="d-t">${esc(BIB[b][0])} ${c}장</h1>${x && x.t ? `<p class="d-sub">${esc(x.t)}</p>` : ""}<p class="d-meta">${nv}절 · 약 ${mins(d.len)}분</p></header>`;
+  let h = `<header class="d-head"><p class="d-kick">${b < 39 ? "구약" : "신약"} · ${esc(BIB[b][0])} · ${showMz ? "20대 말투" : "개역한글"}</p><h1 class="d-t">${esc(BIB[b][0])} ${c}장</h1>${x && x.t ? `<p class="d-sub">${esc(x.t)}</p>` : ""}${showMz && o.sp && x && x.dq && x.dq[0] ? `<p class="d-run c${x.dq[2]}"><b>${esc(x.dq[0])}</b>의 말씀이 ${esc(x.dq[1])}부터 이어지고 있어요</p>` : ""}<p class="d-meta">${nv}절 · 약 ${mins(d.len)}분</p></header>`;
   h += `<div class="b-ver" role="group" aria-label="번역"><button type="button" data-bv="mz" aria-pressed="${o.ver === "mz"}">20대 말투</button><button type="button" data-bv="krv" aria-pressed="${o.ver === "krv"}">개역한글</button><button type="button" data-bopen="1">보기 설정</button></div>`;
   if (x && ((x.g && x.g.length) || x.q)) h += `<div class="b-cx">${(x.g || []).map(g => `<p>${esc(g)}</p>`).join("")}${x.q ? `<p class="b-q">${esc(x.q)}</p>` : ""}</div>`;
   const sms = smOfChap(b, c), nsv = sv && sv.v ? Object.keys(sv.v).length : 0;
@@ -1345,8 +1409,13 @@ function bibDocHtml(d) {
     if (showMz) {
       const labs = {}; if (o.sp && x && x.sp && x.sp[n]) x.sp[n].forEach(l => { if (!labs[l[0]]) labs[l[0]] = l; });
       const links = o.ln && x && x.ln ? x.ln[n] : null;
-      const ls = String(mzCh.v[n - 1] || "").split("\n").map((t, k) => { const sup = /^\s*〔.*〕\s*$/.test(t); return `${labs[k] ? spLabel(labs[k]) : ""}<span class="ln${sup ? " sup-t" : ""}">${k === 0 ? num : ""}${markLine(t, lin[n], links, done)}</span>`; }).join("");
-      h += (heads[n] ? `<h2 class="b-h">${esc(heads[n])}</h2>` : "") + `<p class="mz" data-pi="v${n}">${ls}</p>`;
+      const dgc = o.sp && x && x.dg ? (x.dg[n] || []) : null;
+      let ls, ppn = false, inpp = false;
+      if (dgc) {
+        const lns = String(mzCh.v[n - 1] || "").split("\n").map((t, k) => ({ sup: /^\s*〔.*〕\s*$/.test(t), h: (labs[k] ? spLabel(labs[k]) : "") + glWrap(markLine(t, lin[n], links, done)) }));
+        const r = dgLines(lns, dgc, num); ls = r.h; ppn = r.open; inpp = /^p..[ty]?(?!s)/.test(dgc[0] || "");
+      } else ls = String(mzCh.v[n - 1] || "").split("\n").map((t, k) => { const sup = /^\s*〔.*〕\s*$/.test(t); return `${labs[k] ? spLabel(labs[k]) : ""}<span class="ln${sup ? " sup-t" : ""}">${k === 0 ? num : ""}${glWrap(markLine(t, lin[n], links, done))}</span>`; }).join("");
+      h += (heads[n] ? `<h2 class="b-h${inpp ? " in-pp" : ""}">${esc(heads[n])}</h2>` : "") + `<p class="mz${x && x.dg && o.sp ? " dgm" : ""}${ppn ? " ppn" : ""}" data-pi="v${n}">${ls}</p>`;
     } else h += `<p class="kv" data-pi="v${n}">${num}${markLine(String(kv[n - 1] || ""), lin[n], null, done)}</p>`;
   }
   if (x && x.one) h += `<p class="b-one">${esc(x.one)}</p>`;
@@ -1453,7 +1522,7 @@ function rebuildDoc() {
 function bibOptsHtml() {
   const o = bibOpt(), sg = (k, list) => `<div class="op-seg" role="group">${list.map(([v, l]) => `<button type="button" data-bk="${k}" data-bvv="${v}" aria-pressed="${String(o[k]) === String(v)}">${l}</button>`).join("")}</div>`;
   return `<div class="op-r"><span>성경 번역</span>${sg("ver", [["mz", "20대 말투"], ["krv", "개역한글"]])}</div>`
-    + `<div class="op-r"><span>대화 이름표</span>${sg("sp", [[true, "보기"], [false, "숨기기"]])}</div>`
+    + `<div class="op-r"><span>대화 말풍선</span>${sg("sp", [[true, "보기"], [false, "숨기기"]])}</div>`
     + `<div class="op-r"><span>해설 밑줄</span>${sg("ln", [[true, "보기"], [false, "숨기기"]])}</div>`
     + `<div class="op-r"><span>해설 색 구분</span>${sg("col", [[false, "한 색"], [true, "종류별"]])}</div>`
     + `<div class="op-r"><span>족보·율법 접기</span>${sg("flow", [[false, "펼쳐 두기"], [true, "접기"]])}</div>`

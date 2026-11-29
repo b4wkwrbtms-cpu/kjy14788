@@ -772,3 +772,8 @@ def _xclean(root):
     print('본문에 없는 옛 밑줄 지움', n)
 _xclean(f'{R0}/app/bible')
 _xfill(f'{R0}/app/bible')
+
+# ---------- 100) 11-29 대화 표시 자료(dg): 말풍선·밝은 종이 줄 부호를 x 파일에 넣는다 ----------
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location('dialog', f'{R0}/tools/dialog.py'); _dg = _iu.module_from_spec(_sp); _sp.loader.exec_module(_dg)
+print('대화 표시', dict(_dg.run(f'{R0}/app/bible')))

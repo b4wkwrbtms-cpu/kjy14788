@@ -9,6 +9,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.pathname.indexOf("/jubo/") >= 0) return;   // 주보 메이커(jubo/)도 자기 서비스워커가 맡음
   if (url.pathname.indexOf("/books/") >= 0) return;   // 설교 서가 앱(books/)은 자기 서비스워커가 맡음
+  if (url.pathname.indexOf("/single-maple/") >= 0) return;   // 싱글메이플(single-maple/)은 이 서비스워커가 건드리지 않음 (앱 화면 저장본을 덮어쓰지 않도록)
   const isFont = url.host === "fonts.googleapis.com" || url.host === "fonts.gstatic.com";
   if (url.origin === location.origin && (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/"))) {
     // 앱 화면: 새 버전 먼저, 안 되면 저장본

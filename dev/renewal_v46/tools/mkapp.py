@@ -818,6 +818,11 @@ if os.path.exists(f'{R0}/notes7/unlink.json'):
         if ln and ln.get(str(v)):
             k0 = len(ln[str(v)]); ln[str(v)] = [l for l in ln[str(v)] if l[0] != cid]; n_ul += k0 - len(ln[str(v)])
             if not ln[str(v)]: del ln[str(v)]
+for nid, o in LK3.items():   # 연결 카드에 kp 가 있으면(기존 카드가 이미 충분히 다루는 켈러 지점) 그 절도 주황
+    if not isinstance(o.get('kp'), dict) or not nid.startswith('sw-'): continue
+    X = _X7(o['b']); ch = X and X.get(str(o['c']))
+    if ch and any(l[0] == o['link'] for l in ch.get('ln', {}).get(str(o['v']), [])):
+        ch.setdefault('kp', {}).setdefault(str(o['v']), []).append(o['link']); n_kp += 1
 for nid, o in N3.items():
     kp = o.get('kp')
     if not isinstance(kp, dict) or not nid.startswith('sw-'): continue

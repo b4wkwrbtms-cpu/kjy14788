@@ -124,3 +124,11 @@
 - 12-06: IVP성경신학사전.pdf(1,224쪽, 486MB) 가져옴 → /home/claude/private/ivp/ivp.pdf (비공개, 저장소에 올리지 않음). PDF에 글자 층이 있어 pages/NNNN.txt로 쪽별 저장, 절→쪽 지도 verse_pages.json. 사용자 방침: 사전을 통째로 옮기지 않고 해설 카드에 내 말로 녹임(출처로 항목 이름). 남은 카드 r4c017~092 쓸 때 꾸러미에 사전 해당 쪽을 근거로 넣기. 항목 색인(차례 9~10쪽)은 아직. 컴퓨터 다운로드 폴더에 ivp_part1~3.bin, ivp_split.bat/.ps1 남아 있음(사용자가 지워도 됨).
 - 12-06 23시: 전권 훑기(시편 제외) 확정. 기준서 notes7/MASTER.md(프로젝트 문서 claude/66권_전권훑기_기준서.md에도 저장). 계획 notes7/plan.json 610묶음, 꾸러미 notes7/pk. 아직 작업자 안 돌림(사용자에게 기준 확인 후 시작). 이전 카드 작업 r4c017~은 이 훑기에 합침.
 - 12-06 23:05 사용자 '진행시켜': 전권 훑기 시작, sw0001~0005(창 1~10) Opus로 돌림. 장치: notes7/LESSONS.md(배운 것·피드백 누적), notes7/qa7.py(자동 점검), notes7/REPORTS.md. 한 차례 끝날 때마다 보고 모으고 LESSONS 갱신, 그다음 5묶음(sw0006~).
+
+## 12-06 밤: 전권 훑기 창 1~10장 반영(56p)
+- mkapp 새 단계: 2h2(notes7/gloss 괄호 풀이), 11 앞(notes7/norm.py 카드 꼴 바로잡기, notes7/done.json 에 든 묶음의 장만 sw- 카드 반영, _flex3 괄호 낀 낱말 밑줄), 99(notes7/unlink.json 연결 떼기 · x.kp 켈러 지점 · notes7/sp 대화 고침).
+- 묶음이 끝나 qa7 통과하면 notes7/done.json 에 id 를 더하고 배포한다.
+- 세 앱: sup.k-kp·i.vd.kp·a.nl.kp 주황(#e8730c), window.__kpS. 장 첫머리 범례에는 주황 설명이 아직 없음(절 번호 눌렀을 때 범례에만 있음).
+- 본문 고침(총괄 판단, rev4/out/zzzzzz_sw_gen01_10.jsonl): 창 1:6 나누어라, 5:1 하나님의 모습대로, 7:9 방주로 들어갔다, 2:19 땅에서(개역 '흙으로', 메모 있음). 그대로 둔 것: 톨레도트, 3:20, 3:23, 6:17, 7:1, 7:11, 8:3, 8:21, 10장 낱말들.
+- 기준서 13절(번역·말투 재검토 금지, 원어/개역은 총괄이 정하고 카드에 차이를 적음) 추가. 프로젝트 문서는 아직 옛 판.
+- 남은 것: 옛 본문을 인용하는 기존 카드(bg-people-010·013·011·129, gen-divine-grief, bg-things-025) 손보기, 밑줄 안 걸린 기존 카드(gen-bereshit, v24-gen-image, gen-ish-ishah, bg-people-001).

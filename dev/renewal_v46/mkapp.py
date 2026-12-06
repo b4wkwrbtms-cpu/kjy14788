@@ -236,6 +236,24 @@ for f in sorted(glob.glob(f'{R0}/rev4/out/*.jsonl')):
                     'was': o['old'].replace('\n', ' '), 'now': o['new'].replace('\n', ' '), 't': re.sub(r'^(문화어|뭉갬|고리|무게|장면):\s*', '', o.get('why', '')), 'alt': [], 'pick': ''}); r4_m += 1
         json.dump(j, open(p, 'w'), ensure_ascii=False)
 print('4차 원어 결 검토 반영', r4_ap, '흔적 메모', r4_m, '소제목', r4_h, '건너뜀', r4_sk)
+# ---------- 2h2) 12-06 전권 훑기 괄호 풀이(notes7/gloss): 낯선 말 뒤에 짧은 풀이를 괄호로 붙인다(이미 붙었으면 건너뜀) ----------
+g7_ap = g7_sk = 0
+for f in [f_ for f_ in sorted(glob.glob(f'{R0}/notes7/gloss/*.jsonl')) if os.path.basename(f_)[:-6] in set(json.load(open(f'{R0}/notes7/done.json')))]:
+    for l in open(f):
+        l = l.strip()
+        if not l: continue
+        try: o = json.loads(l); b, c, v = int(o['b']), int(o['c']), int(o['v']); tm = o['term'].strip(); gl = o['gloss'].strip()
+        except Exception: g7_sk += 1; continue
+        p = f'{B46}/{b:02d}/{c:03d}.json'
+        if not os.path.exists(p) or not tm or not gl or len(gl) > 24 or '(' in gl or '"' in gl: g7_sk += 1; continue
+        j = json.load(open(p))
+        if not (1 <= v <= len(j['v'])): g7_sk += 1; continue
+        t = j['v'][v - 1]; i = t.find(tm)
+        if i < 0: g7_sk += 1; continue
+        if t[i + len(tm):i + len(tm) + 1] == '(' or f'({gl})' in t: continue
+        j['v'][v - 1] = t[:i + len(tm)] + f'({gl})' + t[i + len(tm):]; g7_ap += 1
+        json.dump(j, open(p, 'w'), ensure_ascii=False)
+print('전권 훑기 괄호 풀이 반영', g7_ap, '건너뜀', g7_sk)
 # ---------- 2i) 11-24 개역한글과 달라진 곳 표시(rev4/marks) — 본문은 그대로, 절 번호 ✎ 메모만 ----------
 mk_n = mk_sk = 0
 for f in sorted(glob.glob(f'{R0}/rev4/marks/*.jsonl')):
@@ -547,30 +565,44 @@ print('13~66 links', sum(lnk.values()), 'terms', len(lnk), 'books', len(used13),
 json.dump(dict(lnk.most_common()), open(f'{R0}/notes2/links_13_66.json', 'w'), ensure_ascii=False, indent=0)
 
 # ---------- 11) 13~66권 새 해설 카드(notes3/out): 선정한 낱말에 밑줄 + also 자리에도 ----------
+import subprocess as _sp7; _sp7.run(['python3', f'{R0}/notes7/norm.py'], stdout=_sp7.DEVNULL)   # 전권 훑기 카드 꼴 바로잡기
+_D7 = set(json.load(open(f'{R0}/notes7/done.json'))); _DONE7 = {tuple(ch_) for p_ in json.load(open(f'{R0}/notes7/plan.json')) if p_['id'] in _D7 for ch_ in p_['chs']}
 N3 = {}; LK3 = {}   # 11-18: 'link' 카드 = 새 카드 대신 이미 있는 카드로 연결(같은 원어·같은 뜻)
 for f in sorted(glob.glob(f'{R0}/notes3/out/*.json')):
     o = json.load(open(f))
+    if str(o.get('id', '')).startswith('sw-') and (o.get('b'), o.get('c')) not in _DONE7: continue   # 전권 훑기: 끝난 묶음의 장만
     if o.get('link'): LK3[o['id']] = o; continue
+    _al = o.get('also') or []
+    if any(not isinstance(r, str) for r in _al):  # also에 [주소, 낱말] 꼴이 섞이면 alt로 옮김
+        o['alt'] = (o.get('alt') or []) + [list(r)[:2] for r in _al if isinstance(r, (list, tuple)) and len(r) >= 2]; o['also'] = [r for r in _al if isinstance(r, str)]
     N3[o['id']] = o; N2[o['id']] = o
 BK = {nm: i + 1 for i, nm in enumerate(json.load(open(f'{R0}/book_names.json')))}
 def parse_ref(r):
+    if isinstance(r, (list, tuple)): r = r[0] if r else ''
+    if not isinstance(r, str): return None
     m = re.match(r'^\s*(.+?)\s+(\d+):(\d+)', r or '')
     return (BK.get(m.group(1)), int(m.group(2)), int(m.group(3))) if m and BK.get(m.group(1)) else None
 add3 = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(list)))
 n3 = 0
+def _flex3(text, term):  # 낱말 그대로 찾고, 없으면 사이에 괄호 풀이가 끼어든 꼴로 찾아 그 자리 글자를 돌려준다
+    if findterm2(text, term) >= 0: return term
+    m = re.search('(?:\\([^()]{1,24}\\))?'.join(re.escape(ch_) for ch_ in term), text)
+    return m.group(0) if m else None
 for nid, o in N3.items():
     spots = [(o['b'], o['c'], o['v'])] + [p for p in (parse_ref(r) for r in o.get('also') or []) if p]
     for b, c, v in spots:
         ch = MZ.get(b) and MZ[b][c - 1]
         if not ch or v > len(ch['v']): continue
-        if findterm2(ch['v'][v - 1].replace('\n', ' '), o['term']) < 0: continue
-        add3[b][c][str(v)].append([nid, o['term'], o.get('k') or 'hebrew']); n3 += 1
+        tm3 = _flex3(ch['v'][v - 1].replace('\n', ' '), o['term'])
+        if not tm3: continue
+        add3[b][c][str(v)].append([nid, tm3, o.get('k') or 'hebrew']); n3 += 1
 for nid, o in LK3.items():
     if o['link'] not in N2: continue
     for bb, cc, vv in [(o['b'], o['c'], o['v'])] + [p for p in (parse_ref(r) for r in o.get('also') or []) if p]:
         ch = MZ.get(bb) and MZ[bb][cc - 1]
-        if ch and vv <= len(ch['v']) and findterm2(ch['v'][vv - 1].replace('\n', ' '), o['term']) >= 0:
-            add3[bb][cc][str(vv)].append([o['link'], o['term'], o.get('k') or 'hebrew']); n3 += 1
+        tm3 = ch and vv <= len(ch['v']) and _flex3(ch['v'][vv - 1].replace('\n', ' '), o['term'])
+        if tm3:
+            add3[bb][cc][str(vv)].append([o['link'], tm3, o.get('k') or 'hebrew']); n3 += 1
 # 11b) 공통 링크(10-26 사용자: 시편에 반복되는 낱말은 새 카드 대신 기존 카드로): 카드의 우리말 낱말 + 원어(자음)가 함께 있는 다른 절에도 같은 카드 연결
 import unicodedata
 def _cons(w):
@@ -772,6 +804,41 @@ def _xclean(root):
     print('본문에 없는 옛 밑줄 지움', n)
 _xclean(f'{R0}/app/bible')
 _xfill(f'{R0}/app/bible')
+
+# ---------- 99) 12-06 전권 훑기 뒷손질(notes7): 잘못 붙은 연결 떼기 · 켈러 지점(kp) · 대화 고침(sp) ----------
+_x7 = {}
+def _X7(b):
+    if b not in _x7:
+        p = f'{APP}/bible/x/{b:02d}.json'; _x7[b] = json.load(open(p)) if os.path.exists(p) else None
+    return _x7[b]
+n_ul = n_kp = n_sp = 0
+if os.path.exists(f'{R0}/notes7/unlink.json'):
+    for b, c, v, cid in json.load(open(f'{R0}/notes7/unlink.json')):
+        X = _X7(b); ln = X and X.get(str(c), {}).get('ln', {})
+        if ln and ln.get(str(v)):
+            k0 = len(ln[str(v)]); ln[str(v)] = [l for l in ln[str(v)] if l[0] != cid]; n_ul += k0 - len(ln[str(v)])
+            if not ln[str(v)]: del ln[str(v)]
+for nid, o in N3.items():
+    kp = o.get('kp')
+    if not isinstance(kp, dict) or not nid.startswith('sw-'): continue
+    X = _X7(o['b']); ch = X and X.get(str(o['c']))
+    if not ch or not any(l[0] == nid for l in ch.get('ln', {}).get(str(o['v']), [])): continue
+    ch.setdefault('kp', {}).setdefault(str(o['v']), []).append(nid); n_kp += 1
+for f in [f_ for f_ in sorted(glob.glob(f'{R0}/notes7/sp/*.jsonl')) if os.path.basename(f_)[:-6] in set(json.load(open(f'{R0}/notes7/done.json')))]:
+    for l in open(f):
+        l = l.strip()
+        if not l: continue
+        try: o = json.loads(l); b, c, v, li = int(o['b']), int(o['c']), int(o['v']), int(o['line'])
+        except Exception: continue
+        X = _X7(b); ch = X and X.get(str(c))
+        if not ch or not o.get('who'): continue
+        lst = ch.setdefault('sp', {}).setdefault(str(v), []); hit = [e for e in lst if e[0] == li]
+        if hit: hit[0][1] = o['who']; hit[0][2] = o.get('to') or hit[0][2]
+        else: lst.append([li, o['who'], o.get('to') or '', o.get('kind') or 'speech', '']); lst.sort(key=lambda e: e[0])
+        n_sp += 1
+for b, X in _x7.items():
+    if X is not None: json.dump(X, open(f'{APP}/bible/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print('전권 훑기 뒷손질: 뗀 연결', n_ul, '켈러 지점', n_kp, '대화 고침', n_sp)
 
 # ---------- 100) 11-29 대화 표시 자료(dg): 말풍선·밝은 종이 줄 부호를 x 파일에 넣는다 ----------
 import importlib.util as _iu

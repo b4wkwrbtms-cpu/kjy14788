@@ -865,6 +865,35 @@ for f in [f_ for f_ in sorted(glob.glob(f'{R0}/notes7/sp/*.jsonl')) if os.path.b
         if hit: hit[0][1] = o['who']; hit[0][2] = o.get('to') or hit[0][2]
         else: lst.append([li, o['who'], o.get('to') or '', o.get('kind') or 'speech', '']); lst.sort(key=lambda e: e[0])
         n_sp += 1
+n_vf = 0   # 절 풀이(vn) 설명 고침: 근거 없이 '그림'으로만 말한 풀이를 근거 있는 글로 바꾼다(notes7/vnfix)
+for f7 in sorted(glob.glob(f'{R0}/notes7/vnfix/*.jsonl')):
+    for l7 in open(f7):
+        try: o7 = json.loads(l7)
+        except Exception: continue
+        X = _X7(int(o7['b'])); ch = X and X.get(str(o7['c']))
+        for m7 in (ch or {}).get('vn', {}).get(str(o7['v']), []):
+            if (o7.get('now') and m7.get('now') == o7['now']) or (o7.get('he') and m7.get('he') == o7['he']):
+                m7['t'] = o7['t']; n_vf += 1
+print('절 풀이 고침', n_vf)
+n_one = 0   # 장 요약(one)은 그 장 본문의 문장이다: 본문이 바뀌어 어긋난 문장은 지금 본문의 가장 가까운 문장으로 바꾼다(끝난 책만)
+import difflib as _df7
+_gl7 = lambda t: re.sub(r'\([^()]{1,24}\)', '', t)
+for b7 in sorted({bc[0] for bc in _DONE7}):
+    X = _X7(b7); mz7 = MZ.get(b7)
+    if not X or not mz7: continue
+    for c7, ch7 in X.items():
+        one7 = ch7.get('one')
+        if not isinstance(one7, str) or not one7.strip() or not c7.isdigit() or int(c7) > len(mz7): continue
+        flat7 = _gl7(' '.join(v_.replace('\n', ' ') for v_ in mz7[int(c7) - 1]['v']))
+        sents7 = [x_.strip() for x_ in re.findall(r'[^.!?”’]+[.!?]+[”’]*', flat7) if x_.strip()]
+        parts7 = [x_.strip() for x_ in re.findall(r'[^.!?”’]+[.!?]+[”’]*|[^.!?”’]+$', one7) if x_.strip()]; new7 = []; ch_ = False
+        for p_ in parts7:
+            if _gl7(p_) in flat7: new7.append(p_); continue
+            best = max(sents7, key=lambda s_: _df7.SequenceMatcher(None, _gl7(p_), s_).ratio(), default='')
+            if best and _df7.SequenceMatcher(None, _gl7(p_), best).ratio() >= 0.6: new7.append(best); ch_ = True
+            else: new7.append(p_)
+        if ch_: ch7['one'] = ' '.join(new7); n_one += 1
+print('장 요약 문장 맞춤', n_one)
 n_rl = 0   # 링크 감사에서 떨어진 sw- 연결 카드는 자기 절에 다시 건다(작업자가 직접 보고 건 것)
 for nid, o in LK3.items():
     if not nid.startswith('sw-') or o['link'] not in N2: continue

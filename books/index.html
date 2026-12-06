@@ -1394,7 +1394,7 @@ function bibDocHtml(d) {
   const sms = smOfChap(b, c), nsv = sv && sv.v ? Object.keys(sv.v).length : 0;
   if (sms.length) h += `<div class="b-sm"><small>이 본문으로 한 설교</small><div class="b-chips">${sms.slice(0, 8).map(sid => { const dd = docOf(sid); return dd ? `<button type="button" class="b-chip" data-open="${esc(sid)}">${esc(dd.title)} · ${esc(dd.kind === "kel" ? "팀 켈러" : dd.s.preacher + " 목사")}</button>` : ""; }).join("")}</div></div>`;
   if (o.ver === "mz" && !mzCh) h += `<p class="b-note">이 장은 20대 말투로 다듬는 중이에요. 지금은 개역한글로 보여 드려요.</p>`;
-  const leg = []; if (o.ln && x && (x.ln || x.un)) leg.push(o.col ? `<span class="k-person">인물</span><span class="k-place">지명</span><span class="k-hebrew">원어</span><span class="k-culture">생활·단위</span>` : `<span>점선 밑줄 = 눌러 보는 해설</span>`); if (anyLin) leg.push(`<span class="k-lin">빨간 밑줄 = 아담부터 예수님까지 족보 이름</span>`); if (nsv) leg.push(`<span>금색 절 번호 = 설교에서 다룬 말씀</span>`);
+  const leg = []; if (o.ln && x && (x.ln || x.un)) leg.push(o.col ? `<span class="k-person">인물</span><span class="k-place">지명</span><span class="k-hebrew">원어</span><span class="k-culture">생활·단위</span>` : `<span>점선 밑줄 = 눌러 보는 해설</span>`); if (anyLin) leg.push(`<span class="k-lin">빨간 밑줄 = 아담부터 예수님까지 족보 이름</span>`); if (nsv) leg.push(`<span>금색 절 번호 = 설교에서 다룬 말씀</span>`); if (x && x.kp && Object.keys(x.kp).length) leg.push(`<span style="color:#e8730c">주황 절 번호·밑줄 = 켈러라면 짚고 갈 곳</span>`);
   if (leg.length) h += `<p class="b-legend">${leg.join("")}</p>`;
   const heads = {}; if (showMz) (mzCh.h || []).forEach(t => { if (Array.isArray(t) && t[0] >= 1) heads[t[0]] = (heads[t[0]] ? heads[t[0]] + " · " : "") + t[1]; });
   const folds = (o.flow && x && x.fold) ? x.fold : [];

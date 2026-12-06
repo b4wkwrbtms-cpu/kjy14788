@@ -512,6 +512,7 @@ sup.vk.k-ms { color: #8b5cf6 !important; font-weight: 700; }
 sup.vk.k-sm { color: #2f9e5b !important; font-weight: 800; }
 i.vd { display: inline-block; width: .42em; height: .42em; border-radius: 50%; margin-left: 2px; vertical-align: .18em; font-style: normal; }
 sup.vk.k-kp { color: #e8730c !important; font-weight: 800; } i.vd.kp { background: #e8730c; } a.nl.kp { text-decoration-color: #e8730c !important; text-decoration-style: solid !important; text-decoration-thickness: 2px !important; }
+.nt-wy { margin: 0 0 14px; padding: 10px 12px; border-left: 3px solid #e8730c; background: rgba(232,115,12,.08); border-radius: 6px; font-size: .9em; line-height: 1.6; }
 i.vd.kr { background: #d63a3a; } i.vd.ix { background: #2f6fdb; } i.vd.ms { background: #8b5cf6; } i.vd.sm { background: #2f9e5b; }
 h4.vk-h.kr { color: #d63a3a; } h4.vk-h.ix { color: #2f6fdb; } h4.vk-h.ms { color: #8b5cf6; } h4.vk-h.sm { color: #2f9e5b; }
 p.vk-legend { font-size: .78em; opacity: .8; margin-top: 1.2em; line-height: 1.9; } p.vk-legend i.vd { margin: 0 3px 0 8px; }
@@ -1267,7 +1268,7 @@ $("reader").addEventListener("click", e => {
   if (t.closest("[data-shback]")) { const p = shStack.pop(); if (p) { $("shT").textContent = p.t; $("shB").innerHTML = p.h; $("shB").scrollTop = p.y; } return; }
   const bv = t.closest("[data-bv]"); if (bv) { setBo("ver", bv.dataset.bv); return; }
   if (t.closest("[data-bopen]")) { toggleOpts(true); const o = $("rOpts"), x = o.querySelector("[data-bk]"); if (x) o.scrollTop = x.closest(".op-r").offsetTop - 10; return; }
-  const nt = t.closest("[data-nt]"); if (nt) { e.preventDefault(); bibNote(nt.dataset.nt); return; }
+  const nt = t.closest("[data-nt]"); if (nt) { e.preventDefault(); bibNote(nt.dataset.nt, nt.dataset.wy); return; }
   const vn = t.closest("[data-vn]"); if (vn) { e.preventDefault(); bibVerse(+vn.dataset.vn); return; }
   const fo = t.closest("[data-fold-open]"); if (fo) { R.opened[fo.dataset.foldOpen] = 1; rebuildDoc(); return; }
   const fcl = t.closest("[data-fold-close]"); if (fcl) { delete R.opened[fcl.dataset.foldClose]; rebuildDoc(); return; }
@@ -1327,13 +1328,13 @@ function findWord(text, w, from) { let i = text.indexOf(w, from || 0); while (i 
 function markLine(text, linNames, links, done) {
   const sp = [];
   (linNames || []).slice().sort((a, b) => b.length - a.length).forEach(nm => { if (!nm) return; let i = findWord(text, nm); while (i >= 0) { sp.push({ a: i, z: i + nm.length, lin: true }); i = findWord(text, nm, i + nm.length); } });
-  (links || []).forEach(([id, w, k]) => { if (done.has(id)) return; const i = findWord(text, w); if (i < 0) return; sp.push({ a: i, z: i + w.length, id, k }); done.add(id); });
+  (links || []).forEach(([id, w, k, wy]) => { if (done.has(id)) return; const i = findWord(text, w); if (i < 0) return; sp.push({ a: i, z: i + w.length, id, k, wy }); done.add(id); });
   if (!sp.length) return esc(text);
   sp.sort((x, y) => x.a - y.a || (x.id ? -1 : 1));
   const out = [];
   sp.forEach(s => { const prev = out[out.length - 1]; if (prev && s.a < prev.z) { if (s.lin && prev.id) prev.lin = true; else if (s.id && prev.lin && !prev.id && s.a === prev.a) { s.lin = true; out[out.length - 1] = s; } return; } out.push(s); });
   let html = "", p = 0;
-  out.forEach(s => { html += esc(text.slice(p, s.a)); const t = esc(text.slice(s.a, s.z)); html += s.id ? `<a class="nl ${NK[s.k] ? NK[s.k][1] : ""}${s.lin ? " lin" : ""}${window.__kpS && window.__kpS.has(s.id) ? " kp" : ""}" data-nt="${esc(s.id)}" role="button" tabindex="0">${t}</a>` : `<u class="lin">${t}</u>`; p = s.z; });
+  out.forEach(s => { html += esc(text.slice(p, s.a)); const t = esc(text.slice(s.a, s.z)); html += s.id ? `<a class="nl ${NK[s.k] ? NK[s.k][1] : ""}${s.lin ? " lin" : ""}${window.__kpS && window.__kpS.has(s.id) ? " kp" : ""}" data-nt="${esc(s.id)}"${s.wy ? ` data-wy="${esc(s.wy)}"` : ""} role="button" tabindex="0">${t}</a>` : `<u class="lin">${t}</u>`; p = s.z; });
   return html + esc(text.slice(p));
 }
 function glWrap(h) { return h.split(/(<[^>]+>)/).map(x => x[0] === "<" ? x : x.replace(/\(([^()]{1,24})\)/g, '<span class="pgl">($1)</span>')).join(""); }
@@ -1443,7 +1444,7 @@ function noteHtml(n, b, c) {
   if (n.src && n.src.length) h += `<details class="n-bl"><summary>본문과 확인 자료</summary><ul class="n-srcs">${n.src.map(([t, u]) => u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a></li>` : `<li>${esc(t)}</li>`).join("")}</ul><p class="n-cap">원어는 사전 표제어나 본문 형태예요. 한글은 읽기를 돕는 근사 발음이에요.</p></details>`;
   return h;
 }
-async function bibNote(id) {
+async function bibNote(id, wy) {
   const d = R.doc; if (!d || d.kind !== "bib") return; const b = d.b;
   openSheet("해설", `<p class="sh-more">해설을 불러오는 중…</p>`);
   const nt = await loadNt(b), n = nt && nt[id];
@@ -1456,7 +1457,7 @@ async function bibNote(id) {
       if (kel.ready) extra += kelMentionsHtml(kelAt(b, d.c, vv, vv), 4);
     }
   }
-  fillSheet(n ? noteHtml(n, b, d.c) + extra : `<p class="sh-more">해설을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 눌러 주세요.</p>`, n ? `${(NK[n.k] || ["해설"])[0]} 해설 · ${BIB[b][0]} ${d.c}장` : "해설");
+  fillSheet(n ? (wy ? `<p class="nt-wy">${esc(wy)}</p>` : "") + noteHtml(n, b, d.c) + extra : `<p class="sh-more">해설을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 눌러 주세요.</p>`, n ? `${(NK[n.k] || ["해설"])[0]} 해설 · ${BIB[b][0]} ${d.c}장` : "해설");
   if (nt) { const box = $("pgc").querySelector("[data-ntall]"); if (box && !box.dataset.named) { box.dataset.named = "1"; box.querySelectorAll("[data-nt]").forEach(bt => { const x = nt[bt.dataset.nt]; if (x) bt.textContent = x.t; }); } }
 }
 function altHtml(m, always) {

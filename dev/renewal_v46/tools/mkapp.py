@@ -843,6 +843,17 @@ for f in [f_ for f_ in sorted(glob.glob(f'{R0}/notes7/sp/*.jsonl')) if os.path.b
         n_sp += 1
 for b, X in _x7.items():
     if X is not None: json.dump(X, open(f'{APP}/bible/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+n_cf = 0; _cfm = []
+if os.path.exists(f'{R0}/notes7/cardfix.json'):   # 옛 본문 문장을 인용하는 기존 카드: 그 문장만 지금 본문으로
+    CF7 = json.load(open(f'{R0}/notes7/cardfix.json'))
+    for np7 in sorted(glob.glob(f'{APP}/bible/nt/*.json')):
+        d7 = json.load(open(np7)); ch7 = False
+        for cid, old, new in CF7:
+            if cid in d7:
+                t7 = json.dumps(d7[cid], ensure_ascii=False)
+                if old in t7: d7[cid] = json.loads(t7.replace(old, new)); ch7 = True; n_cf += 1
+        if ch7: json.dump(d7, open(np7, 'w'), ensure_ascii=False, separators=(',', ':'))
+print('기존 카드 문장 손보기', n_cf)
 print('전권 훑기 뒷손질: 뗀 연결', n_ul, '켈러 지점', n_kp, '대화 고침', n_sp)
 
 # ---------- 100) 11-29 대화 표시 자료(dg): 말풍선·밝은 종이 줄 부호를 x 파일에 넣는다 ----------

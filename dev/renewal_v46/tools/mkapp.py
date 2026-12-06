@@ -254,6 +254,17 @@ for f in [f_ for f_ in sorted(glob.glob(f'{R0}/notes7/gloss/*.jsonl')) if os.pat
         j['v'][v - 1] = t[:i + len(tm)] + f'({gl})' + t[i + len(tm):]; g7_ap += 1
         json.dump(j, open(p, 'w'), ensure_ascii=False)
 print('전권 훑기 괄호 풀이 반영', g7_ap, '건너뜀', g7_sk)
+# ---------- 2h3) 전권 훑기 낱말 고침(notes7/subfix.jsonl): 절 안의 한 낱말만 바꿈(괄호 풀이가 낀 절도 됨) ----------
+s7_ap = s7_sk = 0
+if os.path.exists(f'{R0}/notes7/subfix.jsonl'):
+    for l in open(f'{R0}/notes7/subfix.jsonl'):
+        l = l.strip()
+        if not l: continue
+        o = json.loads(l); p = f"{B46}/{int(o['b']):02d}/{int(o['c']):03d}.json"; j = json.load(open(p)); t = j['v'][int(o['v']) - 1]
+        if o['new'] in t and o['old'] not in t: continue
+        if t.count(o['old']) != 1: s7_sk += 1; continue
+        j['v'][int(o['v']) - 1] = t.replace(o['old'], o['new']); s7_ap += 1; json.dump(j, open(p, 'w'), ensure_ascii=False)
+print('전권 훑기 낱말 고침', s7_ap, '건너뜀', s7_sk)
 # ---------- 2i) 11-24 개역한글과 달라진 곳 표시(rev4/marks) — 본문은 그대로, 절 번호 ✎ 메모만 ----------
 mk_n = mk_sk = 0
 for f in sorted(glob.glob(f'{R0}/rev4/marks/*.jsonl')):
@@ -595,14 +606,22 @@ for nid, o in N3.items():
         if not ch or v > len(ch['v']): continue
         tm3 = _flex3(ch['v'][v - 1].replace('\n', ' '), o['term'])
         if not tm3: continue
-        add3[b][c][str(v)].append([nid, tm3, o.get('k') or 'hebrew']); n3 += 1
+        e3 = [nid, tm3, o.get('k') or 'hebrew']
+        if nid.startswith('sw-') and (b, c, v) != (o['b'], o['c'], o['v']):   # 다른 절에서 건너온 카드: 왜 여기 걸렸는지 한 줄
+            w3 = next((t_ for r_, t_ in (o.get('alsow') or {}).items() if parse_ref(r_) == (b, c, v) and isinstance(t_, str) and t_.strip()), '')
+            e3.append(f"이 해설은 {o.get('ref') or ''}에 달린 카드예요. " + (w3 if w3 else "같은 말이나 같은 그림이 이 절에도 이어져서 여기에도 걸었어요."))
+        add3[b][c][str(v)].append(e3); n3 += 1
 for nid, o in LK3.items():
     if o['link'] not in N2: continue
     for bb, cc, vv in [(o['b'], o['c'], o['v'])] + [p for p in (parse_ref(r) for r in o.get('also') or []) if p]:
         ch = MZ.get(bb) and MZ[bb][cc - 1]
         tm3 = ch and vv <= len(ch['v']) and _flex3(ch['v'][vv - 1].replace('\n', ' '), o['term'])
         if tm3:
-            add3[bb][cc][str(vv)].append([o['link'], tm3, o.get('k') or 'hebrew']); n3 += 1
+            e3 = [o['link'], tm3, o.get('k') or 'hebrew']
+            if nid.startswith('sw-'):
+                r3 = N2[o['link']].get('ref') or ''
+                e3.append((f"이 해설은 {r3}에 달린 카드예요. " if r3 else "이 해설은 다른 절에 달린 카드예요. ") + (f"이 절과 이어지는 까닭: {o['why']}" if isinstance(o.get('why'), str) and o['why'].strip() else "같은 말이나 같은 그림이 이 절에도 이어져서 여기에도 걸었어요."))
+            add3[bb][cc][str(vv)].append(e3); n3 += 1
 # 11b) 공통 링크(10-26 사용자: 시편에 반복되는 낱말은 새 카드 대신 기존 카드로): 카드의 우리말 낱말 + 원어(자음)가 함께 있는 다른 절에도 같은 카드 연결
 import unicodedata
 def _cons(w):
@@ -812,8 +831,13 @@ def _X7(b):
         p = f'{APP}/bible/x/{b:02d}.json'; _x7[b] = json.load(open(p)) if os.path.exists(p) else None
     return _x7[b]
 n_ul = n_kp = n_sp = 0
-if os.path.exists(f'{R0}/notes7/unlink.json'):
-    for b, c, v, cid in json.load(open(f'{R0}/notes7/unlink.json')):
+_UL7 = json.load(open(f'{R0}/notes7/unlink.json')) if os.path.exists(f'{R0}/notes7/unlink.json') else []
+for f7 in sorted(glob.glob(f'{R0}/notes7/unlink/*.jsonl')):
+    for l7 in open(f7):
+        try: o7 = json.loads(l7); _UL7.append([int(o7['b']), int(o7['c']), int(o7['v']), o7['id']])
+        except Exception: pass
+if _UL7:
+    for b, c, v, cid in _UL7:
         X = _X7(b); ln = X and X.get(str(c), {}).get('ln', {})
         if ln and ln.get(str(v)):
             k0 = len(ln[str(v)]); ln[str(v)] = [l for l in ln[str(v)] if l[0] != cid]; n_ul += k0 - len(ln[str(v)])
@@ -841,6 +865,20 @@ for f in [f_ for f_ in sorted(glob.glob(f'{R0}/notes7/sp/*.jsonl')) if os.path.b
         if hit: hit[0][1] = o['who']; hit[0][2] = o.get('to') or hit[0][2]
         else: lst.append([li, o['who'], o.get('to') or '', o.get('kind') or 'speech', '']); lst.sort(key=lambda e: e[0])
         n_sp += 1
+n_rl = 0   # 링크 감사에서 떨어진 sw- 연결 카드는 자기 절에 다시 건다(작업자가 직접 보고 건 것)
+for nid, o in LK3.items():
+    if not nid.startswith('sw-') or o['link'] not in N2: continue
+    X = _X7(o['b']); ch = X and X.get(str(o['c']))
+    mzc = MZ.get(o['b']) and MZ[o['b']][o['c'] - 1]
+    if not ch or not mzc or o['v'] > len(mzc['v']): continue
+    cur = ch.setdefault('ln', {}).setdefault(str(o['v']), [])
+    if any(l[0] == o['link'] for l in cur): continue
+    tm3 = _flex3(mzc['v'][o['v'] - 1].replace('\n', ' '), o['term'])
+    if not tm3: continue
+    r3 = N2[o['link']].get('ref') or ''
+    cur.append([o['link'], tm3, o.get('k') or 'hebrew', (f"이 해설은 {r3}에 달린 카드예요. " if r3 else "이 해설은 다른 절에 달린 카드예요. ") + (f"이 절과 이어지는 까닭: {o['why']}" if isinstance(o.get('why'), str) and o['why'].strip() else "같은 말이나 같은 그림이 이 절에도 이어져서 여기에도 걸었어요.")]); n_rl += 1
+    if isinstance(o.get('kp'), dict): ch.setdefault('kp', {}).setdefault(str(o['v']), []).append(o['link'])
+print('다시 건 연결 카드', n_rl)
 for b, X in _x7.items():
     if X is not None: json.dump(X, open(f'{APP}/bible/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 n_cf = 0; _cfm = []

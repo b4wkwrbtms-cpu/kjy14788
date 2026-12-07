@@ -8,10 +8,10 @@ for d in mz nt x he smt; do cp -r /home/claude/renewal/app/bible/$d/. bible/$d/;
 sed -i "s/sbk-bib-[0-9a-z]*/sbk-bib-$VER/" books/sw.js; S=$(grep -o 'sbk-app-[0-9]*' books/sw.js | head -1 | sed 's/sbk-app-//'); sed -i "s/sbk-app-$S/sbk-app-$((S+1))/" books/sw.js
 git add -A && git commit -qm "$VER: $MSG
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01F8jn36rJ2Yy86BxJJDZ5Eb" && git push -q origin main && git log --oneline -1 | cut -c1-60
 # 12-07 사용자: 곽준영키우기·유엘이키우기에는 이제 넣지 않는다(서가만). 유엘이키우기 배포와 곽준영키우기 X_VER·sw 올리기를 뺌.
 cd /home/claude/wip && git add -A dev && git commit -qm "$VER 배포본: $MSG
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01F8jn36rJ2Yy86BxJJDZ5Eb" && git push -q origin v30-wip && echo wip-saved

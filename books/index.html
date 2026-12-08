@@ -467,6 +467,7 @@ mark.hl.has-note { border-bottom: 1.5px dotted var(--acc); }
 .tm bdi { font-family: "SBL Hebrew", "Ezra SIL", "Noto Serif Hebrew", "Times New Roman", serif; font-size: 22px; line-height: 1.3; color: var(--hi); flex: 0 1 auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .tm small { display: flex; flex-direction: column; font: 13px/1.35 var(--ui); color: var(--mut); flex: 1 1 9em; min-width: 9em; overflow-wrap: anywhere; }
 .tm small b { color: var(--fg); font-size: 14px; }
+.fx-fm span { font: 13px/1.5 var(--ui); color: var(--mut); }
 .he-verse { font-family: "SBL Hebrew", "Ezra SIL", "Noto Serif Hebrew", "Times New Roman", serif; font-size: 24px; line-height: 1.9; margin: 6px 0 4px; color: var(--hi); }
 .vm { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
 .fx-row { margin: 4px 0 !important; font-size: .94em; }
@@ -1473,7 +1474,7 @@ async function bibVerse(n) {
   let h = "";
   if (heV) h += `<p class="he-verse" dir="rtl" lang="he">${esc(heV)}</p><p class="n-cap">히브리어 본문: 레닌그라드 사본(WLC). 오른쪽에서 왼쪽으로 읽어요.</p>`;
   const ms0 = x && x.vn && x.vn[n] || [], fx = ms0.filter(m => m.fx), ix = ms0.filter(m => m.ix), ms = ms0.filter(m => !m.fx && !m.ix);
-  const term = m => m.he ? `<div class="tms">${ot ? heTerm([m.he, m.rd, m.gl || "원어"]) : grTerm(m)}</div>` : "";
+  const term = m => (m.he ? `<div class="tms">${ot ? heTerm([m.he, m.rd, m.gl || "원어"]) : grTerm(m)}</div>` : "") + (m.fm ? `<p class="fx-row fx-fm"><b>원어 형태</b> <span>${esc(m.fm)}</span></p>` : "");
   if (fx.length) h += `<h4 class="vk-h kr">개역한글과 달라진 곳</h4>` + fx.map(m => `<div class="vm">${term(m)}${m.krv ? `<p class="fx-row"><b>개역한글</b> “${esc(m.krv)}”</p>` : ""}${m.was && m.was !== m.now ? `<p class="fx-row"><b>고치기 전</b> <s>${esc(m.was)}</s></p>` : ""}<p class="fx-row"><b>${m.mk ? "우리 본문" : "원어대로 고침"}</b> <mark>${esc(m.now)}</mark></p><p>${refHtml(m.t || "")}</p>${altHtml(m)}</div>`).join("") + `<p class="n-cap">개역한글과 원어(${ot ? "히브리어·아람어" : "헬라어"})를 맞대어 보고, 원어 뜻에 더 가깝게 고쳤거나, 개역한글과 다르게 옮긴 표현이에요.</p>`;
   if (ix.length) h += `<h4 class="vk-h ix">원어로 읽으면 가능한 해석</h4>` + ix.map(m => `<div class="vm">${term(m)}${m.krv ? `<p class="fx-row"><b>개역한글</b> “${esc(m.krv)}”</p>` : ""}${m.now ? `<p class="fx-row"><b>우리 본문</b> ${esc(m.now)}</p>` : ""}${altHtml(m, true)}</div>`).join("");
   if (ms.length) h += `<h4 class="vk-h ${ot ? "ix" : "ms"}">${ot ? "원어 메모" : "사본 메모"}</h4>` + ms.map(m => `<div class="vm">${m.he || m.rd ? `<div class="tms">${heTerm([m.he, m.rd, m.m])}</div>` : (m.m ? `<p class="n-form">${esc(m.m)}</p>` : "")}<p>${refHtml(m.t || "")}</p></div>`).join("") + (ot ? "" : `<p class="n-cap">사본마다 조금씩 다른 곳을 적어 둔 메모예요. 본문의 [ ] 안 말은 가장 오래된 사본 몇몇에 없는 말인데, 지우지 않고 그대로 두었어요.</p>`);

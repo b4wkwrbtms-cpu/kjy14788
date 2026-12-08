@@ -932,3 +932,7 @@ print('전권 훑기 뒷손질: 뗀 연결', n_ul, '켈러 지점', n_kp, '대�
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location('dialog', f'{R0}/tools/dialog.py'); _dg = _iu.module_from_spec(_sp); _sp.loader.exec_module(_dg)
 print('대화 표시', dict(_dg.run(f'{R0}/app/bible')))
+
+# ---------- 101) 12-08 사용자: 고친 곳마다 원어 형태(어간·시제·태·인칭)를 근거로 보이게 — notes7/forms.py ----------
+_sp2 = _iu.spec_from_file_location('forms', f'{R0}/notes7/forms.py'); _fm = _iu.module_from_spec(_sp2); _sp2.loader.exec_module(_fm)
+print('원어 형태 표시', _fm.run(f'{R0}/app/bible'))

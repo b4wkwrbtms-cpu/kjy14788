@@ -866,7 +866,7 @@ for f in [f_ for f_ in sorted(glob.glob(f'{R0}/notes7/sp/*.jsonl')) if os.path.b
         else: lst.append([li, o['who'], o.get('to') or '', o.get('kind') or 'speech', '']); lst.sort(key=lambda e: e[0])
         n_sp += 1
 n_vf = 0   # 절 풀이(vn) 설명 고침: 근거 없이 '그림'으로만 말한 풀이를 근거 있는 글로 바꾼다(notes7/vnfix)
-for f7 in sorted(glob.glob(f'{R0}/notes7/vnfix/*.jsonl')):
+for f7 in sorted(glob.glob(f'{R0}/notes7/vnfix/*.jsonl'), key=lambda p: ({'gr': 1, 'g2': 2}.get(os.path.basename(p)[:2], 0), p)):   # 12-08: 문법 보충(1차 gr→2차 g2)은 맨 뒤에
     for l7 in open(f7):
         try: o7 = json.loads(l7)
         except Exception: continue
@@ -913,7 +913,7 @@ for b, X in _x7.items():
 n_cf = 0; _cfm = []
 if os.path.exists(f'{R0}/notes7/cardfix.json'):   # 옛 본문 문장을 인용하는 기존 카드: 그 문장만 지금 본문으로
     CF7 = json.load(open(f'{R0}/notes7/cardfix.json'))
-    for f7 in sorted(glob.glob(f'{R0}/notes7/cardfix/*.jsonl')):   # 작업자가 낸 고침(묶음별)
+    for f7 in sorted(glob.glob(f'{R0}/notes7/cardfix/*.jsonl'), key=lambda p: ({'gr': 1, 'g2': 2}.get(os.path.basename(p)[:2], 0), p)):   # 12-08: 문법 보충(1차 gr→2차 g2)은 맨 뒤에   # 작업자가 낸 고침(묶음별)
         for l7 in open(f7):
             try: o7 = json.loads(l7); CF7.append([o7['id'], o7['old'], o7['new']])
             except Exception: pass

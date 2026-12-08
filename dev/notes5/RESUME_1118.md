@@ -236,3 +236,6 @@
 - notes7/charis.py(카리스 창세기 v01~v06 비공개 /home/claude/private/charis), grbuild.py → notes7/gr/gr0101~gr0110(후보 476: N281 V41 S66 I39 O49), GRBRIEF.md, grchk.py.
 - 작업자 10명(gr0101~0110) 띄움. 출력: vnfix/·cardfix/·notes3/out 새 카드("gr")·tq/·gr/log/.
 - 다음: 끝나면 grchk 전부 0 → tq 판단 → 빌드 → 배포(서가) → 화면 확인 → 백업. 그 뒤 출애굽~민수기는 카리스 OCR 진행 보며.
+- 12-08 17:10 창세기 문법 보충 끝, 57a 배포(e4009a2). 풀이 새로 쓰기·카드 고침·새 카드 5장, 본문 4절(2:23·3:19·3:23 푸알 '취해졌다', 43:20 '정말로') → rev4/out/zzzzzz_sw_gen_gr.jsonl. 따로 볼 것 6:4·22:18은 vnfix/gr_followup.jsonl로 처리. 15:1 '상' 읽기는 풀이에 두 읽기 병기(본문 그대로). 백업 renewal_core_1208.tgz → 문서\성경리뉴얼_백업.
+- 다음: 출애굽~민수기 같은 보충(카리스 OCR 진행 확인 후), 신명기부터 새 기준.
+- 12-08 23:05 창세기 2차(사용자 "해보자"): 상자 없는 자리까지. notes7/grbuild2.py → gr/g20101~g20108(291절: P178 E82 B49 L9 H2), G2BRIEF.md, 카리스 보수판 정리본 /home/claude/private/charis/final/01_창세기 + notes7/charis2.py. 작업자 8명. 1차 '그대로 둠' 40개·새 풀이 8개 표본 검토: 판단·근거 모두 양호.

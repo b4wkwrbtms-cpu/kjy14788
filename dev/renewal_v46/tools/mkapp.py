@@ -293,7 +293,7 @@ HFIX = [(1,32,'동틀 때까지 씨름','동틀 때까지 맞붙어 싸우다'),
  (44,19,'두란노 서원','두란노 강당'),(45,8,'성령의 탄식','성령의 신음'),(46,1,'보잘것없는 이들을 고르시다','보잘것없는 이들을 택하시다'),(46,6,'음란한 짓을 피하라','음란한 짓에서 달아나라'),
  (47,7,'마음을 열어 주세요','마음에 자리를 내어 주세요'),(47,11,'광주리를 타고','광주리에 담겨'),(60,2,'나그네와 떠돌이','더부살이하는 사람과 나그네'),(61,3,'하루가 1,000년 같고','하루가 천 년 같고'),
  (66,7,'흰 두루마기를 입은 사람들','흰 긴 옷을 입은 사람들'),
- (6,1,'사흘 안에 건넌다','사흘 뒤면 건넌다'),(6,18,'언제까지 미룰 거냐','언제까지 손 놓고 있을 거냐'),(7,4,'기손 강으로','기손 시내로')]
+ (6,1,'사흘 안에 건넌다','사흘 뒤면 건넌다'),(6,18,'언제까지 미룰 거냐','언제까지 손 놓고 있을 거냐'),(7,4,'기손 강으로','기손 시내로'),(9,12,'내가 누구 것을 빼앗았느냐','내가 누구 것을 가져갔느냐')]
 hf_n = 0
 for (b, c, old, new) in HFIX:
     p = f'{B46}/{b:02d}/{c:03d}.json'; j = json.load(open(p)); h2 = [[x[0], new if x[1] == old else x[1]] for x in j.get('h', [])]
@@ -966,6 +966,34 @@ print('대화 표시', dict(_dg.run(f'{APP}/bible')))
 # ---------- 101) 12-08 사용자: 고친 곳마다 원어 형태(어간·시제·태·인칭)를 근거로 보이게 — notes7/forms.py ----------
 _sp2 = _iu.spec_from_file_location('forms', f'{R0}/notes7/forms.py'); _fm = _iu.module_from_spec(_sp2); _sp2.loader.exec_module(_fm)
 print('원어 형태 표시', _fm.run(f'{APP}/bible'))
+# 12-12 사용자: 모든 원어 해설을 '형태 뜻 → 맥락 → 가능한 해석 → 한글 번역이 놓친 것 → 원어 근거'로 다시 씀 (notes7/formfix/*.jsonl, 문단 통째 바꿈)
+import shutil as _shFF
+_FFn = 0; _FFmiss = []
+_ffdone = set(json.load(open(f'{R0}/notes7/ff/done.json'))) if os.path.exists(f'{R0}/notes7/ff/done.json') else set()   # 검사(ffqa) 통과한 묶음만
+_ffrows = [json.loads(l) for f in sorted(glob.glob(f'{R0}/notes7/formfix/*.jsonl')) if os.path.basename(f)[:-6] in _ffdone for l in open(f) if l.strip()]
+if _ffrows:
+    _ffby = {}
+    for r in _ffrows: _ffby.setdefault(int(r['id'].split('-')[1]) if r['id'].startswith('sw-') else r.get('b'), []).append(r)
+    for f in sorted(glob.glob(f'{APP}/bible/nt/*.json')):
+        bb = int(os.path.basename(f)[:2]); d = json.load(open(f)); rows = [r for r in _ffrows if r['id'] in d]   # 다른 책에 실어 준 같은 카드도 함께
+        if not rows: continue
+        for r in rows:
+            c = d.get(r['id']); ok = False
+            if not isinstance(c, dict): continue
+            if r.get('old') == '__s__': c['s'] = r['new']; ok = True
+            for bl in c.get('bl') or []:
+                for it in bl.get('it') or []:
+                    ps = it.get('p') or []
+                    for i, x in enumerate(ps):
+                        if isinstance(x, str) and (x == r['old'] or x[:60] == r['old'][:60]): ps[i] = r['new']; ok = True
+            for bl in c.get('bl') or []:
+                for it in bl.get('it') or []:
+                    if isinstance(it.get('p'), list): it['p'] = [x for x in it['p'] if x != '']   # 다른 문단에 합친 것은 지움
+            if ok: _FFn += 1
+            else: _FFmiss.append(r['id'])
+        json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
+print('원어 해설 다시 씀(formfix)', _FFn, '못 찾음', len(_FFmiss), _FFmiss[:5])
+_shFF.rmtree(f'{R0}/notes7/ff/nt_pre', ignore_errors=True); _shFF.copytree(f'{APP}/bible/nt', f'{R0}/notes7/ff/nt_pre')
 _spG = _iuS.spec_from_file_location('formgloss', f'{R0}/notes7/formgloss.py'); _fgG = _iuS.module_from_spec(_spG); _spG.loader.exec_module(_fgG)
 print('문법 이름 풀이', _fgG.run(APP))   # 12-12 사용자: '칼 미완료'만 쓰지 말고 무슨 뜻인지
 print('문단 나눔', _paP.run(APP))   # 12-12 사용자: 문단을 나눠 가독성 있게(MASTER 15절)

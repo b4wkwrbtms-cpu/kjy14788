@@ -44,7 +44,10 @@ def load_cards():
     for nid, n in NR.items():
         C[nid] = {'ex': [t[0] for t in n.get('terms') or [] if t and t[0]], 'at': refs_of(n.get('loc', ''))}
     for f in glob.glob(f'{R0}/notes2/out/*.json'):
-        o = json.load(open(f)); c = C.setdefault(o['id'], {'ex': [], 'at': []})
+        o = json.load(open(f))
+        if 'b' not in o or 'c' not in o or 'v' not in o:
+            continue   # 쓰는 중인 카드(b·c·v 빠짐)는 건너뜀
+        c = C.setdefault(o['id'], {'ex': [], 'at': []})
         c['ex'] = [t[0] for t in o.get('expr') or [] if t and t[0]] + c['ex']
         c['at'] = refs_of(o.get('ref', '')) + c['at']
     SEL = {}
@@ -52,7 +55,10 @@ def load_cards():
         if os.path.exists(sf):
             for o in json.load(open(sf)): SEL[o['id']] = o
     for f in glob.glob(f'{R0}/notes3/out/*.json'):
-        o = json.load(open(f)); c = C.setdefault(o['id'], {'ex': [], 'at': []})
+        o = json.load(open(f))
+        if 'b' not in o or 'c' not in o or 'v' not in o:
+            continue   # 쓰는 중인 카드(b·c·v 빠짐)는 건너뜀
+        c = C.setdefault(o['id'], {'ex': [], 'at': []})
         s = SEL.get(o['id']) or {}
         c['ex'] = ([s['orig']] if s.get('orig') else []) + [t[0] for t in o.get('expr') or [] if t and t[0]] + c['ex']
         c['at'] = [(o['b'], o['c'], o['v'])] + [p for r in (o.get('also') or []) for p in refs_of(r)] + [p for r, t in (o.get('alt') or []) for p in refs_of(r)] + c['at']

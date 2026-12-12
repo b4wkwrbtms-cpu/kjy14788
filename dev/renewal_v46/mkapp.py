@@ -874,8 +874,32 @@ for f7 in sorted(glob.glob(f'{R0}/notes7/vnfix/*.jsonl'), key=lambda p: ({'gr': 
         X = _X7(int(o7['b'])); ch = X and X.get(str(o7['c']))
         for m7 in (ch or {}).get('vn', {}).get(str(o7['v']), []):
             if (o7.get('now') and m7.get('now') == o7['now']) or (o7.get('he') and m7.get('he') == o7['he']):
-                m7['t'] = o7['t']; n_vf += 1
+                if o7.get('drop'): m7['_drop'] = 1
+                if o7.get('t'): m7['t'] = o7['t']
+                if o7.get('now2'): m7['now'] = o7['now2']
+                n_vf += 1
 print('절 풀이 고침', n_vf)
+# 12-12: 지금 본문에 없는 '우리 본문' 말을 내세운 옛 절 풀이 — 같은 절에 같은 원어(he)의 맞는 풀이가 있으면 지움. vnfix 'drop'도 여기서 지움
+n_stale = 0
+_glS = lambda t: re.sub(r'\([^()]{1,30}\)', '', t).replace('\n', ' ')
+for b7 in range(1, 67):
+    X = _X7(b7); mzS = MZ.get(b7)
+    if not X or not mzS: continue
+    for c7, ch7 in X.items():
+        if not c7.isdigit() or int(c7) > len(mzS) or not mzS[int(c7) - 1]: continue
+        for v7, ms7 in (ch7.get('vn') or {}).items():
+            if not v7.isdigit() or int(v7) > len(mzS[int(c7) - 1]['v']): continue
+            raw7 = mzS[int(c7) - 1]['v'][int(v7) - 1]; vt7 = _glS(raw7); vt27 = raw7.replace('\n', ' ')
+            okS = lambda n: bool(n) and (_glS(n) in vt7 or n.replace('\n', ' ') in vt27)
+            keep7 = []
+            for mm7 in ms7:
+                if mm7.get('_drop'): n_stale += 1; continue
+                n7 = mm7.get('now')
+                if n7 and not okS(n7) and any(o7_ is not mm7 and okS(o7_.get('now')) and (o7_.get('he') == mm7.get('he') or o7_.get('was') == n7) for o7_ in ms7):
+                    n_stale += 1; continue
+                keep7.append(mm7)
+            ch7['vn'][v7] = keep7
+print('어긋난 옛 절 풀이 지움', n_stale)
 n_one = 0   # 장 요약(one)은 그 장 본문의 문장이다: 본문이 바뀌어 어긋난 문장은 지금 본문의 가장 가까운 문장으로 바꾼다(끝난 책만)
 import difflib as _df7
 _gl7 = lambda t: re.sub(r'\([^()]{1,24}\)', '', t)

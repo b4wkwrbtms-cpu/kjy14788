@@ -955,6 +955,7 @@ _spS = _iu_s = None
 import importlib.util as _iuS
 _spS = _iuS.spec_from_file_location('scrub', f'{R0}/notes7/scrub.py'); _scS = _iuS.module_from_spec(_spS); _spS.loader.exec_module(_scS)
 print('작업 말 걷어 내기', _scS.run(APP))   # 12-12: 요약 도구·이번 꾸러미·우리 자료에 없어 등
+_spP = _iuS.spec_from_file_location('para', f'{R0}/notes7/para.py'); _paP = _iuS.module_from_spec(_spP); _spP.loader.exec_module(_paP)
 print('전권 훑기 뒷손질: 뗀 연결', n_ul, '켈러 지점', n_kp, '대화 고침', n_sp)
 
 # ---------- 100) 11-29 대화 표시 자료(dg): 말풍선·밝은 종이 줄 부호를 x 파일에 넣는다 ----------
@@ -965,3 +966,4 @@ print('대화 표시', dict(_dg.run(f'{APP}/bible')))
 # ---------- 101) 12-08 사용자: 고친 곳마다 원어 형태(어간·시제·태·인칭)를 근거로 보이게 — notes7/forms.py ----------
 _sp2 = _iu.spec_from_file_location('forms', f'{R0}/notes7/forms.py'); _fm = _iu.module_from_spec(_sp2); _sp2.loader.exec_module(_fm)
 print('원어 형태 표시', _fm.run(f'{APP}/bible'))
+print('문단 나눔', _paP.run(APP))   # 12-12 사용자: 문단을 나눠 가독성 있게(MASTER 15절)

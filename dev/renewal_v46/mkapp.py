@@ -966,4 +966,6 @@ print('대화 표시', dict(_dg.run(f'{APP}/bible')))
 # ---------- 101) 12-08 사용자: 고친 곳마다 원어 형태(어간·시제·태·인칭)를 근거로 보이게 — notes7/forms.py ----------
 _sp2 = _iu.spec_from_file_location('forms', f'{R0}/notes7/forms.py'); _fm = _iu.module_from_spec(_sp2); _sp2.loader.exec_module(_fm)
 print('원어 형태 표시', _fm.run(f'{APP}/bible'))
+_spG = _iuS.spec_from_file_location('formgloss', f'{R0}/notes7/formgloss.py'); _fgG = _iuS.module_from_spec(_spG); _spG.loader.exec_module(_fgG)
+print('문법 이름 풀이', _fgG.run(APP))   # 12-12 사용자: '칼 미완료'만 쓰지 말고 무슨 뜻인지
 print('문단 나눔', _paP.run(APP))   # 12-12 사용자: 문단을 나눠 가독성 있게(MASTER 15절)

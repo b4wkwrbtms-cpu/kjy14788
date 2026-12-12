@@ -399,28 +399,28 @@ mark.hl.has-note { border-bottom: 1.5px dotted var(--acc); }
 .r-col .dq.c0 { --c: var(--q0); } .r-col .dq.c1 { --c: var(--q1); } .r-col .dq.c2 { --c: var(--q2); } .r-col .dq.c3 { --c: var(--q3); } .r-col .dq.c4 { --c: var(--q4); } .r-col .dq.c5 { --c: var(--q5); } .r-col .dq.c9 { --c: var(--q9); }
 .r-col p.mz.dgm .sp-lab, .r-col p.mz .ln.dh { display: none; }
 .r-col .pgl { font-size: .74em; color: var(--mut); white-space: nowrap; margin-left: .06em; }
-.r-col .dq.b, .r-col .dq.w { display: flex; flex-direction: column; position: relative; width: fit-content; max-width: 88%; margin: .5em 0 .75em; padding: .38em .8em .44em; border-radius: 14px; background: color-mix(in srgb, var(--c) var(--qmix), var(--bg)); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.r-col .dq.w { width: auto; max-width: none; }
-.r-col .dq.R { margin-left: auto; }
+/* 12-12 사용자 '박스 디자인 이딴식으로 할래': 채운 말풍선 → 책처럼 왼쪽 가는 세로줄(화자 색)만 */
+.r-col .dq.b, .r-col .dq.w { display: flex; flex-direction: column; position: relative; margin: .45em 0 .7em; padding: .05em 0 .05em .95em; border-left: 2px solid color-mix(in srgb, var(--c) 55%, var(--bg)); background: none; }
+.r-col .dq.w { width: auto; }
+.r-col .dq.R { margin-left: 1.1em; }
 .r-col .dq.b .ln:last-child, .r-col .dq.w .ln:last-child { margin-bottom: 0; }
 .r-col .dq[data-nm].b, .r-col .dq[data-nm].w { margin-top: 1.75em; }
 .r-col .dq[data-nm].b::before, .r-col .dq[data-nm].w::before { content: attr(data-nm); position: absolute; top: -1.75em; font: 700 .62em/1.6 var(--ui); color: var(--c); white-space: nowrap; }
-.r-col .dq.L::before { left: .5em; } .r-col .dq.R::before { right: .5em; }
-.r-col .dq.L.s { border-top-left-radius: 3px; } .r-col .dq.R.s { border-top-right-radius: 3px; }
-.r-col .dq.b:not(.s), .r-col .dq.w:not(.s) { border-top-left-radius: 0; border-top-right-radius: 0; margin-top: 0; }
-.r-col .dq.b:not(.e), .r-col .dq.w:not(.e) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
-.r-col .dq.th { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 40%, var(--bg)); }
-.r-col p.mz.ppn { margin-bottom: 0; } .r-col p.mz.ppn > .dq:last-child { padding-bottom: 1em; }
-.r-col .dq.p { display: block; margin: 0 calc(-1 * var(--bleed, 24px)); padding: 0 var(--bleed, 24px); background: var(--pap); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.r-col .dq.p.s { margin-top: 1.2em; border-top: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); }
-.r-col .dq.p.e { padding-bottom: .7em; margin-bottom: 1.3em; border-bottom: 1px solid color-mix(in srgb, var(--c) 30%, var(--line)); }
+.r-col .dq.L::before, .r-col .dq.R::before { left: .95em; }
+.r-col .dq.b:not(.s), .r-col .dq.w:not(.s) { margin-top: 0; padding-top: .35em; }
+.r-col .dq.b:not(.e), .r-col .dq.w:not(.e) { margin-bottom: 0; }
+.r-col .dq.th { border-left-style: dotted; }
+.r-col p.mz.ppn { margin-bottom: 0; } .r-col p.mz.ppn > .dq.p:last-child { padding-bottom: 1em; }
+.r-col .dq.p { display: block; }
+.r-col .dq.p.s { margin-top: .6em; }
+.r-col .dq.p.e { margin-bottom: 1.2em; }
 .r-col .pq-h { display: flex; align-items: center; gap: .7em; padding: 1.05em 0 1.1em; font: 400 .68em/1 var(--ff); color: var(--mut); }
 .r-col .pq-h i { font-style: normal; } .r-col .pq-h i::before { content: attr(data-t); }
 .r-col .pq-h i:first-child { color: var(--c); font-weight: 700; letter-spacing: .03em; }
 .r-col .pq-h i.r { flex: 1; height: 1px; background: color-mix(in srgb, var(--c) 28%, var(--line)); }
-.r-col .dq.i { display: block; width: fit-content; max-width: 92%; margin: .35em 0 .55em; padding: .3em .75em .36em; border-radius: 3px 13px 13px 13px; background: color-mix(in srgb, var(--q9) 10%, var(--pap)); }
+.r-col .dq.i { display: block; margin: .35em 0 .55em .2em; padding: 0 0 0 .85em; border-left: 1.5px solid color-mix(in srgb, var(--q9) 45%, var(--bg)); background: none; }
 .r-col .dq.i .ln:last-child { margin-bottom: 0; }
-.r-col h2.b-h.in-pp { background: var(--pap); margin: 0 calc(-1 * var(--bleed, 24px)); padding: 1.5em var(--bleed, 24px) .6em; }
+.r-col h2.b-h.in-pp { background: none; }
 .r-col .d-run { margin: .5em 0 0; font: 400 .74em/1.5 var(--ff); color: var(--mut); } .r-col .d-run b { font-weight: 700; }
 .r-col .d-run.c0 b { color: var(--q0); } .r-col .d-run.c1 b { color: var(--q1); } .r-col .d-run.c2 b { color: var(--q2); } .r-col .d-run.c3 b { color: var(--q3); } .r-col .d-run.c4 b { color: var(--q4); } .r-col .d-run.c5 b { color: var(--q5); }
 .r-col .sp-lab { display: block; font: .68em/1.35 var(--ui); color: var(--mut); margin: .7em 0 .15em; }

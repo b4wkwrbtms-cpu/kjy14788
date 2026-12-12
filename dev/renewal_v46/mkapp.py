@@ -8,7 +8,7 @@ import re
 import json, os, re, shutil, sys, glob, ast, collections, difflib
 R0 = '/home/claude/renewal'
 REPO = '/home/claude/b4wkwrbtms-cpu/kjy14788'
-APP = f'{R0}/app'
+APP = os.environ.get('MKAPP_OUT', f'{R0}/app')   # 12-12: 작업자가 도는 동안 빌드할 때는 MKAPP_OUT 으로 따로 지은 뒤 바꿔 끼운다(tools/buildsafe.sh)
 KRV = f'{REPO}/bible/krv'
 BOUT = '/home/claude/bw/bout'   # 10-18 원어 대조까지 끝난 66권 본문
 B46 = f'{R0}/bout46'
@@ -821,8 +821,8 @@ def _xclean(root):
                     else: del ln[v]
         if ch: _j.dump(X, open(px, 'w'), ensure_ascii=False, separators=(',', ':'))
     print('본문에 없는 옛 밑줄 지움', n)
-_xclean(f'{R0}/app/bible')
-_xfill(f'{R0}/app/bible')
+_xclean(f'{APP}/bible')
+_xfill(f'{APP}/bible')
 
 # ---------- 99) 12-06 전권 훑기 뒷손질(notes7): 잘못 붙은 연결 떼기 · 켈러 지점(kp) · 대화 고침(sp) ----------
 _x7 = {}
@@ -866,7 +866,7 @@ for f in [f_ for f_ in sorted(glob.glob(f'{R0}/notes7/sp/*.jsonl')) if os.path.b
         else: lst.append([li, o['who'], o.get('to') or '', o.get('kind') or 'speech', '']); lst.sort(key=lambda e: e[0])
         n_sp += 1
 n_vf = 0   # 절 풀이(vn) 설명 고침: 근거 없이 '그림'으로만 말한 풀이를 근거 있는 글로 바꾼다(notes7/vnfix)
-for f7 in sorted(glob.glob(f'{R0}/notes7/vnfix/*.jsonl')):
+for f7 in sorted(glob.glob(f'{R0}/notes7/vnfix/*.jsonl'), key=lambda p: ({'gr': 1, 'g2': 2}.get(os.path.basename(p)[:2], 0), p)):   # 12-08: 문법 보충(1차 gr→2차 g2)은 맨 뒤에
     for l7 in open(f7):
         try: o7 = json.loads(l7)
         except Exception: continue
@@ -913,7 +913,7 @@ for b, X in _x7.items():
 n_cf = 0; _cfm = []
 if os.path.exists(f'{R0}/notes7/cardfix.json'):   # 옛 본문 문장을 인용하는 기존 카드: 그 문장만 지금 본문으로
     CF7 = json.load(open(f'{R0}/notes7/cardfix.json'))
-    for f7 in sorted(glob.glob(f'{R0}/notes7/cardfix/*.jsonl')):   # 작업자가 낸 고침(묶음별)
+    for f7 in sorted(glob.glob(f'{R0}/notes7/cardfix/*.jsonl'), key=lambda p: ({'gr': 1, 'g2': 2}.get(os.path.basename(p)[:2], 0), p)):   # 12-08: 문법 보충(1차 gr→2차 g2)은 맨 뒤에   # 작업자가 낸 고침(묶음별)
         for l7 in open(f7):
             try: o7 = json.loads(l7); CF7.append([o7['id'], o7['old'], o7['new']])
             except Exception: pass
@@ -926,13 +926,17 @@ if os.path.exists(f'{R0}/notes7/cardfix.json'):   # 옛 본문 문장을 인용�
                 if old in t7: d7[cid] = json.loads(t7.replace(old, new)); ch7 = True; n_cf += 1
         if ch7: json.dump(d7, open(np7, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('기존 카드 문장 손보기', n_cf)
+_spS = _iu_s = None
+import importlib.util as _iuS
+_spS = _iuS.spec_from_file_location('scrub', f'{R0}/notes7/scrub.py'); _scS = _iuS.module_from_spec(_spS); _spS.loader.exec_module(_scS)
+print('작업 말 걷어 내기', _scS.run(APP))   # 12-12: 요약 도구·이번 꾸러미·우리 자료에 없어 등
 print('전권 훑기 뒷손질: 뗀 연결', n_ul, '켈러 지점', n_kp, '대화 고침', n_sp)
 
 # ---------- 100) 11-29 대화 표시 자료(dg): 말풍선·밝은 종이 줄 부호를 x 파일에 넣는다 ----------
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location('dialog', f'{R0}/tools/dialog.py'); _dg = _iu.module_from_spec(_sp); _sp.loader.exec_module(_dg)
-print('대화 표시', dict(_dg.run(f'{R0}/app/bible')))
+print('대화 표시', dict(_dg.run(f'{APP}/bible')))
 
 # ---------- 101) 12-08 사용자: 고친 곳마다 원어 형태(어간·시제·태·인칭)를 근거로 보이게 — notes7/forms.py ----------
 _sp2 = _iu.spec_from_file_location('forms', f'{R0}/notes7/forms.py'); _fm = _iu.module_from_spec(_sp2); _sp2.loader.exec_module(_fm)
-print('원어 형태 표시', _fm.run(f'{R0}/app/bible'))
+print('원어 형태 표시', _fm.run(f'{APP}/bible'))

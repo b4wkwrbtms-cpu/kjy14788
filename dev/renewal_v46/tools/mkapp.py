@@ -926,6 +926,10 @@ if os.path.exists(f'{R0}/notes7/cardfix.json'):   # 옛 본문 문장을 인용�
                 if old in t7: d7[cid] = json.loads(t7.replace(old, new)); ch7 = True; n_cf += 1
         if ch7: json.dump(d7, open(np7, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('기존 카드 문장 손보기', n_cf)
+_spS = _iu_s = None
+import importlib.util as _iuS
+_spS = _iuS.spec_from_file_location('scrub', f'{R0}/notes7/scrub.py'); _scS = _iuS.module_from_spec(_spS); _spS.loader.exec_module(_scS)
+print('작업 말 걷어 내기', _scS.run(APP))   # 12-12: 요약 도구·이번 꾸러미·우리 자료에 없어 등
 print('전권 훑기 뒷손질: 뗀 연결', n_ul, '켈러 지점', n_kp, '대화 고침', n_sp)
 
 # ---------- 100) 11-29 대화 표시 자료(dg): 말풍선·밝은 종이 줄 부호를 x 파일에 넣는다 ----------

@@ -8,7 +8,7 @@ import re
 import json, os, re, shutil, sys, glob, ast, collections, difflib
 R0 = '/home/claude/renewal'
 REPO = '/home/claude/b4wkwrbtms-cpu/kjy14788'
-APP = f'{R0}/app'
+APP = os.environ.get('MKAPP_OUT', f'{R0}/app')   # 12-12: 작업자가 도는 동안 빌드할 때는 MKAPP_OUT 으로 따로 지은 뒤 바꿔 끼운다(tools/buildsafe.sh)
 KRV = f'{REPO}/bible/krv'
 BOUT = '/home/claude/bw/bout'   # 10-18 원어 대조까지 끝난 66권 본문
 B46 = f'{R0}/bout46'
@@ -821,8 +821,8 @@ def _xclean(root):
                     else: del ln[v]
         if ch: _j.dump(X, open(px, 'w'), ensure_ascii=False, separators=(',', ':'))
     print('본문에 없는 옛 밑줄 지움', n)
-_xclean(f'{R0}/app/bible')
-_xfill(f'{R0}/app/bible')
+_xclean(f'{APP}/bible')
+_xfill(f'{APP}/bible')
 
 # ---------- 99) 12-06 전권 훑기 뒷손질(notes7): 잘못 붙은 연결 떼기 · 켈러 지점(kp) · 대화 고침(sp) ----------
 _x7 = {}
@@ -931,8 +931,8 @@ print('전권 훑기 뒷손질: 뗀 연결', n_ul, '켈러 지점', n_kp, '대�
 # ---------- 100) 11-29 대화 표시 자료(dg): 말풍선·밝은 종이 줄 부호를 x 파일에 넣는다 ----------
 import importlib.util as _iu
 _sp = _iu.spec_from_file_location('dialog', f'{R0}/tools/dialog.py'); _dg = _iu.module_from_spec(_sp); _sp.loader.exec_module(_dg)
-print('대화 표시', dict(_dg.run(f'{R0}/app/bible')))
+print('대화 표시', dict(_dg.run(f'{APP}/bible')))
 
 # ---------- 101) 12-08 사용자: 고친 곳마다 원어 형태(어간·시제·태·인칭)를 근거로 보이게 — notes7/forms.py ----------
 _sp2 = _iu.spec_from_file_location('forms', f'{R0}/notes7/forms.py'); _fm = _iu.module_from_spec(_sp2); _sp2.loader.exec_module(_fm)
-print('원어 형태 표시', _fm.run(f'{R0}/app/bible'))
+print('원어 형태 표시', _fm.run(f'{APP}/bible'))

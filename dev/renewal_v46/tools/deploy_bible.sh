@@ -2,7 +2,7 @@
 # 성경 자료 빌드 → 곽준영키우기(main)·유엘이키우기 배포. 사용: deploy_bible.sh 새X_VER "커밋 설명"
 set -e
 VER="$1"; MSG="$2"
-cd /home/claude/renewal && python3 tools/mkapp.py 2>&1 | grep -E "3차|옛 밑줄|다른 책|Traceback|Error" 
+cd /home/claude/renewal && bash tools/buildsafe.sh 2>&1 | grep -E "3차|옛 밑줄|다른 책|Traceback|Error" 
 cd /home/claude/kjy14788 && git pull -q origin main
 for d in mz nt x he smt; do cp -r /home/claude/renewal/app/bible/$d/. bible/$d/; done; cp /home/claude/renewal/app/bible/*.json bible/
 sed -i "s/sbk-bib-[0-9a-z]*/sbk-bib-$VER/" books/sw.js; S=$(grep -o 'sbk-app-[0-9]*' books/sw.js | head -1 | sed 's/sbk-app-//'); sed -i "s/sbk-app-$S/sbk-app-$((S+1))/" books/sw.js

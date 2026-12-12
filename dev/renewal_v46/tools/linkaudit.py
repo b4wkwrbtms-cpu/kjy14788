@@ -1,7 +1,7 @@
 # 해설 링크 원어 검증 (11-03 사용자: "하늘에서 내려온 만나" 카드가 "그를 만나"에 붙는 식의 엉뚱한 링크 전부 검토)
 #  모든 ln 링크마다: 카드의 원어 낱말(스트롱 번호 / 헬라어 표제어)이 그 절(±1절)에 실제로 있는지 확인, 없으면 링크 제거
 import json, os, re, glob, collections, unicodedata, sys
-R0 = '/home/claude/renewal'; APP = f'{R0}/app'; ORIG = '/home/claude/bw/orig'
+R0 = '/home/claude/renewal'; APP = __import__('os').environ.get('MKAPP_OUT', f'{R0}/app'); ORIG = '/home/claude/bw/orig'
 BK = {nm: i + 1 for i, nm in enumerate(json.load(open(f'{R0}/book_names.json')))}
 ABBR = {'창': 1, '출': 2, '레': 3, '민': 4, '신': 5, '수': 6, '삿': 7, '룻': 8, '삼상': 9, '삼하': 10, '왕상': 11, '왕하': 12, '대상': 13, '대하': 14, '스': 15, '느': 16, '에': 17, '욥': 18, '시': 19, '잠': 20, '전': 21, '아': 22, '사': 23, '렘': 24, '애': 25, '겔': 26, '단': 27, '호': 28, '욜': 29, '암': 30, '옵': 31, '욘': 32, '미': 33, '나': 34, '합': 35, '습': 36, '학': 37, '슥': 38, '말': 39,
         '마': 40, '막': 41, '눅': 42, '요': 43, '행': 44, '롬': 45, '고전': 46, '고후': 47, '갈': 48, '엡': 49, '빌': 50, '골': 51, '살전': 52, '살후': 53, '딤전': 54, '딤후': 55, '딛': 56, '몬': 57, '히': 58, '약': 59, '벧전': 60, '벧후': 61, '요일': 62, '요이': 63, '요삼': 64, '유': 65, '계': 66}
@@ -120,7 +120,7 @@ EXTRA = {'에바': ['6241'], '세겔': ['1235', '3701', '2091', '4948'], '증거
 
 _KL = {}
 def krv_len(b, c):
-    if b not in _KL: _KL[b] = json.load(open(f'{R0}/app/bible/mz/{b:02d}.json'))
+    if b not in _KL: _KL[b] = json.load(open(f'{APP}/bible/mz/{b:02d}.json'))
     ch = _KL[b][c - 1] if c - 1 < len(_KL[b]) else None
     return len(ch['v']) if ch else 0
 
@@ -194,7 +194,7 @@ def align(term, nt):
     import importlib
     hits = collections.Counter(); nv = 0
     for b in (range(40, 67) if nt else range(1, 40)):
-        try: MZb = json.load(open(f'{R0}/app/bible/mz/{b:02d}.json'))
+        try: MZb = json.load(open(f'{APP}/bible/mz/{b:02d}.json'))
         except Exception: continue
         for ci, ch in enumerate(MZb, 1):
             if not ch: continue

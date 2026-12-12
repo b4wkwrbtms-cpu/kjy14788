@@ -989,10 +989,19 @@ if _ffrows:
             for bl in c.get('bl') or []:
                 for it in bl.get('it') or []:
                     if isinstance(it.get('p'), list): it['p'] = [x for x in it['p'] if x != '']   # 다른 문단에 합친 것은 지움
-            if ok: _FFn += 1
+            if ok: _FFn += 1; c['_ff'] = 1   # 다시 쓴 카드: 뒤의 문법 이름 괄호 풀이(formgloss)를 건너뜀
             else: _FFmiss.append(r['id'])
         json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('원어 해설 다시 씀(formfix)', _FFn, '못 찾음', len(_FFmiss), _FFmiss[:5])
+# 12-12 본문을 고친 뒤 카드 속 옛 인용을 새 본문 글자로 맞춤(notes7/quotesync.json: [옛, 새])
+_QS = json.load(open(f'{R0}/notes7/quotesync.json')) if os.path.exists(f'{R0}/notes7/quotesync.json') else []
+_qsn = 0
+if _QS:
+    for f in sorted(glob.glob(f'{APP}/bible/nt/*.json')):
+        raw = open(f).read(); new = raw
+        for a, b_ in _QS: new = new.replace(a, b_)
+        if new != raw: _qsn += sum(raw.count(a) for a, _ in _QS); open(f, 'w').write(new)
+print('옛 인용 맞춤(quotesync)', _qsn)
 _shFF.rmtree(f'{R0}/notes7/ff/nt_pre', ignore_errors=True); _shFF.copytree(f'{APP}/bible/nt', f'{R0}/notes7/ff/nt_pre')
 _spG = _iuS.spec_from_file_location('formgloss', f'{R0}/notes7/formgloss.py'); _fgG = _iuS.module_from_spec(_spG); _spG.loader.exec_module(_fgG)
 print('문법 이름 풀이', _fgG.run(APP))   # 12-12 사용자: '칼 미완료'만 쓰지 말고 무슨 뜻인지

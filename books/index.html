@@ -42,7 +42,7 @@ button { font: inherit; color: inherit; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 8px; top: -60px; z-index: 50; background: var(--gilt); color: #1a1408; padding: 10px 14px; border-radius: 8px; }
 .skip:focus { top: calc(var(--sat) + 8px); }
-#view { padding: calc(var(--sat) + 10px) calc(var(--sar) + 0px) calc(var(--sab) + 84px) calc(var(--sal) + 0px); max-width: 720px; margin: 0 auto; }
+#view { padding: calc(var(--sat) * 1.45 + 10px) calc(var(--sar) + 0px) calc(var(--sab) + 84px) calc(var(--sal) + 0px); max-width: 720px; margin: 0 auto; }
 #view[hidden] { display: none; }
 
 .lib-h { padding: 18px 20px 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -187,7 +187,7 @@ body.reading .toast { bottom: calc(var(--sab) + 54px); }
 .reader[hidden] { display: none; }
 .reader ::selection { background: var(--sel); }
 .r-dim { position: absolute; inset: 0; z-index: 25; background: #000; opacity: 0; pointer-events: none; }
-.r-top { flex: none; position: relative; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 50px; padding: calc(var(--sat) + 2px) calc(var(--sar) + 4px) 0 calc(var(--sal) + 4px); background: var(--bg); transition: opacity .2s ease-out; }
+.r-top { flex: none; position: relative; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 50px; padding: calc(var(--sat) * 1.45 + 2px) calc(var(--sar) + 4px) 0 calc(var(--sal) + 4px); background: var(--bg); transition: opacity .2s ease-out; }
 .r-ib { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--mut); cursor: pointer; font: 15.5px/1 var(--ui); }
 .r-ib svg { width: 21px; height: 21px; }
 .r-ib[aria-pressed="true"] { color: var(--acc); }
@@ -241,7 +241,7 @@ body.reading .toast { bottom: calc(var(--sab) + 54px); }
 .d-box { -webkit-box-decoration-break: clone; box-decoration-break: clone; margin: 1.5em 0 1.6em; padding: .95em 1.05em 1em 1.1em; background: var(--accbg); border-left: 2px solid color-mix(in srgb, var(--acc) 60%, transparent); break-inside: avoid; }
 .d-box p { margin: 0 !important; text-indent: 0 !important; }
 .d-box-l { font: 600 .72em/1.5 var(--ui); color: var(--acc); letter-spacing: .04em; margin-bottom: .55em !important; }
-.d-box-m { font-size: 1.04em; line-height: 1.75; color: var(--hi); }
+.d-box-m { font-size: 1.04em; line-height: 1.62; color: var(--hi); }
 .d-box-m.long { font-size: .95em; color: var(--fg); }
 .d-box-m + .d-box-m { margin-top: .6em !important; }
 .d-box-term + .d-box-term { margin-top: .75em !important; }
@@ -258,12 +258,14 @@ body.reading .toast { bottom: calc(var(--sab) + 54px); }
 .d-li::before { content: "·"; display: inline-block; width: 1.1em; text-indent: 0; text-align: center; color: var(--acc); }
 .d-fn { font: 600 .6em/1 var(--ui); color: var(--acc); margin-left: .1em; vertical-align: .6em; font-variant-numeric: tabular-nums; }
 /* 엮은 책: 폰 한 화면 기준 문단·주 가독성 */
-.edoc .d-p { margin: 0 0 1.25em; text-wrap: pretty; }
+.thm { --lhe: 1.68; } .thm.lh-t { --lhe: 1.56; } .thm.lh-w { --lhe: 1.84; }
+.r-col .edoc { line-height: var(--lhe); }
+.edoc .d-p { margin: 0 0 calc(var(--lhe) * .5em); text-wrap: pretty; }
 .edoc .d-h { margin: 2.2em 0 .85em; }
 .edoc .d-head + .d-ov, .edoc .d-ov { margin-bottom: 2em; }
-.edoc .d-small { font-size: .88em; line-height: 1.72; color: var(--fg); margin: 0 0 .85em; padding-left: 1.6em; text-indent: -1.6em; text-wrap: pretty; }
+.edoc .d-small { font-size: .88em; line-height: 1.62; color: var(--fg); margin: 0 0 .85em; padding-left: 1.6em; text-indent: -1.6em; text-wrap: pretty; }
 .edoc .d-note .d-nn { display: inline-block; width: 1.6em; text-indent: 0; font: 600 .82em/1 var(--ui); color: var(--acc); }
-.edoc .d-q { margin: .4em 0 1.5em; padding: .7em 1em; line-height: 1.8; }
+.edoc .d-q { margin: .3em 0 1.3em; padding: .7em 1em; line-height: 1.66; }
 .edoc .d-li { margin-bottom: .7em; }
 .d-cap { font: .72em/1.65 var(--ui); color: var(--mut); margin-top: 2em !important; }
 .r-end { text-align: center; padding: 2.4em 0 1em; break-inside: avoid; }
@@ -332,7 +334,7 @@ mark.hl.has-note { border-bottom: 1.5px dotted var(--acc); }
 .kl-q { color: var(--mut); border-left: 2px solid var(--acc); padding-left: 10px; font-size: .94em; }
 
 /* 읽기 모양 판 */
-.r-opts { position: absolute; z-index: 30; left: calc(var(--sal) + 8px); right: calc(var(--sar) + 8px); top: calc(var(--sat) + 56px); max-width: 560px; margin: 0 auto; max-height: calc(100% - var(--sat) - 76px); overflow-y: auto; overscroll-behavior: contain; padding: 2px 14px 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--btn); color: var(--fg); font-family: var(--ui); box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .45); }
+.r-opts { position: absolute; z-index: 30; left: calc(var(--sal) + 8px); right: calc(var(--sar) + 8px); top: calc(var(--sat) * 1.45 + 56px); max-width: 560px; margin: 0 auto; max-height: calc(100% - var(--sat) - 76px); overflow-y: auto; overscroll-behavior: contain; padding: 2px 14px 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--btn); color: var(--fg); font-family: var(--ui); box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .45); }
 .r-opts[hidden] { display: none; }
 .op-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 6px 0; border-top: 1px solid var(--line); }
 .op-r:first-child { border-top: 0; }
@@ -348,6 +350,8 @@ mark.hl.has-note { border-bottom: 1.5px dotted var(--acc); }
 .op-th .sw { display: block; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(128, 128, 128, .5); font: 600 14px/30px var(--serif); text-align: center; }
 .op-th button[aria-pressed="true"] { background: transparent; color: var(--fg); border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
 .op-range { width: 150px; accent-color: var(--acc); min-height: 40px; }
+.nb { white-space: nowrap; }
+.op-note { font: 13px/1.4 var(--ui); color: var(--mut); }
 .op-hint { margin: 2px 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--mut); }
 .set-opts .op-seg button[aria-pressed="true"] { background: var(--gilt); border-color: var(--gilt); color: #1d1608; }
 .set-opts .op-r { border-top-color: var(--line); }
@@ -924,7 +928,11 @@ function smDocHtml(d, t) {
   h += `<p class="d-cap">${esc(t.book || "")} — 원고 그대로 싣되, 흐름을 점검하며 생긴 오류와 뜻이 분명한 음성 인식 오타만 바로잡았어요. 두 목사님의 허락을 받아 공개해요.</p>`;
   return h;
 }
-function fnHtml(x) { return x.replace(/\[주(\d+)\]/g, '<sup class="d-fn" aria-label="주 $1">$1</sup>'); }
+function fnHtml(x) {
+  /* 여는 괄호가 줄 끝에, 닫는 괄호·마침표가 줄 첫머리에 홀로 남지 않게 성경 주소와 붙여 둔다 (KLREQ 금칙) */
+  x = x.replace(/([(\[「『“‘])?(<button type="button" class="vref"[^>]*>[^<]*<\/button>)([)\]」』”’.,;:]*)/g, (m, a, btn, z) => (a || z) ? `<span class="nb">${a || ""}${btn}${z}</span>` : m);
+  return x.replace(/\[주(\d+)\]/g, '<sup class="d-fn" aria-label="주 $1">$1</sup>');
+}
 function notesDocHtml(d, t) {
   const b = bookOf(d.book);
   let h = `<header class="d-head"><p class="d-kick">${esc(t.book || (b && b.t) || "")}</p><h1 class="d-t">편집 주와 대조 자료</h1></header>`;
@@ -1013,7 +1021,8 @@ function kelDocHtml(d) {
 
 /* ---------- 읽기 화면 ---------- */
 const R = { mode: "", sid: null, doc: null, pages: 1, page: 0, w: 0, openT: 0, doneMarked: false, bookId: null };
-const paged = () => S.look.mode === "page";
+const edDoc = () => !!(R.doc && R.doc.sid && edOfSid(R.doc.sid));
+const paged = () => S.look.mode === "page" || edDoc();
 const TH_BG = { paper: "#f4eee3", sepia: "#ece0c6", gray: "#2b2e34", night: "#000000", warm: "#100c08" };
 function applyLook(el) {
   const L = S.look, r = el || $("reader");
@@ -1082,7 +1091,7 @@ function goStart() { const rb = $("rb"); if (paged()) { R.page = 0; rb.scrollLef
 function layout() {
   const rb = $("rb"), c = $("pgc");
   if (paged()) {
-    const w = rb.clientWidth, h = rb.clientHeight, mg = { t: 16, n: 24, w: 32 }[S.look.mg] || 24;
+    const w = rb.clientWidth, h = rb.clientHeight, mg = (edDoc() ? { t: 14, n: 20, w: 28 } : { t: 16, n: 24, w: 32 })[S.look.mg] || 24;
     const fs = S.look.fs * (parseFloat(getComputedStyle($("reader")).getPropertyValue("--fk")) || 1);
     const colW0 = Math.min(w - 2 * mg, Math.round(fs * 34));
     const side = Math.floor((w - colW0) / 2), colW = w - 2 * side;
@@ -1222,14 +1231,14 @@ function optsHtml(forSet) {
     + `<div class="op-r"><span>바탕</span><div class="op-seg op-th" role="group">${THEMES.map(([v, l, bg, fg]) => `<button type="button" data-lk="bg" data-lv="${v}" aria-pressed="${L.bg === v}"><span class="sw" style="background:${bg};color:${fg}" aria-hidden="true">가</span>${l}</button>`).join("")}</div></div>`
     + `<div class="op-r"><span>줄 간격</span>${seg("lh", [["t", "좁게"], ["n", "보통"], ["w", "넓게"]])}</div>`
     + `<div class="op-r"><span>여백</span>${seg("mg", [["t", "좁게"], ["n", "보통"], ["w", "넓게"]])}</div>`
-    + `<div class="op-r"><span>넘기는 방식</span>${seg("mode", [["page", "쪽 넘기기"], ["scroll", "스크롤"]])}</div>`
-    + (L.mode === "page" ? `<div class="op-r"><span>넘길 때</span>${seg("fx", [["slide", "밀기"], ["none", "바로"]])}</div>` : "")
+    + (edDoc() ? `<div class="op-r"><span>넘기는 방식</span><span class="op-note">이 책은 쪽 넘기기로 읽어요</span></div>` : `<div class="op-r"><span>넘기는 방식</span>${seg("mode", [["page", "쪽 넘기기"], ["scroll", "스크롤"]])}</div>`)
+    + (paged() ? `<div class="op-r"><span>넘길 때</span>${seg("fx", [["slide", "밀기"], ["none", "바로"]])}</div>` : "")
     + `<div class="op-r"><span>양쪽 맞춤</span>${seg("just", [[false, "끔"], [true, "켬"]])}</div>`
     + `<div class="op-r"><span>종이 결</span>${seg("grain", [[true, "있음"], [false, "없음"]])}</div>`
     + `<div class="op-r"><label for="dimR">화면 어둡게</label><input class="op-range" id="dimR" type="range" min="0" max="60" step="5" value="${L.dim || 0}" data-lk="dim" aria-valuetext="${L.dim || 0}%"></div>`
     + `<div class="op-r"><span>읽는 동안 화면</span>${seg("wake", [[true, "켜 두기"], [false, "기기 설정대로"]])}</div>`
     + (forSet || (R.doc && R.doc.kind === "bib" && !$("reader").hidden) ? bibOptsHtml() : "")
-    + `<p class="op-hint">${L.mode === "page" ? "화면 오른쪽을 누르거나 왼쪽으로 밀면 다음 쪽, 왼쪽을 누르면 앞 쪽이에요. 가운데를 누르면 위아래 띠가 숨어요." : "가운데를 누르면 위 띠가 숨어요."} 밤에는 ‘밤’이나 ‘밤 노을’ 바탕이 눈부심이 가장 적어요.</p>`;
+    + `<p class="op-hint">${paged() ? "화면 오른쪽을 누르거나 왼쪽으로 밀면 다음 쪽, 왼쪽을 누르면 앞 쪽이에요. 가운데를 누르면 위아래 띠가 숨어요." : "가운데를 누르면 위 띠가 숨어요."} 밤에는 ‘밤’이나 ‘밤 노을’ 바탕이 눈부심이 가장 적어요.</p>`;
 }
 function setLook(k, v) {
   const L = S.look;

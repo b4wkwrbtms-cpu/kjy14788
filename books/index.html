@@ -166,11 +166,11 @@ body.reading .dock { display: none; }
 body.reading .toast { bottom: calc(var(--sab) + 54px); }
 
 /* ---------- 읽기 화면: 바탕 다섯 가지 (대비 8~11:1, 순백·순흑 글자 없음) ---------- */
-.thm { --bg: #f4eee3; --fg: #36322d; --mut: #77706a; --hi: #1f1c19; --acc: #7f601c; --accbg: rgba(127, 96, 28, .08); --line: #ddd4c4; --btn: #ebe4d6; --mark: rgba(214, 168, 56, .33); --ked: #2f5d9c; --kedbg: rgba(47, 93, 156, .07); --sel: rgba(127, 96, 28, .22); }
-.thm.th-sepia { --bg: #ece0c6; --fg: #3b2f21; --mut: #7a6a52; --hi: #2a2016; --acc: #85561a; --accbg: rgba(133, 86, 26, .09); --line: #d5c5a3; --btn: #e3d4b3; --mark: rgba(196, 140, 40, .32); --ked: #3e5f88; --kedbg: rgba(62, 95, 136, .08); --sel: rgba(133, 86, 26, .22); }
-.thm.th-gray { --bg: #2b2e34; --fg: #d0ccc4; --mut: #8f939b; --hi: #ebe7df; --acc: #d8b86a; --accbg: rgba(216, 184, 106, .08); --line: #3b3f47; --btn: #33373e; --mark: rgba(216, 184, 106, .27); --ked: #9cc0ff; --kedbg: rgba(156, 192, 255, .08); --sel: rgba(216, 184, 106, .25); }
-.thm.th-night { --bg: #000; --fg: #b8b1a5; --mut: #6f6a62; --hi: #d4cdc0; --acc: #b89a58; --accbg: rgba(184, 154, 88, .09); --line: #1d1d1d; --btn: #111; --mark: rgba(184, 154, 88, .25); --ked: #8daee6; --kedbg: rgba(141, 174, 230, .08); --sel: rgba(184, 154, 88, .28); }
-.thm.th-warm { --bg: #100c08; --fg: #c6a378; --mut: #7d6648; --hi: #dcb88a; --acc: #cf9450; --accbg: rgba(207, 148, 80, .1); --line: #2a2017; --btn: #1a140e; --mark: rgba(207, 148, 80, .26); --ked: #d0a46c; --kedbg: rgba(208, 164, 108, .08); --sel: rgba(207, 148, 80, .28); }
+.thm { --bg: #f4eee3; --fg: #36322d; --mut: #6f6862; --hi: #1f1c19; --acc: #7f601c; --accbg: rgba(127, 96, 28, .08); --line: #ddd4c4; --btn: #ebe4d6; --mark: rgba(214, 168, 56, .33); --ked: #2f5d9c; --kedbg: rgba(47, 93, 156, .07); --sel: rgba(127, 96, 28, .22); }
+.thm.th-sepia { --bg: #ece0c6; --fg: #3b2f21; --mut: #6f5f49; --hi: #2a2016; --acc: #85561a; --accbg: rgba(133, 86, 26, .09); --line: #d5c5a3; --btn: #e3d4b3; --mark: rgba(196, 140, 40, .32); --ked: #3e5f88; --kedbg: rgba(62, 95, 136, .08); --sel: rgba(133, 86, 26, .22); }
+.thm.th-gray { --bg: #2b2e34; --fg: #d0ccc4; --mut: #95989f; --hi: #ebe7df; --acc: #d8b86a; --accbg: rgba(216, 184, 106, .08); --line: #3b3f47; --btn: #33373e; --mark: rgba(216, 184, 106, .27); --ked: #9cc0ff; --kedbg: rgba(156, 192, 255, .08); --sel: rgba(216, 184, 106, .25); }
+.thm.th-night { --bg: #000; --fg: #b8b1a5; --mut: #7c776e; --hi: #d4cdc0; --acc: #b89a58; --accbg: rgba(184, 154, 88, .09); --line: #1d1d1d; --btn: #111; --mark: rgba(184, 154, 88, .25); --ked: #8daee6; --kedbg: rgba(141, 174, 230, .08); --sel: rgba(184, 154, 88, .28); }
+.thm.th-warm { --bg: #100c08; --fg: #c6a378; --mut: #947957; --hi: #dcb88a; --acc: #cf9450; --accbg: rgba(207, 148, 80, .1); --line: #2a2017; --btn: #1a140e; --mark: rgba(207, 148, 80, .26); --ked: #d0a46c; --kedbg: rgba(208, 164, 108, .08); --sel: rgba(207, 148, 80, .28); }
 .thm { --ff: "MaruBuri", "Apple SD Gothic Neo", serif; --fk: 1; --lh: 1.85; }
 .thm.f-batang { --ff: "Gowun Batang", "MaruBuri", serif; --fk: 1.04; }
 .thm.f-sans { --ff: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; }
@@ -208,7 +208,7 @@ body.reading .toast { bottom: calc(var(--sab) + 54px); }
 .mode-scroll .r-foot { display: none; }
 .reader.bare .r-top, .reader.bare .r-foot, .reader.bare .r-prog { opacity: 0; pointer-events: none; }
 .reader.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 24; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0.9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); background-size: 180px 180px; opacity: .05; mix-blend-mode: soft-light; }
-.reader.grain.th-paper::after, .reader.grain.th-sepia::after { opacity: .45; mix-blend-mode: multiply; }
+.reader.grain.th-paper::after, .reader.grain.th-sepia::after { opacity: .26; mix-blend-mode: multiply; }
 
 /* 본문 모양 */
 .r-col p { margin: 0 0 .9em; }
@@ -256,7 +256,15 @@ body.reading .toast { bottom: calc(var(--sab) + 54px); }
 .d-take p { margin: 0 !important; text-indent: 0 !important; font-size: 1.12em; line-height: 1.75; color: var(--acc); font-weight: 500; text-wrap: balance; }
 .d-li { padding-left: 1.1em; text-indent: -1.1em !important; }
 .d-li::before { content: "·"; display: inline-block; width: 1.1em; text-indent: 0; text-align: center; color: var(--acc); }
-.d-fn { font: 600 .62em/1 var(--ui); color: var(--acc); margin-left: .12em; vertical-align: .55em; }
+.d-fn { font: 600 .6em/1 var(--ui); color: var(--acc); margin-left: .1em; vertical-align: .6em; font-variant-numeric: tabular-nums; }
+/* 엮은 책: 폰 한 화면 기준 문단·주 가독성 */
+.edoc .d-p { margin: 0 0 1.25em; text-wrap: pretty; }
+.edoc .d-h { margin: 2.2em 0 .85em; }
+.edoc .d-head + .d-ov, .edoc .d-ov { margin-bottom: 2em; }
+.edoc .d-small { font-size: .88em; line-height: 1.72; color: var(--fg); margin: 0 0 .85em; padding-left: 1.6em; text-indent: -1.6em; text-wrap: pretty; }
+.edoc .d-note .d-nn { display: inline-block; width: 1.6em; text-indent: 0; font: 600 .82em/1 var(--ui); color: var(--acc); }
+.edoc .d-q { margin: .4em 0 1.5em; padding: .7em 1em; line-height: 1.8; }
+.edoc .d-li { margin-bottom: .7em; }
 .d-cap { font: .72em/1.65 var(--ui); color: var(--mut); margin-top: 2em !important; }
 .r-end { text-align: center; padding: 2.4em 0 1em; break-inside: avoid; }
 .r-fin { font-size: .9em; color: var(--mut); letter-spacing: .12em; margin: 0 0 1.6em !important; }
@@ -907,16 +915,16 @@ function smDocHtml(d, t) {
     else if (p.k === "h") h += `<h2 class="d-h"${a}>${x}</h2>`;
     else if (p.k === "q") h += `<blockquote class="d-q"${a}>${x}</blockquote>`;
     else if (p.k === "pre") h += `<pre class="d-pre"${a}>${esc(p.t)}</pre>`;
-    else if (p.k === "small") h += `<p class="d-small"${a}>${x}</p>`;
+    else if (p.k === "small") { const m = ed && /^주(\d+)\.\s/.exec(p.t || ""); h += m ? `<p class="d-small d-note"${a}><span class="d-nn">${m[1]}</span>${fnHtml(refHtml(p.t.slice(m[0].length)))}</p>` : `<p class="d-small"${a}>${x}</p>`; }
     else h += `<p class="d-p"${a}>${x}</p>`;
     if (p.m && p.m.length) h += `<div class="d-ml">${mentionChips(s, p.m)}</div>`;
   });
   if (t.rest && t.rest.length) h += `<section class="d-more"><h2>이 설교가 함께 가리킨 말씀</h2>${t.rest.map(i => { const m = s.m && s.m[i]; if (!m) return ""; return `<div class="d-mn" data-pi="m${i}"><p class="d-mr">${refHtml(m.ref || "")}</p><p>${refHtml(m.how || "")}</p>${m.quote ? `<blockquote>“${esc(m.quote)}”</blockquote>` : ""}</div>`; }).join("")}</section>`;
-  if (ed) { h += `<p class="d-cap">${esc(ed.t)} — 하도균 교수님의 강의를 바탕으로 곽준영이 엮었어요. 사실과 인용은 출처를 확인해 주에 밝혔어요.</p>`; return h; }
+  if (ed) { h += `<p class="d-cap">${esc(ed.t)} — 하도균 교수님의 강의를 바탕으로 곽준영이 엮었어요. 사실과 인용은 출처를 확인해 주에 밝혔어요.</p>`; return `<div class="edoc">${h}</div>`; }
   h += `<p class="d-cap">${esc(t.book || "")} — 원고 그대로 싣되, 흐름을 점검하며 생긴 오류와 뜻이 분명한 음성 인식 오타만 바로잡았어요. 두 목사님의 허락을 받아 공개해요.</p>`;
   return h;
 }
-function fnHtml(x) { return x.replace(/\[주(\d+)\]/g, '<sup class="d-fn">주$1</sup>'); }
+function fnHtml(x) { return x.replace(/\[주(\d+)\]/g, '<sup class="d-fn" aria-label="주 $1">$1</sup>'); }
 function notesDocHtml(d, t) {
   const b = bookOf(d.book);
   let h = `<header class="d-head"><p class="d-kick">${esc(t.book || (b && b.t) || "")}</p><h1 class="d-t">편집 주와 대조 자료</h1></header>`;

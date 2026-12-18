@@ -238,6 +238,25 @@ body.reading .toast { bottom: calc(var(--sab) + 54px); }
 .d-mn { margin: 0 0 1.1em; font-size: .9em; }
 .d-mn .d-mr { margin: 0 0 .2em; font: .8em/1.5 var(--ui); }
 .d-mn blockquote { margin: .3em 0 0; padding-left: .8em; border-left: 2px solid var(--line); color: var(--mut); font-size: .92em; }
+.d-box { -webkit-box-decoration-break: clone; box-decoration-break: clone; margin: 1.5em 0 1.6em; padding: .95em 1.05em 1em 1.1em; background: var(--accbg); border-left: 2px solid color-mix(in srgb, var(--acc) 60%, transparent); break-inside: avoid; }
+.d-box p { margin: 0 !important; text-indent: 0 !important; }
+.d-box-l { font: 600 .72em/1.5 var(--ui); color: var(--acc); letter-spacing: .04em; margin-bottom: .55em !important; }
+.d-box-m { font-size: 1.04em; line-height: 1.75; color: var(--hi); }
+.d-box-m.long { font-size: .95em; color: var(--fg); }
+.d-box-m + .d-box-m { margin-top: .6em !important; }
+.d-box-term + .d-box-term { margin-top: .75em !important; }
+.d-box-term b { display: block; font-weight: 600; color: var(--acc); }
+.d-box-term span { display: block; font-size: .94em; line-height: 1.65; color: var(--fg); }
+.d-box-as { margin-top: .65em !important; font-size: .88em; line-height: 1.65; color: var(--mut); }
+.d-take { margin: 2.2em 0 2.3em; text-align: center; break-inside: avoid; }
+.d-take-x { position: relative; display: inline-block; width: 12px; height: 18px; margin-bottom: .9em; }
+.d-take-x::before, .d-take-x::after { content: ""; position: absolute; background: color-mix(in srgb, var(--acc) 70%, transparent); }
+.d-take-x::before { left: 5.25px; top: 0; width: 1.5px; height: 18px; }
+.d-take-x::after { left: 0; top: 5px; width: 12px; height: 1.5px; }
+.d-take p { margin: 0 !important; text-indent: 0 !important; font-size: 1.12em; line-height: 1.75; color: var(--acc); font-weight: 500; text-wrap: balance; }
+.d-li { padding-left: 1.1em; text-indent: -1.1em !important; }
+.d-li::before { content: "·"; display: inline-block; width: 1.1em; text-indent: 0; text-align: center; color: var(--acc); }
+.d-fn { font: 600 .62em/1 var(--ui); color: var(--acc); margin-left: .12em; vertical-align: .55em; }
 .d-cap { font: .72em/1.65 var(--ui); color: var(--mut); margin-top: 2em !important; }
 .r-end { text-align: center; padding: 2.4em 0 1em; break-inside: avoid; }
 .r-fin { font-size: .9em; color: var(--mut); letter-spacing: .12em; margin: 0 0 1.6em !important; }
@@ -597,17 +616,24 @@ const SM_BOOKS = [
   { id: "ykj-2", pre: "ykj-2-", t: "일상의 기적을 체험하라", sub: "제2권", spine: "일상의 기적 2", who: "유기성", cloth: "#665627", notes: "ykj-2-notes" },
   { id: "ykj-3", pre: "ykj-3-", t: "하나님의 인도하심을 구하라", sub: "제3권", spine: "인도하심을 구하라", who: "유기성", cloth: "#4c3a62", notes: "ykj-3-notes" },
   { id: "ykj-4", pre: "ykj-4-", t: "하나님의 뜻대로 살아가라", sub: "제4권", spine: "뜻대로 살아가라", who: "유기성", cloth: "#2f5e6c", notes: "ykj-4-notes" },
+  { id: "hdg-hd", pre: "hdg-", ed: true, lib: "lib/hdg.json", dir: "lib/hdg/", t: "환대의 복음", sub: "낯선 자를 손님으로 맞으시는 하나님", spine: "환대의 복음", who: "하도균 교수 강의", sw: "하도균 강의", by: "곽준영 엮음", cloth: "#4e1b19", unit: "장" },
 ];
+const ED_BOOKS = SM_BOOKS.filter(b => b.ed);
+function whoOf(b) { return b.ed ? b.who : b.who + " 목사"; }
+function edOfSid(sid) { return ED_BOOKS.find(b => sid.startsWith(b.pre)) || null; }
+function smtUrl(id) { const e = edOfSid(id); return e ? `${e.dir}${id}.json` : `../bible/smt/${id}.json`; }
 const KEL_CLOTH = { 1: "#37475a", 2: "#7b582c", 3: "#4a3a32", 4: "#5b2e44", 5: "#2f4e3a" };
 const KEL_COL = { 1: "팀 켈러 설교 원고 1 · 19편", 2: "팀 켈러 설교 원고 2 · ver2 17편", 3: "욥기 · 고난을 지나는 길 · 5편", 4: "요한계시록 · 마지막 말씀 · 10편", 5: "복음 앞에서 · 설교·강연 선집 · 19편" };
 let KEL_INFO = {};
 let SM = [], SMBY = {}, CAT = {}, SMV = null;
 const SMT = new Map();
 async function loadBase() {
-  const [a, c] = await Promise.all([getJ("../bible/sm.json"), getJ("catalog.json")]);
-  SM = (a || []).slice().sort((x, y) => x.sid < y.sid ? -1 : 1); CAT = c || {}; SMBY = {}; SM.forEach(s => { SMBY[s.sid] = s; });
+  const [a, c, ...eds] = await Promise.all([getJ("../bible/sm.json"), getJ("catalog.json"), ...ED_BOOKS.map(b => getJ(b.lib))]);
+  CAT = c || {}; let all = (a || []).slice();
+  eds.forEach(L => (L || []).forEach(x => { all.push(x); CAT[x.sid] = { len: x.len }; }));
+  SM = all.sort((x, y) => x.sid < y.sid ? -1 : 1); SMBY = {}; SM.forEach(s => { SMBY[s.sid] = s; });
 }
-function loadSmt(id) { if (SMT.has(id)) return Promise.resolve(SMT.get(id)); return getJ(`../bible/smt/${id}.json`).then(d => { if (d) SMT.set(id, d); return d; }); }
+function loadSmt(id) { if (SMT.has(id)) return Promise.resolve(SMT.get(id)); return getJ(smtUrl(id)).then(d => { if (d) SMT.set(id, d); return d; }); }
 function loadSmv() { if (SMV) return Promise.resolve(SMV); return getJ("../bible/smv.json").then(d => (SMV = d || {})); }
 
 function kelBookTitle(c) { const t = KEL_COL[c] || `켈러 묶음 ${c}`, p = t.split(" · "); return { t: p[0], sub: p.slice(1).join(" · ") }; }
@@ -811,8 +837,8 @@ function readCount() { return Object.keys(S.done).filter(k => SMBY[k] || kel.by[
 function spineHtml(b, i) {
   const len = bookLen(b), w = Math.round(Math.max(44, Math.min(80, 36 + len / 9000))), h = 262 + [0, 22, 10, 30, 14, 6][i % 6];
   const read = b.sids.filter(s => S.done[s]).length, started = b.sids.some(s => fracOf(s) > 0.02 && !S.done[s]);
-  return `<a class="spine" role="listitem" href="#/b/${b.id}" style="--c:${b.cloth};--w:${w}px;--h:${h}px" aria-label="${esc(b.t)}${b.sub ? " " + esc(b.sub) : ""}, ${esc(b.who)} 목사, ${b.sids.length}편 중 ${read}편 읽음">`
-    + `${started ? `<i class="sp-rib" aria-hidden="true"></i>` : ""}<span class="sp-band" aria-hidden="true"></span><span class="sp-t" aria-hidden="true">${esc(b.spine)}</span><span class="sp-w" aria-hidden="true">${esc(b.who)}</span>${read ? `<span class="sp-done" aria-hidden="true">${read}/${b.sids.length}</span>` : ""}<span class="sp-band" aria-hidden="true"></span></a>`;
+  return `<a class="spine" role="listitem" href="#/b/${b.id}" style="--c:${b.cloth};--w:${w}px;--h:${h}px" aria-label="${esc(b.t)}${b.sub ? " " + esc(b.sub) : ""}, ${esc(whoOf(b))}, ${b.sids.length}${b.unit || "편"} 중 ${read}${b.unit || "편"} 읽음">`
+    + `${started ? `<i class="sp-rib" aria-hidden="true"></i>` : ""}<span class="sp-band" aria-hidden="true"></span><span class="sp-t" aria-hidden="true">${esc(b.spine)}</span><span class="sp-w" aria-hidden="true">${esc(b.sw || b.who)}</span>${read ? `<span class="sp-done" aria-hidden="true">${read}/${b.sids.length}</span>` : ""}<span class="sp-band" aria-hidden="true"></span></a>`;
 }
 function contHtml() {
   const L = S.last && docOf(S.last.sid); if (!L) return "";
@@ -821,9 +847,10 @@ function contHtml() {
 }
 function homeHtml() {
   if (!SM.length) return `<header class="lib-h"><h1>설교 서가</h1></header><p class="empty">원고를 불러오지 못했어요. 인터넷에 연결한 뒤 다시 열어 주세요. 한 번 읽은 원고는 다음부터 인터넷 없이도 열려요.</p>`;
-  const sm = SM_BOOKS.map(b => bookOf(b.id)).filter(Boolean);
+  const sm = SM_BOOKS.filter(b => !b.ed).map(b => bookOf(b.id)).filter(Boolean), ed = ED_BOOKS.map(b => bookOf(b.id)).filter(b => b && b.sids.length);
   let h = `<header class="lib-h"><h1>설교 서가</h1><p class="lib-sum">${readCount()}편 읽음 / ${totalCount()}편</p></header>` + contHtml();
   h += `<section class="shelf-wrap" aria-labelledby="sh1"><h2 class="shelf-t" id="sh1">장진명 · 유기성 목사 원고집</h2><div class="shelf" role="list">${sm.map(spineHtml).join("")}</div><div class="plank" aria-hidden="true"></div></section>`;
+  if (ed.length) h += `<section class="shelf-wrap" aria-labelledby="shE"><h2 class="shelf-t" id="shE">우리가 엮은 책</h2><div class="shelf" role="list">${ed.map((b, i) => spineHtml(b, i + 3)).join("")}</div><div class="plank" aria-hidden="true"></div></section>`;
   h += `<section class="shelf-wrap" aria-labelledby="shB"><h2 class="shelf-t" id="shB">우리가 만든 성경 · 20대 말투</h2><div class="shelf" role="list">${[["ot", "구약 성경", "39권", "#3a2e28", 0, 39], ["nt", "신약 성경", "27권", "#263a33", 39, 66]].map(([k, t, n, cl, a, z], i) => { let all = 0, rd = 0; for (let b = a; b < z; b++) { all += BIB[b][1]; rd += bibBookRead(b); } const L = S.last && bibParse(S.last.sid), here = L && L.b >= a && L.b < z; return `<a class="spine" role="listitem" href="#/bible/${k}" style="--c:${cl};--w:${k === "ot" ? 92 : 70}px;--h:${k === "ot" ? 300 : 282}px" aria-label="${t}, ${n}, ${all}장 중 ${rd}장 읽음">${here ? `<i class="sp-rib" aria-hidden="true"></i>` : ""}<span class="sp-band" aria-hidden="true"></span><span class="sp-t" aria-hidden="true">${t}</span><span class="sp-w" aria-hidden="true">${n}</span>${rd ? `<span class="sp-done" aria-hidden="true">${rd}/${all}</span>` : ""}<span class="sp-band" aria-hidden="true"></span></a>`; }).join("")}</div><div class="plank" aria-hidden="true"></div></section>`;
   const kb = allBooks().filter(b => b.kel);
   h += `<section class="shelf-wrap" aria-labelledby="sh2"><h2 class="shelf-t" id="sh2">팀 켈러 설교 원고</h2><div class="shelf" role="list">${kb.length ? kb.map((b, i) => spineHtml(b, i + 2)).join("") : `<a class="spine slot" role="listitem" href="#/set" style="--w:56px;--h:190px"><span class="sp-t">켈러 원고 꽂기</span></a>`}</div><div class="plank" aria-hidden="true"></div></section>`;
@@ -840,8 +867,8 @@ function bookHtml(id) {
   const b = bookOf(id); if (!b) return `<div class="topbar"><a class="tb-back" href="#/">‹ 서가</a></div><p class="empty">이 책을 찾지 못했어요. 서가로 돌아가 다시 골라 주세요.</p>`;
   const read = b.sids.filter(s => S.done[s]).length, len = bookLen(b), nx = nextUnread(b), started = b.sids.some(s => fracOf(s) > 0.02 || S.done[s]);
   let h = `<div class="topbar"><a class="tb-back" href="#/">‹ 서가</a></div>`;
-  h += `<header class="cover" style="--c:${b.cloth}"><div class="cv-frame"><p class="cv-who">${esc(b.who)} 목사</p><h1 class="cv-t">${esc(b.t)}</h1>${b.sub ? `<p class="cv-sub">${esc(b.sub)}</p>` : ""}<span class="cv-orn" aria-hidden="true"></span><p class="cv-meta">설교 ${b.sids.length}편 · 모두 읽으면 약 ${fmtMin(mins(len))}</p></div></header>`;
-  h += `<div class="bk-act"><a class="btn pri" href="#/r/${encodeURIComponent(nx)}">${started ? "이어 읽기" : "처음부터 읽기"}</a><span class="bk-prog">${read ? `${b.sids.length}편 중 ${read}편 읽음` : "아직 읽은 설교가 없어요"}</span></div>`;
+  h += `<header class="cover" style="--c:${b.cloth}"><div class="cv-frame"><p class="cv-who">${esc(whoOf(b))}</p><h1 class="cv-t">${esc(b.t)}</h1>${b.sub ? `<p class="cv-sub">${esc(b.sub)}</p>` : ""}<span class="cv-orn" aria-hidden="true"></span><p class="cv-meta">${b.ed ? `${esc(b.by)} · ${b.sids.length}꼭지` : `설교 ${b.sids.length}편`} · 모두 읽으면 약 ${fmtMin(mins(len))}</p></div></header>`;
+  h += `<div class="bk-act"><a class="btn pri" href="#/r/${encodeURIComponent(nx)}">${started ? "이어 읽기" : "처음부터 읽기"}</a><span class="bk-prog">${read ? `${b.sids.length}${b.ed ? "꼭지" : "편"} 중 ${read}${b.ed ? "꼭지" : "편"} 읽음` : b.ed ? "아직 읽은 꼭지가 없어요" : "아직 읽은 설교가 없어요"}</span></div>`;
   if (b.kel) { const I = KEL_INFO[b.col]; if (I && (I.sub || (I.guide || []).length || (I.gloss || []).length)) h += `<details class="bk-info"><summary>이 책에 대하여</summary>${I.sub ? `<p>${esc(I.sub)}</p>` : ""}${(I.guide || []).map(g => `<p>${esc(g)}</p>`).join("")}${I.gloss && I.gloss.length ? `<h3 class="sec-h" style="margin:14px 0 8px;font-size:16px">용어 대조표</h3><div class="gl">${I.gloss.map(([e, k]) => `<span>${esc(e)}</span><b>${esc(k)}</b>`).join("")}</div>` : ""}</details>`; }
   h += `<h2 class="sec-h">차례</h2><ol class="toc">`;
   let part = "";
@@ -849,12 +876,13 @@ function bookHtml(id) {
     const d = docOf(sid); if (!d) return; const p = partOf(sid);
     if (p && p !== part) { h += `<li class="toc-part">${esc(p)}</li>`; } part = p;
     const f = fracOf(sid), dn = S.done[sid], cur = S.last && S.last.sid === sid;
-    const nol = d.kind === "kel" ? (/^\d+$/.test(String(d.s.nol || d.s.no)) ? +(d.s.nol || d.s.no) : (d.s.nol || i + 1)) : i + 1;
+    const nol = d.kind === "kel" ? (/^\d+$/.test(String(d.s.nol || d.s.no)) ? +(d.s.nol || d.s.no) : (d.s.nol || i + 1)) : b.ed ? (d.s.no || "") : i + 1;
     h += `<li><a href="#/r/${encodeURIComponent(sid)}" class="${dn ? "done" : ""}${cur ? " cur" : ""}"><span class="toc-n">${esc(String(nol))}</span><span class="toc-b"><b>${esc(d.title)}</b><small>${esc(refOf(d))}${refOf(d) ? " · " : ""}${mins(d.len)}분</small></span><span class="toc-s">${dn ? `<span aria-label="읽음 ${dn.n}번">✓${dn.n > 1 ? " " + dn.n : ""}</span>` : f > .02 ? `${Math.round(f * 100)}%` : ""}</span></a></li>`;
   });
   h += `</ol>`;
   if (b.notes) h += `<a class="bk-note" href="#/r/${b.notes}">원고집 편집 주와 대조 자료 읽기</a>`;
   if (b.kel) h += `<p class="note">개인 학습용 비공식 교정번역본이에요. 켈러의 낱말·문장은 원고 그대로이고, 문단 나눔과 편집자 길잡이만 더했어요. 이 폰과 내 계정의 비공개 칸에만 있어요.</p>`;
+  else if (b.ed) h += `<p class="note">하도균 교수님의 「기독교 회심론」 강의 노트와 수업 녹취를 곽준영이 한 권으로 엮은 책이에요. 성경 주소를 누르면 그 구절이 열려요.</p>`;
   else h += `<p class="note">원고는 흐름을 점검해 받아쓰기 오류와 뜻이 분명한 음성 인식 오타만 바로잡았어요. 두 목사님의 허락을 받아 공개해요.</p>`;
   return h;
 }
@@ -864,11 +892,16 @@ function mentionChips(s, ix) {
   return (ix || []).map(i => { const m = s.m && s.m[i], sp = m && m.spans && m.spans[0]; return sp ? `<button type="button" class="vref" data-go="${sp[0] - 1}|${sp[1]}|${sp[2]}|${sp[3]}">${esc(m.ref)}</button>` : ""; }).join("");
 }
 function smDocHtml(d, t) {
-  const s = d.s; let h = `<header class="d-head"><p class="d-kick">${esc(s.preacher)} 목사 · ${esc(s.place || "")}${s.series ? ` · ${esc(s.series)}` : ""}</p><h1 class="d-t">${esc(s.title)}</h1><p class="d-meta">${(s.refs || []).map(refHtml).join(", ")} · 약 ${mins(d.len)}분</p></header>`;
-  if (s.core || (s.outline || []).length) h += `<details class="d-ov"><summary>설교 한눈에 보기</summary>${s.core ? `<p>${refHtml(s.core)}</p>` : ""}${(s.outline || []).length ? `<ol>${s.outline.map(o => `<li>${esc(o)}</li>`).join("")}</ol>` : ""}</details>`;
+  const s = d.s, ed = edOfSid(d.sid); let h = ed
+    ? `<header class="d-head"><p class="d-kick">${esc([s.label, s.series && s.series !== "덧붙임" ? s.series : ""].filter(Boolean).join(" · ") || ed.t)}</p><h1 class="d-t">${esc(s.title)}</h1>${s.core ? `<p class="d-sub">${esc(s.core)}</p>` : ""}<p class="d-meta">${esc(s.by || "")} · 약 ${mins(d.len)}분</p></header>`
+    : `<header class="d-head"><p class="d-kick">${esc(s.preacher)} 목사 · ${esc(s.place || "")}${s.series ? ` · ${esc(s.series)}` : ""}</p><h1 class="d-t">${esc(s.title)}</h1><p class="d-meta">${(s.refs || []).map(refHtml).join(", ")} · 약 ${mins(d.len)}분</p></header>`;
+  if (ed ? (s.outline || []).length > 1 : (s.core || (s.outline || []).length)) h += `<details class="d-ov"><summary>${ed ? "이 꼭지 한눈에 보기" : "설교 한눈에 보기"}</summary>${!ed && s.core ? `<p>${refHtml(s.core)}</p>` : ""}${(s.outline || []).length ? `<ol>${s.outline.map(o => `<li>${esc(o)}</li>`).join("")}</ol>` : ""}</details>`;
   (t.paras || []).forEach((p, i) => {
-    const x = refHtml(p.t || ""), a = ` data-pi="${i}"`;
+    const x = fnHtml(refHtml(p.t || "")), a = ` data-pi="${i}"`;
     if (p.k === "title") return;
+    if (p.k === "box") { h += `<aside class="d-box"${a}><p class="d-box-l">${esc(p.lab || "")}</p>${(p.rows || []).map(r => r.k === "term" ? `<p class="d-box-term"><b>${refHtml(r.a || "")}</b>${r.d ? `<span>${refHtml(r.d)}</span>` : ""}</p>` : r.k === "aside" ? `<p class="d-box-as">${refHtml(r.t || "")}</p>` : `<p class="d-box-m${(r.t || "").length > 100 ? " long" : ""}">${fnHtml(refHtml(r.t || ""))}</p>`).join("")}</aside>`; return; }
+    if (p.k === "take") { h += `<div class="d-take"${a}><span class="d-take-x" aria-hidden="true"></span><p>${(p.lines || [p.t]).map(l => refHtml(l)).join("<br>")}</p></div>`; return; }
+    if (p.k === "li") { h += `<p class="d-p d-li"${a}>${x}</p>`; return; }
     if (p.k === "label") h += `<p class="d-lab"${a}>${x}</p>`;
     else if (p.k === "ref") h += `<p class="d-ref"${a}>${x}</p>`;
     else if (p.k === "h") h += `<h2 class="d-h"${a}>${x}</h2>`;
@@ -879,9 +912,11 @@ function smDocHtml(d, t) {
     if (p.m && p.m.length) h += `<div class="d-ml">${mentionChips(s, p.m)}</div>`;
   });
   if (t.rest && t.rest.length) h += `<section class="d-more"><h2>이 설교가 함께 가리킨 말씀</h2>${t.rest.map(i => { const m = s.m && s.m[i]; if (!m) return ""; return `<div class="d-mn" data-pi="m${i}"><p class="d-mr">${refHtml(m.ref || "")}</p><p>${refHtml(m.how || "")}</p>${m.quote ? `<blockquote>“${esc(m.quote)}”</blockquote>` : ""}</div>`; }).join("")}</section>`;
+  if (ed) { h += `<p class="d-cap">${esc(ed.t)} — 하도균 교수님의 강의를 바탕으로 곽준영이 엮었어요. 사실과 인용은 출처를 확인해 주에 밝혔어요.</p>`; return h; }
   h += `<p class="d-cap">${esc(t.book || "")} — 원고 그대로 싣되, 흐름을 점검하며 생긴 오류와 뜻이 분명한 음성 인식 오타만 바로잡았어요. 두 목사님의 허락을 받아 공개해요.</p>`;
   return h;
 }
+function fnHtml(x) { return x.replace(/\[주(\d+)\]/g, '<sup class="d-fn">주$1</sup>'); }
 function notesDocHtml(d, t) {
   const b = bookOf(d.book);
   let h = `<header class="d-head"><p class="d-kick">${esc(t.book || (b && b.t) || "")}</p><h1 class="d-t">편집 주와 대조 자료</h1></header>`;
@@ -1097,7 +1132,7 @@ function status() {
   if (!R.doc) return;
   const f = frac(), left = Math.max(0, Math.ceil(mins(R.doc.len) * (1 - f)));
   $("rProg").style.width = (f * 100).toFixed(1) + "%";
-  const leftTxt = f >= .98 ? "끝까지 읽었어요" : `${R.doc.kind === "bib" ? "이 장 " : R.doc.kind === "notes" ? "" : "이 설교 "}${left}분 남음`;
+  const leftTxt = f >= .98 ? "끝까지 읽었어요" : `${R.doc.kind === "bib" ? "이 장 " : R.doc.kind === "notes" ? "" : edOfSid(R.doc.sid) ? "이 꼭지 " : "이 설교 "}${left}분 남음`;
   if (paged()) { $("rPage").textContent = `${R.page + 1} / ${R.pages}쪽`; $("rLeft").textContent = leftTxt; }
   let sub = (bookOf(R.doc.book) || {}).t || "";
   if (R.doc.kind === "kel") { const sec = curKelSec(); if (sec) { const hh = sec.querySelector(".kl-sh h2"); if (hh) sub = kelH(hh.textContent, +sec.dataset.ki); kelMap(sec); } }
@@ -1629,7 +1664,7 @@ function setHtml() {
 }
 async function offlineAll(withNt) {
   if (off.busy) return; off.busy = true; off.msg = "받는 중… 0%"; rerender();
-  const urls = ["../bible/sm.json", "../bible/smv.json"].concat(SM.map(s => `../bible/smt/${s.sid}.json`), SM_BOOKS.map(b => `../bible/smt/${b.notes}.json`));
+  const urls = ["../bible/sm.json", "../bible/smv.json"].concat(SM.map(s => smtUrl(s.sid)), SM_BOOKS.filter(b => b.notes).map(b => `../bible/smt/${b.notes}.json`), ED_BOOKS.map(b => b.lib));
   for (let b = 1; b <= 66; b++) { const k = String(b).padStart(2, "0"); urls.push(`../bible/krv/${k}.json`, `../bible/mz/${k}.json`); }
   ["maruburi-r", "maruburi-sb", "donghwa", "kkot", "dahaeng", "seongsil", "mirae"].forEach(f => urls.push(`../fonts/${f}.woff`));
   urls.push("../bible/lin.json"); for (let b = 1; b <= 66; b++) urls.push(`../bible/x/${String(b).padStart(2, "0")}.json`); for (let b = 1; b <= 12; b++) urls.push(`../bible/he/${String(b).padStart(2, "0")}.json`);

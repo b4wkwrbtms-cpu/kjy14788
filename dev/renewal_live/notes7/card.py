@@ -3,6 +3,8 @@
 #       python3 notes7/card.py -c <책번호> <장>               → 그 장에 걸린 모든 기존 카드의 [절, id, 낱말, 제목, 핵심 한 줄]
 import sys, json, glob, re
 A = '/home/claude/renewal/app/bible'; O = '/home/claude/renewal/notes3/out'
+if '--pre' in sys.argv:   # 12-19: 문법 괄호 풀이·문단 나눔 전 글(빌드 바탕). cfix 의 old 는 이 글에서 잡는다
+    sys.argv.remove('--pre'); A = '/home/claude/renewal/notes7/ff/_pre'; O = '/nonexistent'
 def find(cid):
     try:
         o = json.load(open(f'{O}/{cid}.json'))

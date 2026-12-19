@@ -52,7 +52,10 @@ def str_replace_in(obj, old, new):
 
 if not CHECK:
     # 1. cardfix2
-    CF = rows(f'{R}/notes7/cardfix2/*.jsonl'); hit = set()
+    DONE_ALL = json.load(open(f'{R}/notes7/ff/done.json'))
+    NTDONE = [b for b in DONE_ALL if b.startswith('nt')]   # 12-19 신약 장별 마무리 묶음
+    def ntrows(kind): return [r for b in NTDONE for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
+    CF = rows(f'{R}/notes7/cardfix2/*.jsonl') + ntrows('cfix'); hit = set()
     def _cf(d):
         ch = False
         for i, r in enumerate(CF):
@@ -114,23 +117,88 @@ if not CHECK:
     def xx(b):
         if b not in XX: XX[b] = json.load(open(f'{OUTB}/x/{b:02d}.json'))
         return XX[b]
-    bad = []
-    for r in rows(f'{R}/notes7/subfix2.jsonl'):
+    bad = []; LNMAP = []
+    NTDONE = [b for b in json.load(open(f'{R}/notes7/ff/done.json')) if b.startswith('nt')]
+    def ntrows(kind): return [r for b in NTDONE for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
+    for r in rows(f'{R}/notes7/subfix2.jsonl') + ntrows('sub'):
         vs = mz(r['b'])[r['c'] - 1]['v']; t = vs[r['v'] - 1]
         if t.count(r['old']) != 1: bad.append(('subfix2', r['b'], r['c'], r['v'], r['old'])); continue
         vs[r['v'] - 1] = t.replace(r['old'], r['new']); changed_verses.append((r['b'], r['c'], r['v'], r['old'], r['new']))
+        LNMAP.append((r['b'], r['c'], r['v'], r['old'], r['new'], r.get('ln') or {}, 'sub'))
     n4 = 0
-    for r in rows(f'{R}/rev4/out2/*.jsonl'):
+    for r in rows(f'{R}/rev4/out2/*.jsonl') + ntrows('rev'):
         vs = mz(r['b'])[r['c'] - 1]['v']; t = vs[r['v'] - 1]
         if t.count(r['old']) != 1: bad.append(('rev4', r['b'], r['c'], r['v'], r['old'])); continue
         vs[r['v'] - 1] = t.replace(r['old'], r['new']); n4 += 1
+        LNMAP.append((r['b'], r['c'], r['v'], r['old'], r['new'], r.get('ln') or {}, 'rev'))
         changed_verses.append((r['b'], r['c'], r['v'], r['old'], r['new']))
         xc = xx(r['b']).setdefault(str(r['c']), {}); vn = xc.setdefault('vn', {}).setdefault(str(r['v']), [])
         vn[:] = [m for m in vn if not (m.get('fx') and m.get('now') == r['old'])]   # 같은 자리의 옛 풀이는 새 것으로
         vn.append({'he': r['he'], 'rd': r['rd'], 'm': '원어 수정', 'fx': 1, 'krv': r['krv'], 'gl': r['gl'], 'was': r['old'], 'now': r['new'], 't': r['why'], 'alt': [], 'pick': ''})
+    # 바뀐 절의 밑줄 낱말 맞춤: 줄에 적은 ln 지도 → 없으면 old→new 치환
+    nln = nvn = ndrop = 0
+    P = lambda z: z.rstrip('.?!,')
+    for b, c, v, old, new, mp, kind in LNMAP:
+        t = mz(b)[c - 1]['v'][v - 1]; xc = xx(b).get(str(c), {})
+        for e in xc.get('ln', {}).get(str(v), []):
+            if len(e) > 1 and e[1] and e[1] not in t:
+                for cand in (mp.get(e[1]), e[1].replace(old, new), e[1].replace(P(old), P(new))):
+                    if cand and cand in t: e[1] = cand; nln += 1; break
+        vl = xc.get('vn', {}).get(str(v))
+        if vl:
+            keep = []
+            for m in vl:
+                nw = m.get('now')
+                if nw and nw not in t and not (m.get('fx') and m.get('was') == old):
+                    cand = nw.replace(P(old), P(new))
+                    if cand in t: m['now'] = cand; nvn += 1
+                    elif kind == 'rev' and (nw in old or P(old) in nw or old in nw): ndrop += 1; continue
+                keep.append(m)
+            vl[:] = keep
+    log['밑줄 낱말 맞춤'] = nln; log['옛 절 풀이 맞춤·대체'] = f'{nvn} · {ndrop}'
+    # 옛 절 풀이 직접 손보기: notes7/vnfix2.jsonl {b,c,v,now, set:{…}} 또는 {…, drop:1}
+    nvf = 0
+    for r in rows(f'{R}/notes7/vnfix2.jsonl'):
+        vl = xx(r['b']).get(str(r['c']), {}).get('vn', {}).get(str(r['v']), [])
+        for m in list(vl):
+            if m.get('now') == r['now']:
+                if r.get('drop'): vl.remove(m)
+                else: m.update(r.get('set') or {})
+                nvf += 1
+    log['옛 절 풀이 손봄(vnfix2)'] = nvf
     for b, d in MZ.items(): json.dump(d, open(f'{OUTB}/mz/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for b, d in XX.items(): json.dump(d, open(f'{OUTB}/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    log['본문 고침'] = f'표기 {len([1 for _ in rows(f"{R}/notes7/subfix2.jsonl")])} · 원어 {n4}'
+    log['본문 고침'] = f'표기 {len(rows(f"{R}/notes7/subfix2.jsonl")) + len(ntrows("sub"))} · 원어 {n4}'
+    # 5-1. 새 카드·연결 (신약 장별 마무리) — 본문 고침 뒤라 term 은 고친 본문 기준
+    NTJ = {}
+    def ntj(b):
+        if b not in NTJ: NTJ[b] = json.load(open(f'{OUTB}/nt/{b:02d}.json'))
+        return NTJ[b]
+    def findcard(cid):
+        for f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
+            bb = int(os.path.basename(f)[:2]); d = ntj(bb)
+            if cid in d: return d[cid]
+        return None
+    seq = {}; nnew = nlink = 0; badn = []
+    for r in ntrows('new'):
+        b, c, v = r['b'], r['c'], r['v']; t = mz(b)[c - 1]['v'][v - 1]
+        if r['term'] not in t: badn.append((b, c, v, r['term'])); continue
+        lnv = xx(b).setdefault(str(c), {}).setdefault('ln', {}).setdefault(str(v), [])
+        if r.get('link'):
+            cd = findcard(r['link'])
+            if cd is None: badn.append((b, c, v, 'link ' + r['link'])); continue
+            ntj(b).setdefault(r['link'], cd)
+            lnv.append([r['link'], r['term'], cd.get('k', 'hebrew'), r.get('why', '')]); nlink += 1
+        else:
+            key = (b, c, v); seq[key] = seq.get(key, 0) + 1
+            cid = f'nn-{b:02d}-{c:03d}-{v:03d}{chr(96 + seq[key])}'
+            cd = dict(r['card']); cd.setdefault('b', ''); cd.setdefault('l', f"{json.load(open(f'{R}/book_names.json'))[b - 1]} {c}:{v}");
+            ntj(b)[cid] = cd; lnv.append([cid, r['term'], cd.get('k', 'hebrew')]); nnew += 1
+    for b, d in MZ.items(): json.dump(d, open(f'{OUTB}/mz/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    for b, d in XX.items(): json.dump(d, open(f'{OUTB}/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    for b, d in NTJ.items(): json.dump(d, open(f'{OUTB}/nt/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    log['새 카드·연결'] = f'{nnew} · {nlink}'
+    if badn: log['새 카드 못 붙임'] = badn
     if bad: log['본문 고침 못 함(old 가 절에 정확히 한 번 있지 않음)'] = bad
     # 밑줄(ln)·옛 절 풀이가 바뀐 낱말에 걸려 있으면 알림
     warn = []

@@ -54,7 +54,7 @@ if not CHECK:
     # 1. cardfix2
     DONE_ALL = json.load(open(f'{R}/notes7/ff/done.json'))
     NTDONE = [b for b in DONE_ALL if b.startswith('nt')]   # 12-19 신약 장별 마무리 묶음
-    def ntrows(kind): return [r for b in NTDONE if not (kind == 'cfix' and b.startswith('ntk')) for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]   # ntk 보강 cfix 는 맨 뒤(5-2)에
+    def ntrows(kind): return [r for b in NTDONE if not (kind == 'cfix' and b.startswith(('ntk', 'ntf'))) for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]   # ntk 보강 cfix 는 맨 뒤(5-2)에
     CF = rows(f'{R}/notes7/cardfix2/*.jsonl') + ntrows('cfix'); hit = set()
     def _cf(d):
         ch = False
@@ -120,7 +120,7 @@ if not CHECK:
     bad = []; LNMAP = []
     NTDONE = [b for b in json.load(open(f'{R}/notes7/ff/done.json')) if b.startswith('nt')]
     def ntrows(kind): return [r for b in NTDONE for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
-    for r in rows(f'{R}/notes7/subfix2.jsonl') + [r for b in NTDONE if not b.startswith('ntk') for r in rows(f'{R}/notes7/nt/sub/{b}.jsonl')]:
+    for r in rows(f'{R}/notes7/subfix2.jsonl') + [r for b in NTDONE if not b.startswith(('ntk', 'ntf')) for r in rows(f'{R}/notes7/nt/sub/{b}.jsonl')]:
         vs = mz(r['b'])[r['c'] - 1]['v']; t = vs[r['v'] - 1]
         if t.count(r['old']) != 1: bad.append(('subfix2', r['b'], r['c'], r['v'], r['old'])); continue
         vs[r['v'] - 1] = t.replace(r['old'], r['new']); changed_verses.append((r['b'], r['c'], r['v'], r['old'], r['new']))
@@ -137,7 +137,7 @@ if not CHECK:
         vn.append({'he': r['he'], 'rd': r['rd'], 'm': '원어 수정', 'fx': 1, 'krv': r['krv'], 'gl': r['gl'], 'was': r['old'], 'now': r['new'], 't': r['why'], 'alt': [], 'pick': ''})
     # 장 밖 통일(총괄): notes7/nt/post/*.jsonl — 모든 고침 뒤 표기만 바꿈 {b,c,v,old,new,why,ln?}
     npost = 0
-    for r in ntrows('post') + [r for b in NTDONE if b.startswith('ntk') for r in rows(f'{R}/notes7/nt/sub/{b}.jsonl')]:   # ntk 괄호 풀이도 여기(원어 고침 뒤)
+    for r in ntrows('post') + [r for b in NTDONE if b.startswith(('ntk', 'ntf')) for r in rows(f'{R}/notes7/nt/sub/{b}.jsonl')]:   # ntk 괄호 풀이도 여기(원어 고침 뒤)
         vs = mz(r['b'])[r['c'] - 1]['v']; t = vs[r['v'] - 1]
         if t.count(r['old']) != 1: bad.append(('post', r['b'], r['c'], r['v'], r['old'])); continue
         vs[r['v'] - 1] = t.replace(r['old'], r['new']); npost += 1
@@ -238,7 +238,9 @@ if not CHECK:
     def ntj(b):
         if b not in NTJ: NTJ[b] = json.load(open(f'{OUTB}/nt/{b:02d}.json'))
         return NTJ[b]
-    def findcard(cid):
+    def findcard(cid):   # 카드 id 의 책 파일(원본)을 먼저 — 다른 책 파일에는 사본이 있다(12-20 마감 정리에서 발견)
+        m_ = re.match(r'^n[tn]-(\d\d)-', cid or '')
+        if m_ and os.path.exists(f'{OUTB}/nt/{m_.group(1)}.json') and cid in ntj(int(m_.group(1))): return ntj(int(m_.group(1)))[cid]
         for f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
             bb = int(os.path.basename(f)[:2]); d = ntj(bb)
             if cid in d: return d[cid]
@@ -274,8 +276,8 @@ if not CHECK:
             ntj(b)[cid] = cd; lnv.append([cid, r['term'], cd.get('k', 'hebrew')]); nnew += 1
             NEWMAP[(b, c, v, r['term'])] = cid
     # 5-2. 신약 보강(ntk*): 늦은 문장 고침(cfix) · 문단 보태기(add) · 켈러 지점(kp) · 소제목 순서 (12-19 밤)
-    KDONE = [b for b in NTDONE if b.startswith('ntk')]
-    def krows(kind): return [r for b in KDONE for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
+    KDONE = [b for b in NTDONE if b.startswith(('ntk', 'ntf'))]
+    def krows(kind, KD=None): return [r for b in (KD if KD is not None else KDONE) for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
     ORDER = ['시제·문법이 보여 주는 의미', '실제 용례와 당시 배경', '성경 전체에서 이어지는 흐름', '그리스도에게 이어지는 길', '이어지는 물음', '다른 해석과 판단 근거', '설교자·주석가의 관점']
     def kid(r):
         cid = r.get('card') or r.get('id') or ''
@@ -291,31 +293,40 @@ if not CHECK:
                     for i_, p_ in enumerate(ps):
                         if isinstance(p_, str): ps[i_] = GK0.fix_para(p_)[0]
     kbad = []; nkc = nka = nkp = 0
-    for r in krows('cfix'):
-        cd = findcard(r['id'])
-        if cd is None or not str_replace_in(cd, r['old'], r['new']): kbad.append(('cfix', r['id'], r['old'][:30])); continue
-        nkc += 1
-    for r in krows('add'):
-        cid = kid(r); cd = findcard(cid) if cid else None
-        if cd is None: kbad.append(('add', r.get('id'))); continue
-        ps = [p for p in (r.get('p') or []) if (p or '').strip()]; h = r.get('h', '')
-        if h == '본문 해설':
-            sec = next((x for x in cd['bl'] if x['s'] == '본문 해설'), None)
-            if sec is None: sec = {'s': '본문 해설', 'it': [{'p': []}]}; cd['bl'].insert(0, sec)
-            it = sec['it'][0]
-            it['p'] = ps if r.get('mode') == 'replace' else it.get('p', []) + ps; nka += 1; continue
-        deep = next((x for x in cd['bl'] if x['s'] == '더 깊이 읽기'), None)
-        if deep is None: deep = {'s': '더 깊이 읽기', 'it': []}; cd['bl'].append(deep)
-        it = next((x for x in deep['it'] if x.get('h') == h), None)
-        if it is None: deep['it'].append({'h': h, 'p': ps})
-        elif r.get('mode') == 'replace': it['p'] = ps
-        else: it['p'] = it.get('p', []) + ps
-        nka += 1
-    for r in krows('kp'):
-        cid = kid(r)
-        if not cid or findcard(cid) is None: kbad.append(('kp', r.get('card'))); continue
-        kv = xx(r['b']).setdefault(str(r['c']), {}).setdefault('kp', {}).setdefault(str(r['v']), [])
-        if cid not in kv: kv.append(cid); nkp += 1
+    for KD in ([b for b in KDONE if b.startswith('ntk')], [b for b in KDONE if b.startswith('ntf')]):   # 보강 먼저, 마감 정리는 그 뒤
+        for r in krows('cfix', KD):
+            if re.match(r'^n[tn]-\d\d-', r['id']):
+                cd = findcard(r['id'])
+                ok_ = cd is not None and str_replace_in(cd, r['old'], r['new'])
+            else:   # 사전·인물 카드처럼 책 번호 없는 카드는 사본이 여러 책 파일에 있다 → 모두 고침
+                ok_ = False
+                for f_ in sorted(glob.glob(f'{OUTB}/nt/*.json')):
+                    d_ = ntj(int(os.path.basename(f_)[:2]))
+                    if r['id'] in d_ and str_replace_in(d_[r['id']], r['old'], r['new']): ok_ = True
+            if not ok_: kbad.append(('cfix', r['id'], r['old'][:30])); continue
+            nkc += 1
+        for r in krows('add', KD):
+            cid = kid(r); cd = findcard(cid) if cid else None
+            if cd is None: kbad.append(('add', r.get('id'))); continue
+            ps = [p for p in (r.get('p') or []) if (p or '').strip()]; h = r.get('h', '')
+            if not ps: continue   # 빈 표시 줄
+            if h == '본문 해설':
+                sec = next((x for x in cd['bl'] if x['s'] == '본문 해설'), None)
+                if sec is None: sec = {'s': '본문 해설', 'it': [{'p': []}]}; cd['bl'].insert(0, sec)
+                it = sec['it'][0]
+                it['p'] = ps if r.get('mode') == 'replace' else it.get('p', []) + ps; nka += 1; continue
+            deep = next((x for x in cd['bl'] if x['s'] == '더 깊이 읽기'), None)
+            if deep is None: deep = {'s': '더 깊이 읽기', 'it': []}; cd['bl'].append(deep)
+            it = next((x for x in deep['it'] if x.get('h') == h), None)
+            if it is None: deep['it'].append({'h': h, 'p': ps})
+            elif r.get('mode') == 'replace': it['p'] = ps
+            else: it['p'] = it.get('p', []) + ps
+            nka += 1
+        for r in krows('kp', KD):
+            cid = kid(r)
+            if not cid or findcard(cid) is None: kbad.append(('kp', r.get('card'))); continue
+            kv = xx(r['b']).setdefault(str(r['c']), {}).setdefault('kp', {}).setdefault(str(r['v']), [])
+            if cid not in kv: kv.append(cid); nkp += 1
     nord = 0
     for bb in range(40, 67):
         if not os.path.exists(f'{OUTB}/nt/{bb:02d}.json'): continue
@@ -327,12 +338,30 @@ if not CHECK:
                 new = sorted(its, key=key)
                 if new != its: sec['it'] = new; nord += 1
     log['보강(ntk) 문장 고침·문단 보탬·켈러 지점·소제목 정렬'] = f'{nkc} · {nka} · {nkp} · {nord}'
+    nsync = 0   # 원본 카드를 고쳤으면 다른 책 파일의 사본도 같게
+    for f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
+        bb = int(os.path.basename(f)[:2]); d = ntj(bb)
+        for cid in list(d):
+            m_ = re.match(r'^n[tn]-(\d\d)-', cid)
+            if not m_ or int(m_.group(1)) == bb: continue
+            ob = int(m_.group(1))
+            if not os.path.exists(f'{OUTB}/nt/{ob:02d}.json'): continue
+            o = ntj(ob).get(cid)
+            if o is not None and o is not d[cid] and o != d[cid]: d[cid] = o; nsync += 1
+    log['다른 책 파일의 카드 사본 맞춤'] = nsync
     if kbad: log['보강 못 붙임'] = kbad
     for b, d in MZ.items(): json.dump(d, open(f'{OUTB}/mz/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for b, d in XX.items(): json.dump(d, open(f'{OUTB}/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for b, d in NTJ.items(): json.dump(d, open(f'{OUTB}/nt/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     # 빈 문단 지우기(cfix 로 비운 문단 등) + 카드 출처 칸 손보기(nt/src: {id, src:[[글, 주소]…]} 통째로 바꿈)
-    SRC = {r['id']: r['src'] for r in ntrows('src') if r.get('id') and isinstance(r.get('src'), list)}
+    SRC = {}; SRCB = {}
+    for b_ in NTDONE:
+        for r in rows(f'{R}/notes7/nt/src/{b_}.jsonl'):
+            if not (r.get('id') and isinstance(r.get('src'), list)): continue
+            m_ = re.match(r'^ntf(\d+)_(\d+)_(\d+)$', b_); mc = re.match(r'^n[tn]-(\d\d)-(\d\d\d?)', r['id'])
+            fit = bool(m_ and mc and int(mc.group(1)) == int(m_.group(1)) and int(m_.group(2)) <= int(mc.group(2)) <= int(m_.group(3)))
+            if r['id'] in SRC and SRCB.get(r['id']) and not fit: continue   # 이미 맞는 묶음 것이 있으면 그대로
+            SRC[r['id']] = r['src']; SRCB[r['id']] = fit
     SADD = {}
     SFINAL = {r['id'] for b in NTDONE if b.startswith('ntf') for r in rows(f'{R}/notes7/nt/src/{b}.jsonl')}
     for r in ntrows('srcadd'):
@@ -349,7 +378,10 @@ if not CHECK:
                     if isinstance(ps, list) and any(not (x or '').strip() for x in ps):
                         it['p'] = [x for x in ps if (x or '').strip()]; nempty += 1; ch = True
             if k in SRC and cd.get('src') != SRC[k]: cd['src'] = SRC[k]; nsrc += 1; ch = True
-            for x in ([] if k in SFINAL else SADD.get(k, [])):   # 마감 정리(ntf)가 낸 출처는 완성본
+            for x in SADD.get(k, []):   # 마감 정리(ntf)가 낸 출처는 완성본 — 보강 출처는 같은 항목이 이미 있으면 넣지 않음
+                if k in SFINAL:
+                    jt = ' '.join(str(y[0]) for y in cd.get('src') or []); key = re.search(r'「([^」]+)」', str(x[0]))
+                    if (key and key.group(1) in jt) or str(x[0])[:12] in jt: continue
                 if x not in (cd.get('src') or []): cd.setdefault('src', []).append(x); nsrc += 1; ch = True
         if ch: json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
     log['빈 문단 지움·출처 칸 바꿈'] = f'{nempty} · {nsrc}'

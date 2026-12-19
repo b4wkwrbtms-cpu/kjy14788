@@ -135,6 +135,14 @@ if not CHECK:
         xc = xx(r['b']).setdefault(str(r['c']), {}); vn = xc.setdefault('vn', {}).setdefault(str(r['v']), [])
         vn[:] = [m for m in vn if not (m.get('fx') and m.get('now') == r['old'])]   # 같은 자리의 옛 풀이는 새 것으로
         vn.append({'he': r['he'], 'rd': r['rd'], 'm': '원어 수정', 'fx': 1, 'krv': r['krv'], 'gl': r['gl'], 'was': r['old'], 'now': r['new'], 't': r['why'], 'alt': [], 'pick': ''})
+    # 장 밖 통일(총괄): notes7/nt/post/*.jsonl — 모든 고침 뒤 표기만 바꿈 {b,c,v,old,new,why,ln?}
+    npost = 0
+    for r in ntrows('post'):
+        vs = mz(r['b'])[r['c'] - 1]['v']; t = vs[r['v'] - 1]
+        if t.count(r['old']) != 1: bad.append(('post', r['b'], r['c'], r['v'], r['old'])); continue
+        vs[r['v'] - 1] = t.replace(r['old'], r['new']); npost += 1
+        LNMAP.append((r['b'], r['c'], r['v'], r['old'], r['new'], r.get('ln') or {}, 'sub'))
+    log['장 밖 통일(post)'] = npost
     # 바뀐 절의 밑줄 낱말 맞춤: 줄에 적은 ln 지도 → 없으면 old→new 치환
     nln = nvn = ndrop = 0
     P = lambda z: z.rstrip('.?!,')
@@ -166,6 +174,13 @@ if not CHECK:
                 else: m.update(r.get('set') or {})
                 nvf += 1
     log['옛 절 풀이 손봄(vnfix2)'] = nvf
+    # 낱말만 같아 잘못 걸린 카드 떼기: notes7/unlink2.jsonl {b,c,v,id}
+    nul = 0
+    for r in rows(f'{R}/notes7/unlink2.jsonl') + ntrows('unlink'):
+        lv = xx(r['b']).get(str(r['c']), {}).get('ln', {}).get(str(r['v']))
+        if lv:
+            k = len(lv); lv[:] = [e for e in lv if e[0] != r['id']]; nul += k - len(lv)
+    log['잘못 걸린 카드 뗌(unlink2)'] = nul
     for b, d in MZ.items(): json.dump(d, open(f'{OUTB}/mz/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for b, d in XX.items(): json.dump(d, open(f'{OUTB}/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     log['본문 고침'] = f'표기 {len(rows(f"{R}/notes7/subfix2.jsonl")) + len(ntrows("sub"))} · 원어 {n4}'
@@ -182,6 +197,11 @@ if not CHECK:
     seq = {}; nnew = nlink = 0; badn = []
     for r in ntrows('new'):
         b, c, v = r['b'], r['c'], r['v']; t = mz(b)[c - 1]['v'][v - 1]
+        if r['term'] not in t:   # 뒤 단계(post 등)가 바꾼 글이면 같은 치환을 낱말에도
+            for bb, cc, vv, old, new, mp, kind in LNMAP:
+                if (bb, cc, vv) == (b, c, v):
+                    for cand in (mp.get(r['term']), r['term'].replace(old, new), r['term'].replace(old.rstrip('.?!,'), new.rstrip('.?!,'))):
+                        if cand and cand in t: r = dict(r, term=cand); break
         if r['term'] not in t: badn.append((b, c, v, r['term'])); continue
         lnv = xx(b).setdefault(str(c), {}).setdefault('ln', {}).setdefault(str(v), [])
         if r.get('link'):

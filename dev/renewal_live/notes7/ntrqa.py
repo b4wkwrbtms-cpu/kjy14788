@@ -78,6 +78,15 @@ for r in VN:
         if not a.get('r') or not a.get('g'): err.append(f'{where} 다른 해석 칸 빠짐')
         else: prose(a['g'], where + ' 다른 해석', need_form=False)
     if st.get('pick'): prose(st['pick'], where + ' 고른 까닭', need_form=False)
+# 같은 풀이 글을 여러 절에 복사하지 않기(이 묶음 안 + 다른 묶음이 낸 것 + 배포본의 다른 장)
+seen = {}
+others = [r for p in glob.glob(f'{R}/notes7/nt/vn/*.jsonl') if not p.endswith(f'/{fid}.jsonl') for r in rows(p)]
+for r in VN + others:
+    t = ((r.get('set') or {}).get('t') or '').strip()
+    if not t or r.get('drop'): continue
+    k = (r.get('b'), r.get('c'), r.get('v'))
+    if t in seen and seen[t] != k: err.append(f'같은 풀이 글이 두 절에 있음 {seen[t]} · {k} [{t[:20]}]')
+    seen.setdefault(t, k)
 for k, ns in notes.items():
     for n in ns:
         if not n['이번 신약 작업에서 새로 씀'] and (k, n['번호']) not in done:

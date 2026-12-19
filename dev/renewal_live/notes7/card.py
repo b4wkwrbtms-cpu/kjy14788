@@ -6,6 +6,10 @@ A = '/home/claude/renewal/app/bible'; O = '/home/claude/renewal/notes3/out'
 if '--pre' in sys.argv:   # 12-19: 문법 괄호 풀이·문단 나눔 전 글(빌드 바탕). cfix 의 old 는 이 글에서 잡는다
     sys.argv.remove('--pre'); A = '/home/claude/renewal/notes7/ff/_pre'; O = '/nonexistent'
 def find(cid):
+    # 12-19 밤: 지금 배포본(app) 글을 먼저 보여 준다(예전에는 notes3/out 원본을 먼저 보여 줘서 배포본과 달랐음)
+    for f in sorted(glob.glob(f'{A}/nt/*.json')):
+        d = json.load(open(f))
+        if cid in d: return d[cid]
     try:
         o = json.load(open(f'{O}/{cid}.json'))
         if not o.get('link'): return {'t': o.get('title'), 's': o.get('core'), 'bl': [{'s': '본문', 'it': [{'p': o.get('body') or []}]}] + [{'s': d.get('h'), 'it': [{'p': d.get('p') or []}]} for d in o.get('deep') or []]}

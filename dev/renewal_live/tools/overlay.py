@@ -54,7 +54,7 @@ if not CHECK:
     # 1. cardfix2
     DONE_ALL = json.load(open(f'{R}/notes7/ff/done.json'))
     NTDONE = [b for b in DONE_ALL if b.startswith('nt')]   # 12-19 신약 장별 마무리 묶음
-    def ntrows(kind): return [r for b in NTDONE for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
+    def ntrows(kind): return [r for b in NTDONE if not (kind == 'cfix' and b.startswith('ntk')) for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]   # ntk 보강 cfix 는 맨 뒤(5-2)에
     CF = rows(f'{R}/notes7/cardfix2/*.jsonl') + ntrows('cfix'); hit = set()
     def _cf(d):
         ch = False
@@ -216,7 +216,7 @@ if not CHECK:
             bb = int(os.path.basename(f)[:2]); d = ntj(bb)
             if cid in d: return d[cid]
         return None
-    seq = {}; nnew = nlink = 0; badn = []
+    seq = {}; nnew = nlink = 0; badn = []; NEWMAP = {}
     for r in ntrows('new'):
         b, c, v = r['b'], r['c'], r['v']; t = mz(b)[c - 1]['v'][v - 1]
         if r['term'] not in t:   # 뒤 단계(post 등)가 바꾼 글이면 같은 치환을 낱말에도
@@ -230,15 +230,99 @@ if not CHECK:
             cd = findcard(r['link'])
             if cd is None: badn.append((b, c, v, 'link ' + r['link'])); continue
             ntj(b).setdefault(r['link'], cd)
+            ex = next((e for e in lnv if e[0] == r['link']), None)
+            if ex is not None:   # 이미 붙은 카드면 연결 설명만 바꾼다(중복 붙이기 금지)
+                while len(ex) < 4: ex.append(cd.get('k', 'hebrew') if len(ex) == 2 else '')
+                ex[3] = r.get('why', ''); nlink += 1; continue
             lnv.append([r['link'], r['term'], cd.get('k', 'hebrew'), r.get('why', '')]); nlink += 1
         else:
             key = (b, c, v); seq[key] = seq.get(key, 0) + 1
             cid = f'nn-{b:02d}-{c:03d}-{v:03d}{chr(96 + seq[key])}'
             cd = dict(r['card']); cd.setdefault('b', ''); cd.setdefault('l', f"{json.load(open(f'{R}/book_names.json'))[b - 1]} {c}:{v}");
             ntj(b)[cid] = cd; lnv.append([cid, r['term'], cd.get('k', 'hebrew')]); nnew += 1
+            NEWMAP[(b, c, v, r['term'])] = cid
+    # 5-2. 신약 보강(ntk*): 늦은 문장 고침(cfix) · 문단 보태기(add) · 켈러 지점(kp) · 소제목 순서 (12-19 밤)
+    KDONE = [b for b in NTDONE if b.startswith('ntk')]
+    def krows(kind): return [r for b in KDONE for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
+    ORDER = ['시제·문법이 보여 주는 의미', '실제 용례와 당시 배경', '성경 전체에서 이어지는 흐름', '그리스도에게 이어지는 길', '이어지는 물음', '다른 해석과 판단 근거', '설교자·주석가의 관점']
+    def kid(r):
+        cid = r.get('card') or r.get('id') or ''
+        if cid.startswith('new:'): cid = NEWMAP.get((r['b'], r['c'], r['v'], cid[4:]), '')
+        return cid
+    kbad = []; nkc = nka = nkp = 0
+    for r in krows('cfix'):
+        cd = findcard(r['id'])
+        if cd is None or not str_replace_in(cd, r['old'], r['new']): kbad.append(('cfix', r['id'], r['old'][:30])); continue
+        nkc += 1
+    for r in krows('add'):
+        cid = kid(r); cd = findcard(cid) if cid else None
+        if cd is None: kbad.append(('add', r.get('id'))); continue
+        ps = [p for p in (r.get('p') or []) if (p or '').strip()]; h = r.get('h', '')
+        if h == '본문 해설':
+            sec = next((x for x in cd['bl'] if x['s'] == '본문 해설'), None)
+            if sec is None: sec = {'s': '본문 해설', 'it': [{'p': []}]}; cd['bl'].insert(0, sec)
+            it = sec['it'][0]
+            it['p'] = ps if r.get('mode') == 'replace' else it.get('p', []) + ps; nka += 1; continue
+        deep = next((x for x in cd['bl'] if x['s'] == '더 깊이 읽기'), None)
+        if deep is None: deep = {'s': '더 깊이 읽기', 'it': []}; cd['bl'].append(deep)
+        it = next((x for x in deep['it'] if x.get('h') == h), None)
+        if it is None: deep['it'].append({'h': h, 'p': ps})
+        elif r.get('mode') == 'replace': it['p'] = ps
+        else: it['p'] = it.get('p', []) + ps
+        nka += 1
+    for r in krows('kp'):
+        cid = kid(r)
+        if not cid or findcard(cid) is None: kbad.append(('kp', r.get('card'))); continue
+        kv = xx(r['b']).setdefault(str(r['c']), {}).setdefault('kp', {}).setdefault(str(r['v']), [])
+        if cid not in kv: kv.append(cid); nkp += 1
+    nord = 0
+    for bb in range(40, 67):
+        if not os.path.exists(f'{OUTB}/nt/{bb:02d}.json'): continue
+        for cd in ntj(bb).values():
+            for sec in cd.get('bl') or []:
+                if sec.get('s') != '더 깊이 읽기': continue
+                its = sec.get('it') or []
+                key = lambda x: ORDER.index(x.get('h')) if x.get('h') in ORDER else ORDER.index('설교자·주석가의 관점') - 0.5
+                new = sorted(its, key=key)
+                if new != its: sec['it'] = new; nord += 1
+    log['보강(ntk) 문장 고침·문단 보탬·켈러 지점·소제목 정렬'] = f'{nkc} · {nka} · {nkp} · {nord}'
+    if kbad: log['보강 못 붙임'] = kbad
     for b, d in MZ.items(): json.dump(d, open(f'{OUTB}/mz/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for b, d in XX.items(): json.dump(d, open(f'{OUTB}/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for b, d in NTJ.items(): json.dump(d, open(f'{OUTB}/nt/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    # 빈 문단 지우기(cfix 로 비운 문단 등) + 카드 출처 칸 손보기(nt/src: {id, src:[[글, 주소]…]} 통째로 바꿈)
+    SRC = {r['id']: r['src'] for r in ntrows('src') if r.get('id') and isinstance(r.get('src'), list)}
+    SADD = {}
+    for r in ntrows('srcadd'):
+        cid = r.get('id', '')
+        if cid.startswith('new:'): cid = NEWMAP.get((r['b'], r['c'], r['v'], cid[4:]), cid)
+        SADD.setdefault(cid, []).extend([list(x) for x in r.get('add') or []])
+    nempty = nsrc = 0
+    for f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
+        d = json.load(open(f)); ch = False
+        for k, cd in d.items():
+            for bl in cd.get('bl') or []:
+                for it in bl.get('it') or []:
+                    ps = it.get('p')
+                    if isinstance(ps, list) and any(not (x or '').strip() for x in ps):
+                        it['p'] = [x for x in ps if (x or '').strip()]; nempty += 1; ch = True
+            if k in SRC and cd.get('src') != SRC[k]: cd['src'] = SRC[k]; nsrc += 1; ch = True
+            for x in SADD.get(k, []):
+                if x not in (cd.get('src') or []): cd.setdefault('src', []).append(x); nsrc += 1; ch = True
+        if ch: json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
+    log['빈 문단 지움·출처 칸 바꿈'] = f'{nempty} · {nsrc}'
+    # 연결 설명 앞에 깨진 틀 문장('이 해설은 에 달린 카드예요.')이 붙은 곳 — 전권(12-19 발견 247곳)
+    nbrk = 0
+    for f in sorted(glob.glob(f'{OUTB}/x/*.json')):
+        d = json.load(open(f)); ch = False
+        for cx in d.values():
+            if not isinstance(cx, dict): continue
+            for ls in (cx.get('ln') or {}).values():
+                for e in ls:
+                    if len(e) > 3 and isinstance(e[3], str) and e[3].startswith('이 해설은 에 달린 카드예요.'):
+                        e[3] = e[3][len('이 해설은 에 달린 카드예요.'):].lstrip(); nbrk += 1; ch = True
+        if ch: json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
+    log['깨진 연결 설명 틀 지움'] = nbrk
     log['새 카드·연결'] = f'{nnew} · {nlink}'
     if badn: log['새 카드 못 붙임'] = badn
     if bad: log['본문 고침 못 함(old 가 절에 정확히 한 번 있지 않음)'] = bad

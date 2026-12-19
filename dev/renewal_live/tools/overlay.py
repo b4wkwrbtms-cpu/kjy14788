@@ -294,16 +294,18 @@ if not CHECK:
                         if isinstance(p_, str): ps[i_] = GK0.fix_para(p_)[0]
     kbad = []; nkc = nka = nkp = 0
     for KD in ([b for b in KDONE if b.startswith(('ntk', 'ntw'))], [b for b in KDONE if b.startswith('ntf')], [b for b in KDONE if b.startswith(('ntv', 'ntx'))]):   # 보강 → 마감 정리 → 장별 검증 고침   # 보강 먼저, 마감 정리는 그 뒤
-        for r in krows('cfix', KD):
+        def _cfix(r):
             if re.match(r'^n[tn]-\d\d-', r['id']):
                 cd = findcard(r['id'])
-                ok_ = cd is not None and str_replace_in(cd, r['old'], r['new'])
-            else:   # 사전·인물 카드처럼 책 번호 없는 카드는 사본이 여러 책 파일에 있다 → 모두 고침
-                ok_ = False
-                for f_ in sorted(glob.glob(f'{OUTB}/nt/*.json')):
-                    d_ = ntj(int(os.path.basename(f_)[:2]))
-                    if r['id'] in d_ and str_replace_in(d_[r['id']], r['old'], r['new']): ok_ = True
-            if not ok_: kbad.append(('cfix', r['_b'], r['id'], r['old'][:30])); continue
+                return cd is not None and str_replace_in(cd, r['old'], r['new'])
+            ok_ = False   # 사전·인물 카드처럼 책 번호 없는 카드는 사본이 여러 책 파일에 있다 → 모두 고침
+            for f_ in sorted(glob.glob(f'{OUTB}/nt/*.json')):
+                d_ = ntj(int(os.path.basename(f_)[:2]))
+                if r['id'] in d_ and str_replace_in(d_[r['id']], r['old'], r['new']): ok_ = True
+            return ok_
+        retry = []
+        for r in krows('cfix', KD):
+            if not _cfix(r): retry.append(r); continue
             nkc += 1
         for r in krows('add', KD):
             cid = kid(r); cd = findcard(cid) if cid else None
@@ -322,6 +324,9 @@ if not CHECK:
             elif r.get('mode') == 'replace': it['p'] = ps
             else: it['p'] = it.get('p', []) + ps
             nka += 1
+        for r in retry:   # 12-20: 같은 묶음 무리의 문단 바꿈(add) 뒤에 생긴 글을 고치는 줄은 add 뒤에 한 번 더
+            if _cfix(r): nkc += 1
+            else: kbad.append(('cfix', r['_b'], r['id'], r['old'][:30]))
         for r in krows('kp', KD):
             cid = kid(r)
             if not cid or findcard(cid) is None: kbad.append(('kp', r.get('card'))); continue
@@ -360,6 +365,7 @@ if not CHECK:
             if not (r.get('id') and isinstance(r.get('src'), list)): continue
             m_ = re.match(r'^nt[fvx](\d+)_(\d+)_(\d+)$', b_); mc = re.match(r'^n[tn]-(\d\d)-(\d\d\d?)', r['id'])
             fit = bool(m_ and mc and int(mc.group(1)) == int(m_.group(1)) and int(m_.group(2)) <= int(mc.group(2)) <= int(m_.group(3)))
+            if b_.endswith('_zz'): fit = True   # 총괄 마무리 고침은 늘 이김
             if r['id'] in SRC and SRCB.get(r['id']) and not fit: continue   # 이미 맞는 묶음 것이 있으면 그대로
             SRC[r['id']] = r['src']; SRCB[r['id']] = fit
     SADD = {}
@@ -370,7 +376,7 @@ if not CHECK:
         SADD.setdefault(cid, []).extend([list(x) for x in r.get('add') or []])
     nempty = nsrc = nmark = 0
     # 12-20: 고침 지시 글('(문장 삭제)', '(설교자 이름을 밝히거나, 문단 삭제)')이 독자 글로 새던 것 — 안전망으로 지움
-    NAMEFIX = [('메이어', '마이어'), ('아봇스미스', '애벗스미스'), ('아보트스미스', '애벗스미스'), ('애보트스미스', '애벗스미스')]   # 12-20 주석가 이름 통일
+    NAMEFIX = [('메이어', '마이어'), ('아봇스미스', '애벗스미스'), ('아보트스미스', '애벗스미스'), ('애보트스미스', '애벗스미스'), ('구약 카드와 이어 읽기', '구약과 이어 읽기')]   # 12-20 주석가 이름 통일
     MARK = re.compile(r'\s*\((?:문장|문단|설교자)[^()]{0,120}?(?:삭제|지움|뺌|밝히)[^()]{0,120}?\)|\s*\([^()]{0,60}또는 앱 안에서[^()]{0,80}\)')
     for f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
         d = json.load(open(f)); ch = False
@@ -383,6 +389,15 @@ if not CHECK:
                     ps = it.get('p')
                     if isinstance(ps, list) and any(not (x or '').strip() for x in ps):
                         it['p'] = [x for x in ps if (x or '').strip()]; nempty += 1; ch = True
+            # 12-20: 문단을 다 지워 빈 소제목만 남은 칸은 소제목째 지움
+            for bl in cd.get('bl') or []:
+                its = bl.get('it')
+                if isinstance(its, list):
+                    keep = [it for it in its if not (isinstance(it, dict) and 'p' in it and not [x for x in (it.get('p') or []) if (x or '').strip()] and not any(it.get(z) for z in ('t', 'w', 'tm', 'tbl', 'img')))]
+                    if len(keep) != len(its): bl['it'] = keep; nempty += 1; ch = True
+            if isinstance(cd.get('bl'), list):
+                kb = [bl for bl in cd['bl'] if not (isinstance(bl, dict) and 'it' in bl and not bl['it'] and not bl.get('p'))]
+                if len(kb) != len(cd['bl']): cd['bl'] = kb; nempty += 1; ch = True
             if k in SRC and cd.get('src') != SRC[k]: cd['src'] = SRC[k]; nsrc += 1; ch = True
             for x in SADD.get(k, []):   # 마감 정리(ntf)가 낸 출처는 완성본 — 보강 출처는 같은 항목이 이미 있으면 넣지 않음
                 if k in SFINAL:

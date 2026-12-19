@@ -203,6 +203,8 @@ for cid, p in pieces:
     st = srcs_of(cid)
     for n in NAMES:
         if re.search(r'(?<![가-힣])' + re.escape(n) + r'(?=[은는이가의도와과,·\s])', p) and n not in st: err.append(f'{n} 이름을 썼는데 출처 칸에 없음 {cid}')
+    import anon as _anon
+    for _s in _anon.find(p): err.append(f'누구인지 없는 남의 말 {cid} [{_s[:50]}] — 확인한 이름(출처 칸에도)으로 밝히거나, 본문 근거를 대고 "~로 읽을 수 있어요"로, 아니면 빼요')
     m = HEAR2.search(p)
     if m: err.append(f'누구인지 없는 인용·전해 들은 말투 {cid} [{p[max(0, m.start() - 20):m.end()]}] — 누구인지(출처 포함) 밝히거나 빼요')
     for sent in re.split(r'(?<=[.?!])\s+', p):

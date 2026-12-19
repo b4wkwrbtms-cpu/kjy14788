@@ -12,6 +12,10 @@ CONJ = {'완료': '이미 일어난 일, 확정된 일로 봄', '미완료': '�
         '바브 완료': "앞 일에 이어 '그러면 ~할 것이다'", '부정사': "'~하기, ~하는 것'", '분사': "'~하는' 모습, 지금 이어지는 상태",
         '명령형': '시키는 말', '지시형': "'~하게 하라, ~하기를'", '청유형': "'~하자, ~하게 해 주세요'",
         '수동 분사': "'~된, ~받은' 상태"}
+# 12-20: 신약(헬라어) 카드에는 히브리어 동사 풀이가 아니라 헬라어 풀이를 붙인다(마가 1·5·6장 작업자가 짚음)
+GCONJ = {'미완료': "지난 일을 이어지는 장면으로 그림, '~하고 있었다·~하곤 했다'", '완료': '이미 일어난 일의 결과가 지금까지 이어짐',
+         '분사': "'~하는' 모습", '수동 분사': "'~받는·~된' 모습", '부정사': "'~하기, ~하는 것'", '명령형': '시키는 말',
+         '현재 분사': "'~하고 있는' 모습, 그때 함께 이어지는 일", '현재 수동 분사': "'~받고 있는, ~되고 있는' 모습", '완료 수동 분사': "'이미 ~된' 상태가 이어짐", '완료 분사': "'이미 ~한' 상태가 이어짐"}
 PERS = {'1인칭': "주어는 '나'", '2인칭': "주어는 '너'", '3인칭': "주어는 '그'"}
 GREEK = {'아오리스트': '일을 한 번의 사건으로 통째로 봄, 흔히 과거', '부정과거': '일을 한 번의 사건으로 통째로 봄, 흔히 과거', '중간태': '주어가 자기에게, 자기를 위해 하는 꼴',
          '가정법': '가능성·바람·목적을 말하는 꼴', '현재완료': '이미 일어나 지금까지 그 결과가 이어짐', '수동태': "'~되다, ~받다'"}
@@ -24,10 +28,18 @@ TERM = re.compile(
 PARTICLE_OK = re.compile(r'^(이었|였|이다|이지|이지만|이므로|형|이에요|예요|이고|이며|이라|라서|이라서|으로|로|은|는|이|가|을|를|과|와|에|에서|의|도|만|이니|인데|인|입니다|\)|,|\.|·| |$)')
 
 
-def gloss(m, seen=None):
+GKCTX = [False]; GK_CARD = [False]
+
+
+def gloss(m, seen=None, pre=''):
     if m.group('gk'): return GREEK[m.group('gk')]
     if m.group('conj2'):
         c = m.group('conj2')
+        if GKCTX[0]:
+            tn = re.search(r'(현재|완료) $', pre)
+            if tn and c in ('분사', '수동 분사'): return GCONJ.get(tn.group(1) + ' ' + c) or GCONJ.get(c)
+            if c.startswith(('바브', '와우')): return None
+            return GCONJ.get(c) or GCONJ.get(c.replace('형', ''))
         return CONJ.get(c) or CONJ.get(c.replace('형', ''))
     parts = []
     st = m.group('stem')
@@ -55,7 +67,8 @@ def do_text(t, seen):
         if key in seen: continue
         _nm = m.group('gk') or m.group('conj2') or m.group('conj') or m.group('stem')
         if re.search(rf'(?<![가-힣]){_nm}(형)?(는|은|이란|란) ', t): seen.add(key); continue   # 문단이 이미 스스로 풀어 줌
-        g = gloss(m, seen)
+        GKCTX[0] = GK_CARD[0] and not re.search(r'[א-ת]', t)
+        g = gloss(m, seen, t[max(0, m.start() - 4):m.start()])
         if not g: continue
         seen.add(key)
         out.append(t[last:m.end()] + f'({g})'); last = m.end(); n += 1
@@ -71,6 +84,7 @@ def run(app):
             if not isinstance(c, dict): continue
             if c.pop('_ff', None): ch = True; continue   # 여섯 단계로 다시 쓴 카드는 이미 스스로 풀어 줌
             seen = set(); k0 = tot
+            _mb = re.match(r'^n[tn]-(\d\d)-', cid); GK_CARD[0] = bool(_mb and int(_mb.group(1)) >= 40)
             for bl in c.get('bl') or []:
                 for it in bl.get('it') or []:
                     ps = it.get('p') or []

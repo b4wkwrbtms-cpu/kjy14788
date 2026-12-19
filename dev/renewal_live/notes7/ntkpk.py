@@ -51,8 +51,8 @@ def card_full(cd):
     return {k: cd.get(k) for k in ('t', 's', 'tm', 'bl', 'src', 'k')}
 
 
-def kpk(b, c):
-    fid = f'ntk{b}{c:03d}'
+def kpk(b, c, fid=None):
+    fid = fid or f'ntk{b}{c:03d}'
     mz = json.load(open(f'{R}/app/bible/mz/{b:02d}.json'))[c - 1]['v']
     krv = json.load(open(f'{R}/app/bible/krv/{b:02d}.json'))[c - 1]
     X = json.load(open(f'{R}/app/bible/x/{b:02d}.json')).get(str(c), {})

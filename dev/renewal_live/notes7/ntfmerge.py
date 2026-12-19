@@ -5,7 +5,7 @@ import json, glob, os, re, shutil, collections
 R = '/home/claude/renewal/notes7/nt'
 aff = set(json.load(open('/tmp/aff.json'))['aff'])
 os.makedirs(f'{R}/_ntf_orig', exist_ok=True)
-B = sorted({os.path.basename(f)[:-6] for f in glob.glob(f'{R}/*/ntf40_*.jsonl') if not f.endswith('ntf40_29_29.jsonl')}, key=lambda x: int(x.split('_')[1]))
+B = sorted({os.path.basename(f)[:-6] for f in glob.glob(f'{R}/*/ntf40_*.jsonl') if not (f.endswith('ntf40_29_29.jsonl') or f.endswith('ntf40_30_30.jsonl'))}, key=lambda x: int(x.split('_')[1]))
 def rng(b): _, a, z = b.split('_'); return int(a), int(z)
 def home(cid):
     m = re.match(r'^n[tn]-40-0*(\d+)-', cid)

@@ -54,7 +54,7 @@ if not CHECK:
     # 1. cardfix2
     DONE_ALL = json.load(open(f'{R}/notes7/ff/done.json'))
     NTDONE = [b for b in DONE_ALL if b.startswith('nt')]   # 12-19 신약 장별 마무리 묶음
-    def ntrows(kind): return [r for b in NTDONE if not (kind == 'cfix' and b.startswith(('ntk', 'ntf'))) for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]   # ntk 보강 cfix 는 맨 뒤(5-2)에
+    def ntrows(kind): return [r for b in NTDONE if not (kind == 'cfix' and b.startswith(('ntk', 'ntw', 'ntf', 'ntv'))) for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]   # ntk 보강 cfix 는 맨 뒤(5-2)에
     CF = rows(f'{R}/notes7/cardfix2/*.jsonl') + ntrows('cfix'); hit = set()
     def _cf(d):
         ch = False
@@ -120,7 +120,7 @@ if not CHECK:
     bad = []; LNMAP = []
     NTDONE = [b for b in json.load(open(f'{R}/notes7/ff/done.json')) if b.startswith('nt')]
     def ntrows(kind): return [r for b in NTDONE for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
-    for r in rows(f'{R}/notes7/subfix2.jsonl') + [r for b in NTDONE if not b.startswith(('ntk', 'ntf')) for r in rows(f'{R}/notes7/nt/sub/{b}.jsonl')]:
+    for r in rows(f'{R}/notes7/subfix2.jsonl') + [r for b in NTDONE if not b.startswith(('ntk', 'ntw', 'ntf', 'ntv')) for r in rows(f'{R}/notes7/nt/sub/{b}.jsonl')]:
         vs = mz(r['b'])[r['c'] - 1]['v']; t = vs[r['v'] - 1]
         if t.count(r['old']) != 1: bad.append(('subfix2', r['b'], r['c'], r['v'], r['old'])); continue
         vs[r['v'] - 1] = t.replace(r['old'], r['new']); changed_verses.append((r['b'], r['c'], r['v'], r['old'], r['new']))
@@ -137,7 +137,7 @@ if not CHECK:
         vn.append({'he': r['he'], 'rd': r['rd'], 'm': '원어 수정', 'fx': 1, 'krv': r['krv'], 'gl': r['gl'], 'was': r['old'], 'now': r['new'], 't': r['why'], 'alt': [], 'pick': ''})
     # 장 밖 통일(총괄): notes7/nt/post/*.jsonl — 모든 고침 뒤 표기만 바꿈 {b,c,v,old,new,why,ln?}
     npost = 0
-    for r in ntrows('post') + [r for b in NTDONE if b.startswith(('ntk', 'ntf')) for r in rows(f'{R}/notes7/nt/sub/{b}.jsonl')]:   # ntk 괄호 풀이도 여기(원어 고침 뒤)
+    for r in ntrows('post') + [r for b in NTDONE if b.startswith(('ntk', 'ntw', 'ntf', 'ntv')) for r in rows(f'{R}/notes7/nt/sub/{b}.jsonl')]:   # ntk 괄호 풀이도 여기(원어 고침 뒤)
         vs = mz(r['b'])[r['c'] - 1]['v']; t = vs[r['v'] - 1]
         if t.count(r['old']) != 1: bad.append(('post', r['b'], r['c'], r['v'], r['old'])); continue
         vs[r['v'] - 1] = t.replace(r['old'], r['new']); npost += 1
@@ -276,7 +276,7 @@ if not CHECK:
             ntj(b)[cid] = cd; lnv.append([cid, r['term'], cd.get('k', 'hebrew')]); nnew += 1
             NEWMAP[(b, c, v, r['term'])] = cid
     # 5-2. 신약 보강(ntk*): 늦은 문장 고침(cfix) · 문단 보태기(add) · 켈러 지점(kp) · 소제목 순서 (12-19 밤)
-    KDONE = [b for b in NTDONE if b.startswith(('ntk', 'ntf'))]
+    KDONE = [b for b in NTDONE if b.startswith(('ntk', 'ntw', 'ntf', 'ntv'))]
     def krows(kind, KD=None): return [r for b in (KD if KD is not None else KDONE) for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
     ORDER = ['시제·문법이 보여 주는 의미', '실제 용례와 당시 배경', '성경 전체에서 이어지는 흐름', '그리스도에게 이어지는 길', '이어지는 물음', '다른 해석과 판단 근거', '설교자·주석가의 관점']
     def kid(r):
@@ -293,7 +293,7 @@ if not CHECK:
                     for i_, p_ in enumerate(ps):
                         if isinstance(p_, str): ps[i_] = GK0.fix_para(p_)[0]
     kbad = []; nkc = nka = nkp = 0
-    for KD in ([b for b in KDONE if b.startswith('ntk')], [b for b in KDONE if b.startswith('ntf')]):   # 보강 먼저, 마감 정리는 그 뒤
+    for KD in ([b for b in KDONE if b.startswith(('ntk', 'ntw'))], [b for b in KDONE if b.startswith('ntf')], [b for b in KDONE if b.startswith('ntv')]):   # 보강 → 마감 정리 → 장별 검증 고침   # 보강 먼저, 마감 정리는 그 뒤
         for r in krows('cfix', KD):
             if re.match(r'^n[tn]-\d\d-', r['id']):
                 cd = findcard(r['id'])
@@ -363,7 +363,7 @@ if not CHECK:
             if r['id'] in SRC and SRCB.get(r['id']) and not fit: continue   # 이미 맞는 묶음 것이 있으면 그대로
             SRC[r['id']] = r['src']; SRCB[r['id']] = fit
     SADD = {}
-    SFINAL = {r['id'] for b in NTDONE if b.startswith('ntf') for r in rows(f'{R}/notes7/nt/src/{b}.jsonl')}
+    SFINAL = {r['id'] for b in NTDONE if b.startswith(('ntf', 'ntv')) for r in rows(f'{R}/notes7/nt/src/{b}.jsonl')}
     for r in ntrows('srcadd'):
         cid = r.get('id', '')
         if cid.startswith('new:'): cid = NEWMAP.get((r['b'], r['c'], r['v'], cid[4:]), cid)

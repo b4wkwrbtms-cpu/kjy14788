@@ -190,6 +190,24 @@ for p in alltext:
         for seg in re.split(r'\s*…\s*', qq):
             seg = seg.strip()
             if len(sqz(seg)) >= 4 and sqz(seg) not in sqz(tx): err.append(f'본문 인용이 지금 본문과 다름 {ch}:{v} [{seg[:30]}] — 줄여 인용하면 … 를 써요'); break
+# 12-20 추가: 쓰는 단계에서 잡을 것 — 출처 칸에 없는 이름, 누구인지 없는 인용·전해 들은 말투, 근거 없는 일반화
+NAMES = ['칼뱅', '루터', '웨슬리', '스펄전', '켈러', '로이드존스', '매튜 헨리', '아우구스티누스', '크리소스토모스', '크리소스토무스', '아퀴나스', '마이어', '메이어', '벵겔', '반스', '엘리콧', '예레미아스', '버미스', '히에로니무스', '오리게네스', '이레네우스', '테르툴리아누스', '본회퍼', '매클래런', '카슨', '프랜스', '키너', '풀핏', '제이미슨', '벤슨', '클라크', '아타나시우스', '유스티누스', '유세비우스', '안셀무스', '오웬', '츠빙글리', '베자', '장진명', '유기성', '슈바이처']
+HEAR2 = re.compile(r'설교도 있어요|설교자도 있어요|주석가들도|학자들은|학자들도|했다고 해요|한다고 해요|라고들 해요')
+GEN2 = re.compile(r'모두|언제나|항상|같은 꼴|유일|오직|한 번도|번 모두|에만 나와|에만 쓰|만 쓰여|만 쓰였|써 왔|결코')
+def srcs_of(cid):
+    cd = ALL.get(cid) or next((x['card'] for x in NEW if not x.get('link') and f'new:{x["term"]}' == cid), {})
+    return ' '.join(str(x[0]) for x in (cd.get('src') or [])) + ' ' + ' '.join(sadd.get(cid, []))
+pieces = [(r['id'], p) for r in ADD for p in r.get('p') or []] + [(r['id'], r['new']) for r in CF if r.get('new')] + \
+         [(f'new:{r["term"]}', p) for r in NEW if not r.get('link') for sec in r['card'].get('bl') or [] for it in sec.get('it') or [] for p in it.get('p') or []]
+for cid, p in pieces:
+    st = srcs_of(cid)
+    for n in NAMES:
+        if re.search(r'(?<![가-힣])' + re.escape(n) + r'(?=[은는이가의도와과,·\s])', p) and n not in st: err.append(f'{n} 이름을 썼는데 출처 칸에 없음 {cid}')
+    m = HEAR2.search(p)
+    if m: err.append(f'누구인지 없는 인용·전해 들은 말투 {cid} [{p[max(0, m.start() - 20):m.end()]}] — 누구인지(출처 포함) 밝히거나 빼요')
+    for sent in re.split(r'(?<=[.?!])\s+', p):
+        if GEN2.search(sent) and not re.search(r'\d+:\d+|\d+번|\d+회', sent):
+            warn.append(f'일반화 문장에 근거(장:절·횟수)가 없음 {cid} [{sent[:40]}] — 원문으로 확인했으면 근거를 붙여요')
 for e in err: print('오류', e)
 for w in warn: print('살펴볼 것', w)
 print(json.dumps({'점검 항목': dict(nitem), '켈러 지점': dict(kcount), '보탠 문단 줄': len(ADD), '문장 고침': len(CF), '새 카드': sum(1 for r in NEW if not r.get('link')),

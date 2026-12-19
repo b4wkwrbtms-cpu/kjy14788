@@ -277,7 +277,7 @@ if not CHECK:
             NEWMAP[(b, c, v, r['term'])] = cid
     # 5-2. 신약 보강(ntk*): 늦은 문장 고침(cfix) · 문단 보태기(add) · 켈러 지점(kp) · 소제목 순서 (12-19 밤)
     KDONE = [b for b in NTDONE if b.startswith(('ntk', 'ntw', 'ntf', 'ntv'))]
-    def krows(kind, KD=None): return [r for b in (KD if KD is not None else KDONE) for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
+    def krows(kind, KD=None): return [dict(r, _b=b) for b in (KD if KD is not None else KDONE) for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
     ORDER = ['시제·문법이 보여 주는 의미', '실제 용례와 당시 배경', '성경 전체에서 이어지는 흐름', '그리스도에게 이어지는 길', '이어지는 물음', '다른 해석과 판단 근거', '설교자·주석가의 관점']
     def kid(r):
         cid = r.get('card') or r.get('id') or ''
@@ -303,7 +303,7 @@ if not CHECK:
                 for f_ in sorted(glob.glob(f'{OUTB}/nt/*.json')):
                     d_ = ntj(int(os.path.basename(f_)[:2]))
                     if r['id'] in d_ and str_replace_in(d_[r['id']], r['old'], r['new']): ok_ = True
-            if not ok_: kbad.append(('cfix', r['id'], r['old'][:30])); continue
+            if not ok_: kbad.append(('cfix', r['_b'], r['id'], r['old'][:30])); continue
             nkc += 1
         for r in krows('add', KD):
             cid = kid(r); cd = findcard(cid) if cid else None
@@ -358,7 +358,7 @@ if not CHECK:
     for b_ in NTDONE:
         for r in rows(f'{R}/notes7/nt/src/{b_}.jsonl'):
             if not (r.get('id') and isinstance(r.get('src'), list)): continue
-            m_ = re.match(r'^ntf(\d+)_(\d+)_(\d+)$', b_); mc = re.match(r'^n[tn]-(\d\d)-(\d\d\d?)', r['id'])
+            m_ = re.match(r'^nt[fv](\d+)_(\d+)_(\d+)$', b_); mc = re.match(r'^n[tn]-(\d\d)-(\d\d\d?)', r['id'])
             fit = bool(m_ and mc and int(mc.group(1)) == int(m_.group(1)) and int(m_.group(2)) <= int(mc.group(2)) <= int(m_.group(3)))
             if r['id'] in SRC and SRCB.get(r['id']) and not fit: continue   # 이미 맞는 묶음 것이 있으면 그대로
             SRC[r['id']] = r['src']; SRCB[r['id']] = fit
@@ -368,12 +368,18 @@ if not CHECK:
         cid = r.get('id', '')
         if cid.startswith('new:'): cid = NEWMAP.get((r['b'], r['c'], r['v'], cid[4:]), cid)
         SADD.setdefault(cid, []).extend([list(x) for x in r.get('add') or []])
-    nempty = nsrc = 0
+    nempty = nsrc = nmark = 0
+    # 12-20: 고침 지시 글('(문장 삭제)', '(설교자 이름을 밝히거나, 문단 삭제)')이 독자 글로 새던 것 — 안전망으로 지움
+    NAMEFIX = [('메이어', '마이어'), ('아봇스미스', '애벗스미스'), ('아보트스미스', '애벗스미스'), ('애보트스미스', '애벗스미스')]   # 12-20 주석가 이름 통일
+    MARK = re.compile(r'\s*\((?:문장|문단|설교자)[^()]{0,120}?(?:삭제|지움|뺌|밝히)[^()]{0,120}?\)|\s*\([^()]{0,60}또는 앱 안에서[^()]{0,80}\)')
     for f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
         d = json.load(open(f)); ch = False
         for k, cd in d.items():
             for bl in cd.get('bl') or []:
                 for it in bl.get('it') or []:
+                    if isinstance(it.get('p'), list):
+                        np_ = [MARK.sub('', x) if isinstance(x, str) else x for x in it['p']]
+                        if np_ != it['p']: nmark += sum(1 for a, b2 in zip(np_, it['p']) if a != b2); it['p'] = np_; ch = True
                     ps = it.get('p')
                     if isinstance(ps, list) and any(not (x or '').strip() for x in ps):
                         it['p'] = [x for x in ps if (x or '').strip()]; nempty += 1; ch = True
@@ -383,8 +389,11 @@ if not CHECK:
                     jt = ' '.join(str(y[0]) for y in cd.get('src') or []); key = re.search(r'「([^」]+)」', str(x[0]))
                     if (key and key.group(1) in jt) or str(x[0])[:12] in jt: continue
                 if x not in (cd.get('src') or []): cd.setdefault('src', []).append(x); nsrc += 1; ch = True
+            s0 = json.dumps(cd, ensure_ascii=False); s1 = s0
+            for a_, b_n in NAMEFIX: s1 = s1.replace(a_, b_n)
+            if s1 != s0: d[k] = json.loads(s1); ch = True
         if ch: json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
-    log['빈 문단 지움·출처 칸 바꿈'] = f'{nempty} · {nsrc}'
+    log['빈 문단 지움·출처 칸 바꿈·지시 글 지움'] = f'{nempty} · {nsrc} · {nmark}'
     # 연결 설명 앞에 깨진 틀 문장('이 해설은 에 달린 카드예요.')이 붙은 곳 — 전권(12-19 발견 247곳)
     nbrk = 0
     for f in sorted(glob.glob(f'{OUTB}/x/*.json')):

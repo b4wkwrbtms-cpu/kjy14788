@@ -55,6 +55,11 @@ for cid, x in C.items():
     if kinds.get('설교 단계 없음') and not any(r['id'] == cid and r.get('h') == '본문 해설' for r in ADD): err.append(f'설교 단계 보태지 않음 {cid}')
     if kinds.get('이어지는 물음이 물음 꼴 아님') and not any(r['id'] == cid and r.get('h') == '이어지는 물음' for r in ADD): err.append(f'이어지는 물음 처리 안 함 {cid}')
 if not os.path.exists(f'{R}/notes7/nt/log/{fid}.md'): err.append('기록(nt/log) 없음')
+# MARKCHK 12-20: 고침 지시·표시 글이 독자 글로 들어가는 것 막기
+import glob as _g
+for _f in _g.glob(f'/home/claude/renewal/notes7/nt/*/{sys.argv[1]}.jsonl'):
+    for _l in open(_f):
+        if re.search(r'\((?:문장|문단)[^)]{0,40}(?:삭제|지움|뺌)|삭제\)|또는 앱 안에서|TODO|여기에 넣|\[고침', _l): err.append(f'고침 지시·표시 글이 독자 글에 들어감 {_f.split("/")[-2]}: {_l[:80]}')
 for e in err: print('오류', e)
 print(json.dumps({'출처 바꾼 카드': len(SRC), '문장 고침': len(CF), '문단 보탬·바꿈': len(ADD)}, ensure_ascii=False))
 print('오류', len(err))

@@ -57,6 +57,12 @@ for r in SRC:
 for r in ADD:
     for i, p in enumerate(r.get('p') or []): prose(p, f'add {r.get("id")} {i + 1}')
 if not os.path.exists(f'{R}/notes7/nt/log/{fid}.md'): err.append('요약(nt/log) 없음')
+# MARKCHK 12-20
+import glob as _g
+for _f in _g.glob(f'/home/claude/renewal/notes7/nt/*/{sys.argv[1]}.jsonl'):
+    if '/vlog/' in _f: continue
+    for _l in open(_f):
+        if re.search(r'"new": "[^"]*(?:\((?:문장|문단)[^)]{0,40}(?:삭제|지움|뺌)|삭제\)|또는 앱 안에서)', _l): err.append(f'고침 지시·표시 글이 독자 글에 들어감: {_l[:80]}')
 for e in err[:80]: print('오류', e)
 v = collections.Counter(r.get('verdict') for r in VL)
 print(json.dumps({'판정': dict(v), '문장 고침': len(CF), '출처 바꿈': len(SRC), '문단 바꿈': len(ADD)}, ensure_ascii=False))

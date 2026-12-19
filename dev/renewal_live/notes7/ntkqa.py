@@ -53,7 +53,10 @@ for r in NEW:
     if k[:2] != (b, c): err.append(f'new 맡은 장 밖 {k}'); continue
     if r.get('term', '') not in text.get(r['v'], ''): err.append(f'new term 이 본문에 없음 {k} [{r.get("term")}]')
     if r.get('link'):
-        if r['link'] not in ALL: err.append(f'new link 카드 없음 {r["link"]}')
+        if str(r['link']).startswith('new:'):
+            _, nv, nt_ = r['link'].split(':', 2)
+            if not any((not x.get('link')) and x['v'] == int(nv) and x['term'] == nt_ for x in NEW): err.append(f'new link 새 카드 없음 {r["link"]}')
+        elif r['link'] not in ALL: err.append(f'new link 카드 없음 {r["link"]}')
         if r.get('why'): prose(r['why'], f'연결 설명 {k}')
         continue
     newterms.add((r['v'], r['term'])); cd = r.get('card') or {}
@@ -171,6 +174,22 @@ for cid, cd in own.items():
     body += ' '.join(r['new'] for r in CF if r['id'] == cid)
     if cd.get('k') == 'hebrew' and not re.search(r'설교|삶|오늘 우리|우리에게|듣는 사람', body): warn.append(f'원어 카드 본문 해설에 설교 단계(⑥) 없음 {cid}')
 
+# 본문 인용 대조(이 장): ‘…’(마 C:V) 또는 ‘…’(C:V)
+sqz = lambda z: re.sub(r'[\s·,.?!‘’“”]+', '', re.sub(r'\([^)]{1,40}\)', '', z))
+MZ = json.load(open(f'{R}/app/bible/mz/{b:02d}.json'))
+alltext = [p for r in ADD for p in r.get('p') or []] + [r['new'] for r in CF if r.get('new')] + \
+          [p for r in NEW if not r.get('link') for sec in r['card'].get('bl') or [] for it in sec.get('it') or [] for p in it.get('p') or []]
+SUBN = {r['v']: (r['old'], r['new']) for r in rows('sub')}
+for p in alltext:
+    for m in re.finditer(r'[‘“]([^’”‘“]{6,200})[’”]\s?\((?:(마) )?(\d+):(\d+)(?:[–-](\d+))?\)', p):
+        qq, bk, ch, v, v2 = m.groups(); ch, v = int(ch), int(v)
+        if '개역' in p[max(0, m.start() - 14):m.start()]: continue
+        if bk is None and b != 40: continue
+        try: tx = ' '.join(MZ[ch - 1]['v'][x - 1] for x in range(v, int(v2 or v) + 1))
+        except Exception: continue
+        for seg in re.split(r'\s*…\s*', qq):
+            seg = seg.strip()
+            if len(sqz(seg)) >= 4 and sqz(seg) not in sqz(tx): err.append(f'본문 인용이 지금 본문과 다름 {ch}:{v} [{seg[:30]}] — 줄여 인용하면 … 를 써요'); break
 for e in err: print('오류', e)
 for w in warn: print('살펴볼 것', w)
 print(json.dumps({'점검 항목': dict(nitem), '켈러 지점': dict(kcount), '보탠 문단 줄': len(ADD), '문장 고침': len(CF), '새 카드': sum(1 for r in NEW if not r.get('link')),

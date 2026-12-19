@@ -120,7 +120,7 @@ if not CHECK:
     bad = []; LNMAP = []
     NTDONE = [b for b in json.load(open(f'{R}/notes7/ff/done.json')) if b.startswith('nt')]
     def ntrows(kind): return [r for b in NTDONE for r in rows(f'{R}/notes7/nt/{kind}/{b}.jsonl')]
-    for r in rows(f'{R}/notes7/subfix2.jsonl') + ntrows('sub'):
+    for r in rows(f'{R}/notes7/subfix2.jsonl') + [r for b in NTDONE if not b.startswith('ntk') for r in rows(f'{R}/notes7/nt/sub/{b}.jsonl')]:
         vs = mz(r['b'])[r['c'] - 1]['v']; t = vs[r['v'] - 1]
         if t.count(r['old']) != 1: bad.append(('subfix2', r['b'], r['c'], r['v'], r['old'])); continue
         vs[r['v'] - 1] = t.replace(r['old'], r['new']); changed_verses.append((r['b'], r['c'], r['v'], r['old'], r['new']))
@@ -137,7 +137,7 @@ if not CHECK:
         vn.append({'he': r['he'], 'rd': r['rd'], 'm': '원어 수정', 'fx': 1, 'krv': r['krv'], 'gl': r['gl'], 'was': r['old'], 'now': r['new'], 't': r['why'], 'alt': [], 'pick': ''})
     # 장 밖 통일(총괄): notes7/nt/post/*.jsonl — 모든 고침 뒤 표기만 바꿈 {b,c,v,old,new,why,ln?}
     npost = 0
-    for r in ntrows('post'):
+    for r in ntrows('post') + [r for b in NTDONE if b.startswith('ntk') for r in rows(f'{R}/notes7/nt/sub/{b}.jsonl')]:   # ntk 괄호 풀이도 여기(원어 고침 뒤)
         vs = mz(r['b'])[r['c'] - 1]['v']; t = vs[r['v'] - 1]
         if t.count(r['old']) != 1: bad.append(('post', r['b'], r['c'], r['v'], r['old'])); continue
         vs[r['v'] - 1] = t.replace(r['old'], r['new']); npost += 1
@@ -183,12 +183,20 @@ if not CHECK:
     log['잘못 걸린 카드 뗌(unlink2)'] = nul
     # 12-19 밤 '층 전부' 리뉴얼: 절 풀이 다시 쓰기(nt/vn), 장 머리(nt/head), 대화 표시(nt/sp)
     nv = nvd = 0; vmiss = []
+    def fuzzy(sub, t):   # 괄호 풀이 '(…)' 가 끼어든 본문에서 sub 찾기
+        if not sub or sub in t: return sub
+        pat = ''.join(re.escape(ch) + r'(?:\([^()]*\))?' for ch in sub)
+        m = re.search(pat, t); return m.group(0) if m else None
     for r in ntrows('vn'):
         vl = xx(r['b']).get(str(r['c']), {}).get('vn', {}).get(str(r['v']))
         if not vl: vmiss.append((r['b'], r['c'], r['v'])); continue
         hit = None
         if r.get('now') is not None:
             hit = next((m for m in vl if m.get('now') == r['now']), None)
+            if hit is None:
+                t_ = mz(r['b'])[r['c'] - 1]['v'][r['v'] - 1]; f_ = fuzzy(r['now'], t_)
+                hit = next((m for m in vl if f_ and (m.get('now') == f_ or fuzzy(m.get('now'), t_) == f_)), None)
+                if hit is not None and f_ and not (r.get('set') or {}).get('now'): r = dict(r, set=dict(r.get('set') or {}, now=f_))
         elif r.get('번호') is not None and r['번호'] < len(vl):
             hit = vl[r['번호']]
         if hit is None: vmiss.append((r['b'], r['c'], r['v'], (r.get('now') or '')[:15])); continue
@@ -196,6 +204,25 @@ if not CHECK:
         hit.update(r.get('set') or {}); nv += 1
     log['절 풀이 다시 씀·뺌(nt/vn)'] = f'{nv} · {nvd}'
     if vmiss: log['절 풀이 못 찾음'] = vmiss
+    nfz = 0
+    for b in list(XX):
+        if b < 40: continue
+        for cs, xc in XX[b].items():
+            if not isinstance(xc, dict): continue
+            for vs_, ns in (xc.get('vn') or {}).items():
+                try: t = mz(b)[int(cs) - 1]['v'][int(vs_) - 1]
+                except Exception: continue
+                for n in ns:
+                    f = fuzzy(n.get('now'), t)
+                    if f and f != n.get('now'): n['now'] = f; nfz += 1
+            for vs_, ls in (xc.get('ln') or {}).items():
+                try: t = mz(b)[int(cs) - 1]['v'][int(vs_) - 1]
+                except Exception: continue
+                for e in ls:
+                    if len(e) > 1 and e[1]:
+                        f = fuzzy(e[1], t)
+                        if f and f != e[1]: e[1] = f; nfz += 1
+    log['괄호 풀이에 맞춘 절 풀이·밑줄'] = nfz
     nh = 0
     for r in ntrows('head'):
         xc = xx(r['b']).setdefault(str(r['c']), {}); xc.update(r.get('set') or {}); nh += 1
@@ -217,13 +244,18 @@ if not CHECK:
             if cid in d: return d[cid]
         return None
     seq = {}; nnew = nlink = 0; badn = []; NEWMAP = {}
-    for r in ntrows('new'):
+    for r in sorted(ntrows('new'), key=lambda r: 1 if r.get('link') else 0):   # 새 카드 먼저, 연결은 뒤(새 카드로 잇는 'new:절:낱말' 연결을 위해)
         b, c, v = r['b'], r['c'], r['v']; t = mz(b)[c - 1]['v'][v - 1]
+        if str(r.get('link', '')).startswith('new:'):
+            _, nv, nterm = r['link'].split(':', 2); nid = NEWMAP.get((b, c, int(nv), nterm))
+            if not nid: badn.append((b, c, v, 'link ' + r['link'])); continue
+            r = dict(r, link=nid)
         if r['term'] not in t:   # 뒤 단계(post 등)가 바꾼 글이면 같은 치환을 낱말에도
             for bb, cc, vv, old, new, mp, kind in LNMAP:
                 if (bb, cc, vv) == (b, c, v):
                     for cand in (mp.get(r['term']), r['term'].replace(old, new), r['term'].replace(old.rstrip('.?!,'), new.rstrip('.?!,'))):
                         if cand and cand in t: r = dict(r, term=cand); break
+        if r['term'] not in t and fuzzy(r['term'], t): r = dict(r, term=fuzzy(r['term'], t))
         if r['term'] not in t: badn.append((b, c, v, r['term'])); continue
         lnv = xx(b).setdefault(str(c), {}).setdefault('ln', {}).setdefault(str(v), [])
         if r.get('link'):
@@ -249,6 +281,15 @@ if not CHECK:
         cid = r.get('card') or r.get('id') or ''
         if cid.startswith('new:'): cid = NEWMAP.get((r['b'], r['c'], r['v'], cid[4:]), '')
         return cid
+    GK0 = mod('grko', f'{R}/notes7/grko.py')   # 작업자는 읽기 붙은 배포본을 보고 old 를 적었으니, 문장 고침 전에 같은 읽기를 먼저 붙인다
+    for bb in range(40, 67):
+        if not os.path.exists(f'{OUTB}/nt/{bb:02d}.json'): continue
+        for cd in ntj(bb).values():
+            for sec in cd.get('bl') or []:
+                for it in sec.get('it') or []:
+                    ps = it.get('p') or []
+                    for i_, p_ in enumerate(ps):
+                        if isinstance(p_, str): ps[i_] = GK0.fix_para(p_)[0]
     kbad = []; nkc = nka = nkp = 0
     for r in krows('cfix'):
         cd = findcard(r['id'])
@@ -293,6 +334,7 @@ if not CHECK:
     # 빈 문단 지우기(cfix 로 비운 문단 등) + 카드 출처 칸 손보기(nt/src: {id, src:[[글, 주소]…]} 통째로 바꿈)
     SRC = {r['id']: r['src'] for r in ntrows('src') if r.get('id') and isinstance(r.get('src'), list)}
     SADD = {}
+    SFINAL = {r['id'] for b in NTDONE if b.startswith('ntf') for r in rows(f'{R}/notes7/nt/src/{b}.jsonl')}
     for r in ntrows('srcadd'):
         cid = r.get('id', '')
         if cid.startswith('new:'): cid = NEWMAP.get((r['b'], r['c'], r['v'], cid[4:]), cid)
@@ -307,7 +349,7 @@ if not CHECK:
                     if isinstance(ps, list) and any(not (x or '').strip() for x in ps):
                         it['p'] = [x for x in ps if (x or '').strip()]; nempty += 1; ch = True
             if k in SRC and cd.get('src') != SRC[k]: cd['src'] = SRC[k]; nsrc += 1; ch = True
-            for x in SADD.get(k, []):
+            for x in ([] if k in SFINAL else SADD.get(k, [])):   # 마감 정리(ntf)가 낸 출처는 완성본
                 if x not in (cd.get('src') or []): cd.setdefault('src', []).append(x); nsrc += 1; ch = True
         if ch: json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
     log['빈 문단 지움·출처 칸 바꿈'] = f'{nempty} · {nsrc}'

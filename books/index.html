@@ -727,39 +727,63 @@ function kelAt(b, c, v1, v2) {
   L.forEach(m => { if (m.v2 < v1 || m.v1 > (v2 || v1)) return; const k = m.sid + m.pi; if (seen.has(k)) return; seen.add(k); out.push(m); });
   return out;
 }
-/* 12-20 절 하나를 누르면: 본문 범위만 알리는 첫머리 대신, 그 설교에서 이 절을 실제로 짚은 대목을 찾아 보여 줌 */
-const KSTOP = new Set(["하나님", "예수님", "그들", "우리", "너희", "그러나", "그리고", "하지만", "그런데", "사람", "말씀", "것이", "있는", "없는", "하라", "하는", "했다", "이것", "그것", "모든", "누구", "무엇"]);
+/* 12-20 절 하나를 누르면: 본문 범위만 알리는 첫머리 대신, 그 설교에서 이 절을 실제로 짚은 대목을 찾아 보여 줌.
+   초록 점도 이 기준(실제로 짚은 대목이 있거나, 그 절을 콕 집어 말하거나, 설교 본문 범위)으로만 켠다 */
+const KSTOP = new Set(["하나님", "예수님", "그들", "우리", "너희", "그러나", "그리고", "하지만", "그런데", "사람", "사람들", "말씀", "것이", "있는", "없는", "하라", "하는", "했다", "이것", "그것", "모든", "누구", "무엇", "가장", "작은", "오늘", "그런", "이런", "어떤", "그가", "그는", "자기", "그의", "있다", "없다", "한다", "된다", "보다", "말한", "말하", "이르", "하시", "있었", "주님", "때문"]);
 function vStems(b, c, n) {
   const t = [(bibChap(b, c, "krv") || [])[n - 1] || "", ((bibChap(b, c, "mz") || {}).v || [])[n - 1] || ""].join(" "), out = new Set();
   (t.match(/[가-힣]{2,}/g) || []).forEach(w => { const st = w.replace(/(에게서|에게|에서|으로|하면|하고|해서|이라|이다|라고|처럼|보다|까지|부터|을|를|이|가|은|는|의|도|만|과|와|로|야|아|다|라|요)$/, ""); if (st.length >= 2 && !KSTOP.has(st)) out.add(st); });
   return [...out];
 }
 const KINTRO = /본문은|읽겠습니다|봉독|성경 본문|말씀을 읽|펴 (?:주|보)/;
-function kelBest(s, b, c, n) {
-  const st = vStems(b, c, n), ref1 = new RegExp(`${c}\\s*[:장]\\s*${n}(?!\\d)|(?<![\\d:])${n}\\s*절`); let best = null, bs = 0;
-  (s.secs || []).forEach((x, i) => (x.b || []).forEach((bl, j) => {
-    if (bl.k === "del" || !bl.t || (KINTRO.test(bl.t) && bl.t.length < 160) || (/^\s*["“「『〔]/.test(bl.t) && bl.t.length > 100) || bl.k === "q" || bl.k === "bq") return;   // 본문 읽기(긴 따옴표 인용) 문단은 건너뜀
-    let sc = 0; st.forEach(w => { if (bl.t.includes(w)) sc++; }); if (ref1.test(bl.t)) sc += 2;
-    if (sc > bs) { bs = sc; best = { pi: `${i}.${j}`, t: bl.t }; }
-  }));
-  return bs >= 2 ? best : null;
+function kelBlocks(s) { const L = []; (s.secs || []).forEach((x, i) => (x.b || []).forEach((bl, j) => { if (bl.k !== "del" && bl.t) L.push({ pi: `${i}.${j}`, t: bl.t, k: bl.k }); })); return L; }
+function lcsKo(a, b) {   // 띄어쓰기 뺀 한글로 가장 긴 같은 조각 길이
+  a = String(a || "").replace(/[^가-힣]/g, ""); b = String(b || "").replace(/[^가-힣]/g, ""); if (!a || !b) return 0;
+  let best = 0, prev = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) { const cur = new Array(b.length + 1).fill(0); for (let j = 1; j <= b.length; j++) if (a[i - 1] === b[j - 1]) { cur[j] = prev[j - 1] + 1; if (cur[j] > best) best = cur[j]; } prev = cur; }
+  return best;
 }
+function bigr(t) { const o = new Set(); String(t || "").replace(/[^가-힣]+/g, " ").split(" ").forEach(w => { for (let k = 0; k + 1 < w.length; k++) o.add(w.slice(k, k + 2)); }); return o; }
+const KDF = {};
+function kelDf(s) {   // 이 설교 문단의 1/4 넘게에 나오는 흔한 두 글자는 근거로 치지 않음
+  if (KDF[s.id]) return KDF[s.id]; const L = kelBlocks(s), cnt = {}; L.forEach(bl => bigr(bl.t).forEach(g => { cnt[g] = (cnt[g] || 0) + 1; }));
+  const stop = new Set(Object.keys(cnt).filter(g => cnt[g] > Math.max(3, L.length / 4))); return (KDF[s.id] = { L, stop, bg: L.map(bl => bigr(bl.t)) });
+}
+function kelBest(s, b, c, n) {
+  const D = kelDf(s), vt = [(bibChap(b, c, "krv") || [])[n - 1] || "", ((bibChap(b, c, "mz") || {}).v || [])[n - 1] || ""].join(" ");
+  const vg = [...bigr(vt)].filter(g => !D.stop.has(g) && !/^(하나|나님|예수|수님|에게|그리|리고|하여|이르|르되|가로|로되|하시|시니|니라|이다|하고|있는|없는|하는|에서|으로)$/.test(g)); if (vg.length < 4) return null;
+  const bk = BIB[b][0], NR = `(?!\\d)(?!\\s*절?\\s*(?:에서|부터|[-–~]|과|와|,)\\s*\\d)`, refFull = new RegExp(`${bk}\\s*${c}\\s*[:장]\\s*${n}` + NR), refCh = new RegExp(`(?<![\\d:])${c}\\s*[:장]\\s*${n}` + NR);
+  let best = null, bs = 0;
+  D.L.forEach((bl, k) => {
+    if (KINTRO.test(bl.t) || (/^\s*["“「『〔]/.test(bl.t) && bl.t.length > 100) || bl.k === "q" || bl.k === "bq") return;   // 본문 첫머리·긴 본문 읽기는 건너뜀
+    let hit = 0; vg.forEach(g => { if (D.bg[k].has(g)) hit++; });
+    let sc = hit / vg.length, rb = refFull.test(bl.t) || (refCh.test(bl.t) && bl.t.includes(bk)); if (rb) sc += 0.5;
+    const ok = rb ? hit >= 2 : (hit >= 6 && hit / vg.length >= 0.18 && (hit / vg.length >= 0.3 || lcsKo(vt, bl.t) >= 6));
+    if (ok && sc > bs) { bs = sc; best = { pi: bl.pi, t: bl.t.length < 70 && D.L[k + 1] ? bl.t + " " + D.L[k + 1].t : bl.t }; }
+  });
+  return best;   // 이 절 말(두 글자 조각)을 여섯 개·5분의 1 넘게 담은 대목, 또는 이 절 주소를 콕 집은 대목만
+}
+function kelMain(s, b, c, n) { if (!s.ref) return null; const m = refHtml(s.ref).match(/data-go="(\d+)\|(\d+)\|(\d+)\|(\d+)"/); return m && +m[1] === b && +m[2] === c && +m[3] <= n && n <= +m[4] ? s.ref : null; }
+const KVMEMO = {};
 function kelAtV(b, c, n) {
+  const key = b + "|" + c + "|" + n; if (KVMEMO[key] && KVMEMO[key].v === kel.list.length) return KVMEMO[key].r;
   const out = [], seen = new Set();
   kelAt(b, c, n, n).forEach(m => {
-    const s = kel.by[m.sid]; if (!s) return;
-    const wide = m.v1 !== m.v2 || KINTRO.test(m.t);
-    if (!wide) { if (!seen.has(m.sid + m.pi)) { seen.add(m.sid + m.pi); out.push(m); } return; }
-    if (seen.has(m.sid)) return; seen.add(m.sid);
+    const s = kel.by[m.sid]; if (!s || seen.has(m.sid)) return;
+    const narrow = m.v1 === m.v2 && !KINTRO.test(m.t);
     const bt = kelBest(s, b, c, n);
-    out.push(bt ? Object.assign({}, m, bt, { at: "v" }) : Object.assign({}, m, { at: "p", rng: `${BIB[b][0]} ${c}:${m.v1}${m.v2 > m.v1 ? "–" + (m.v2 >= 999 ? "끝" : m.v2) : ""}` }));
+    if (bt) { seen.add(m.sid); out.push(Object.assign({}, m, bt, { at: "v" })); return; }
+    if (narrow) { seen.add(m.sid); const L = kelBlocks(s), k = L.findIndex(x => x.pi === m.pi); out.push(Object.assign({}, m, { t: m.t.length < 70 && k >= 0 && L[k + 1] ? m.t + " " + L[k + 1].t : m.t })); return; }
+    const main = kelMain(s, b, c, n);
+    if (main) { seen.add(m.sid); out.push(Object.assign({}, m, { at: "p", rng: main })); }
+    // 그 밖에 범위만 스쳐 언급한 설교는 이 절에 보여 주지 않음(초록 점도 켜지 않음)
   });
-  return out;
+  KVMEMO[key] = { v: kel.list.length, r: out }; return out;
 }
 function kelSnip(t, n) { t = String(t || "").replace(/\[(주\s?\d+|자료[^\]]{0,20})\]/g, "").replace(/\s+/g, " ").trim(); return t.length > (n || 120) ? t.slice(0, n || 120) + "…" : t; }
 function kelMentionsHtml(L, max) {
   if (!L.length) return "";
-  return `<p class="vs-h" style="margin-top:1.4em">팀 켈러가 이 말씀을 다룬 곳</p>` + L.slice(0, max || 6).map(m => { const s = kel.by[m.sid]; if (m.at === "p") return `<button type="button" class="sh-link" data-open="${esc(m.sid)}">${esc(s ? s.title : "")}<small>이 설교 전체가 ${esc(m.rng)}을 본문으로 다뤄요. 이 절만 따로 짚은 대목은 없어서, 누르면 설교를 처음부터 열어요.</small></button>`; return `<button type="button" class="sh-link" data-open="${esc(m.sid)}@${esc(m.pi)}">${esc(s ? s.title : "")}<small>${m.at === "v" ? "이 절을 짚은 대목 · " : ""}${esc(kelSnip(m.t))}</small></button>`; }).join("") + (L.length > (max || 6) ? `<p class="sh-more">이 밖에 ${L.length - (max || 6)}곳 더 있어요.</p>` : "") + `<p class="n-cap">켈러 원고는 이 폰과 내 계정에만 있는 개인 학습본이에요.</p>`;
+  return `<p class="vs-h" style="margin-top:1.4em">팀 켈러가 이 말씀을 다룬 곳</p>` + L.slice(0, max || 6).map(m => { const s = kel.by[m.sid]; if (m.at === "p") return `<button type="button" class="sh-link" data-open="${esc(m.sid)}">${esc(s ? s.title : "")}<small>이 설교의 본문(${esc(m.rng)})에 이 절이 들어 있어요. 이 절만 따로 짚은 대목은 없어서, 누르면 설교를 처음부터 열어요.</small></button>`; return `<button type="button" class="sh-link" data-open="${esc(m.sid)}@${esc(m.pi)}">${esc(s ? s.title : "")}<small>${m.at === "v" ? "이 절을 짚은 대목 · " : ""}${esc(kelSnip(m.t))}</small></button>`; }).join("") + (L.length > (max || 6) ? `<p class="sh-more">이 밖에 ${L.length - (max || 6)}곳 더 있어요.</p>` : "") + `<p class="n-cap">켈러 원고는 이 폰과 내 계정에만 있는 개인 학습본이에요.</p>`;
 }
 async function kelMergeStore(pack) {
   try {
@@ -1506,7 +1530,7 @@ function bibDocHtml(d) {
       if (!R.opened[fi]) { if (n === folds[fi][0]) h += foldCard(folds[fi], fi, fi > 0 && folds[fi - 1][3] === folds[fi][3]); continue; }
       if (n === folds[fi][0]) h += `<button type="button" class="b-fold-x" data-fold-close="${fi}">${esc(folds[fi][3])} · 다시 접기</button>`;
     }
-    const hasS = !!(sv && sv.v && sv.v[n]) || (kel.ready && kelAt(b, c, n, n).length > 0), hasM = !!(x && x.vn && x.vn[n]), hasF = hasM && x.vn[n].some(m => m.fx), canTap = b <= 11 || hasM || hasS || !!(x && x.ln && x.ln[n]);
+    const hasS = !!(sv && sv.v && sv.v[n]) || (kel.ready && kelAtV(b, c, n).length > 0), hasM = !!(x && x.vn && x.vn[n]), hasF = hasM && x.vn[n].some(m => m.fx), canTap = b <= 11 || hasM || hasS || !!(x && x.ln && x.ln[n]);
     window.__kpS = x ? (x.__kps || (x.__kps = new Set(Object.values(x.kp || {}).flat()))) : new Set(); const vkM = hasM ? x.vn[n] : [], kKr = vkM.some(m => m.fx), kIx = vkM.some(m => m.ix || (!m.fx && m.m !== "사본 차이")), kMs = vkM.some(m => m.m === "사본 차이"), vkDots = (kKr ? '<i class="vd kr"></i>' : "") + (kIx ? '<i class="vd ix"></i>' : "") + (kMs ? '<i class="vd ms"></i>' : "") + (hasS ? '<i class="vd sm"></i>' : "") + ((x && x.kp && x.kp[n]) ? '<i class="vd kp"></i>' : ""), kKp = !!(x && x.kp && x.kp[n]), vkCls = " vk" + (kKr ? " k-kr" : kKp ? " k-kp" : kIx ? " k-ix" : kMs ? " k-ms" : hasS ? " k-sm" : "");
     const num = o.nonum ? "" : `<sup class="${canTap ? "vn-t" : ""}${hasM ? " has" : ""}${hasF ? " fx" : ""}${hasS ? " sm" : ""}${vkCls}"${canTap ? ` data-vn="${n}" role="button" tabindex="0" aria-label="${n}절 원어·메모 보기"` : ""}>${n}${vkDots}</sup>`;
     if (showMz) {

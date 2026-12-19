@@ -1268,8 +1268,11 @@ function loadBib(v, b) { const k = String(b + 1).padStart(2, "0"); if (BIBC[v][k
 let shStack = [];
 function shBackHtml() { return shStack.length ? `<button type="button" class="sh-back" data-shback="1">← 돌아가기</button>` : ""; }
 function fillSheet(html, title) { if (title) $("shT").textContent = title; $("shB").innerHTML = shBackHtml() + html; }
-function openSheet(title, html) { if (!$("sheet").hidden) shStack.push({ t: $("shT").textContent, h: $("shB").innerHTML, y: $("shB").scrollTop }); else shStack = []; $("shT").textContent = title; $("shB").innerHTML = shBackHtml() + html; $("sheet").hidden = false; $("shB").scrollTop = 0; setTimeout(() => { const x = $("sheet").querySelector(".sh-x"); if (x) x.focus({ preventScroll: true }); }, 30); }
-function closeSheet() { const s = $("sheet"); shStack = []; if (s.hidden) return; s.hidden = true; $("rb").focus({ preventScroll: true }); }
+function openSheet(title, html) { if (!$("sheet").hidden) shStack.push({ t: $("shT").textContent, h: $("shB").innerHTML, y: $("shB").scrollTop }); else { shStack = []; try { history.pushState({ sh: 1 }, "", location.href); shPushed = true; } catch (e) {} } $("shT").textContent = title; $("shB").innerHTML = shBackHtml() + html; $("sheet").hidden = false; $("shB").scrollTop = 0; setTimeout(() => { const x = $("sheet").querySelector(".sh-x"); if (x) x.focus({ preventScroll: true }); }, 30); }
+let shPushed = false;
+/* 12-19: 카드 창을 열 때 기록을 한 칸 넣어, 아이폰 뒤로 밀기(뒤로 가기)가 앞 장으로 가지 않고 창만 닫게 한다 */
+window.addEventListener("popstate", () => { if (!$("sheet").hidden) { shPushed = false; shStack = []; $("sheet").hidden = true; } });
+function closeSheet() { const s = $("sheet"); shStack = []; if (s.hidden) return; s.hidden = true; $("rb").focus({ preventScroll: true }); if (shPushed && history.state && history.state.sh) { shPushed = false; history.back(); } else shPushed = false; }
 let vsGo = "";
 async function openVerse(goStr, ver) {
   vsGo = goStr; ver = ver || S.vs || "krv";

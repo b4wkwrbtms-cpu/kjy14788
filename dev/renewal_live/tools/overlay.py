@@ -365,7 +365,7 @@ if not CHECK:
             if not (r.get('id') and isinstance(r.get('src'), list)): continue
             m_ = re.match(r'^nt[fvx](\d+)_(\d+)_(\d+)$', b_); mc = re.match(r'^n[tn]-(\d\d)-(\d\d\d?)', r['id'])
             fit = bool(m_ and mc and int(mc.group(1)) == int(m_.group(1)) and int(m_.group(2)) <= int(mc.group(2)) <= int(m_.group(3)))
-            if b_.endswith('_zz'): fit = True   # 총괄 마무리 고침은 늘 이김
+            if b_.endswith(('_zz', '_s3')): fit = True   # 총괄 마무리 고침은 늘 이김
             if r['id'] in SRC and SRCB.get(r['id']) and not fit: continue   # 이미 맞는 묶음 것이 있으면 그대로
             SRC[r['id']] = r['src']; SRCB[r['id']] = fit
     SADD = {}

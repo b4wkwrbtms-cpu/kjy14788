@@ -735,7 +735,7 @@ function vStems(b, c, n) {
   (t.match(/[가-힣]{2,}/g) || []).forEach(w => { const st = w.replace(/(에게서|에게|에서|으로|하면|하고|해서|이라|이다|라고|처럼|보다|까지|부터|을|를|이|가|은|는|의|도|만|과|와|로|야|아|다|라|요)$/, ""); if (st.length >= 2 && !KSTOP.has(st)) out.add(st); });
   return [...out];
 }
-const KINTRO = /본문은|읽겠습니다|봉독|성경 본문|말씀을 읽|펴 (?:주|보)/;
+const KINTRO = /본문은|읽겠습니다|읽어 드리|읽어드리|봉독|성경 본문|말씀을 읽|펴 (?:주|보)|함께 읽/;
 function kelBlocks(s) { const L = []; (s.secs || []).forEach((x, i) => (x.b || []).forEach((bl, j) => { if (bl.k !== "del" && bl.t) L.push({ pi: `${i}.${j}`, t: bl.t, k: bl.k }); })); return L; }
 function lcsKo(a, b) {   // 띄어쓰기 뺀 한글로 가장 긴 같은 조각 길이
   a = String(a || "").replace(/[^가-힣]/g, ""); b = String(b || "").replace(/[^가-힣]/g, ""); if (!a || !b) return 0;
@@ -758,10 +758,10 @@ function kelBest(s, b, c, n) {
     if (KINTRO.test(bl.t) || (/^\s*["“「『〔]/.test(bl.t) && bl.t.length > 100) || bl.k === "q" || bl.k === "bq") return;   // 본문 첫머리·긴 본문 읽기는 건너뜀
     let hit = 0; vg.forEach(g => { if (D.bg[k].has(g)) hit++; });
     let sc = hit / vg.length, rb = refFull.test(bl.t) || (refCh.test(bl.t) && bl.t.includes(bk)); if (rb) sc += 0.5;
-    const ok = rb ? hit >= 2 : (hit >= 6 && hit / vg.length >= 0.18 && (hit / vg.length >= 0.3 || lcsKo(vt, bl.t) >= 6));
+    const ok = rb ? hit >= 2 : (hit >= 6 && hit / vg.length >= 0.18 && lcsKo(vt, bl.t) >= 9);
     if (ok && sc > bs) { bs = sc; best = { pi: bl.pi, t: bl.t.length < 70 && D.L[k + 1] ? bl.t + " " + D.L[k + 1].t : bl.t }; }
   });
-  return best;   // 이 절 말(두 글자 조각)을 여섯 개·5분의 1 넘게 담은 대목, 또는 이 절 주소를 콕 집은 대목만
+  return best;   // 이 절을 아홉 글자 넘게 그대로 옮겨 적고 이 절 말을 많이 담은 대목, 또는 이 절 주소를 콕 집은 대목만
 }
 function kelMain(s, b, c, n) { if (!s.ref) return null; const m = refHtml(s.ref).match(/data-go="(\d+)\|(\d+)\|(\d+)\|(\d+)"/); return m && +m[1] === b && +m[2] === c && +m[3] <= n && n <= +m[4] ? s.ref : null; }
 const KVMEMO = {};

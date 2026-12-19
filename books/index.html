@@ -727,10 +727,39 @@ function kelAt(b, c, v1, v2) {
   L.forEach(m => { if (m.v2 < v1 || m.v1 > (v2 || v1)) return; const k = m.sid + m.pi; if (seen.has(k)) return; seen.add(k); out.push(m); });
   return out;
 }
+/* 12-20 절 하나를 누르면: 본문 범위만 알리는 첫머리 대신, 그 설교에서 이 절을 실제로 짚은 대목을 찾아 보여 줌 */
+const KSTOP = new Set(["하나님", "예수님", "그들", "우리", "너희", "그러나", "그리고", "하지만", "그런데", "사람", "말씀", "것이", "있는", "없는", "하라", "하는", "했다", "이것", "그것", "모든", "누구", "무엇"]);
+function vStems(b, c, n) {
+  const t = [(bibChap(b, c, "krv") || [])[n - 1] || "", ((bibChap(b, c, "mz") || {}).v || [])[n - 1] || ""].join(" "), out = new Set();
+  (t.match(/[가-힣]{2,}/g) || []).forEach(w => { const st = w.replace(/(에게서|에게|에서|으로|하면|하고|해서|이라|이다|라고|처럼|보다|까지|부터|을|를|이|가|은|는|의|도|만|과|와|로|야|아|다|라|요)$/, ""); if (st.length >= 2 && !KSTOP.has(st)) out.add(st); });
+  return [...out];
+}
+const KINTRO = /본문은|읽겠습니다|봉독|성경 본문|말씀을 읽|펴 (?:주|보)/;
+function kelBest(s, b, c, n) {
+  const st = vStems(b, c, n), ref1 = new RegExp(`${c}\\s*[:장]\\s*${n}(?!\\d)|(?<![\\d:])${n}\\s*절`); let best = null, bs = 0;
+  (s.secs || []).forEach((x, i) => (x.b || []).forEach((bl, j) => {
+    if (bl.k === "del" || !bl.t || (KINTRO.test(bl.t) && bl.t.length < 160) || (/^\s*["“「『〔]/.test(bl.t) && bl.t.length > 100) || bl.k === "q" || bl.k === "bq") return;   // 본문 읽기(긴 따옴표 인용) 문단은 건너뜀
+    let sc = 0; st.forEach(w => { if (bl.t.includes(w)) sc++; }); if (ref1.test(bl.t)) sc += 2;
+    if (sc > bs) { bs = sc; best = { pi: `${i}.${j}`, t: bl.t }; }
+  }));
+  return bs >= 2 ? best : null;
+}
+function kelAtV(b, c, n) {
+  const out = [], seen = new Set();
+  kelAt(b, c, n, n).forEach(m => {
+    const s = kel.by[m.sid]; if (!s) return;
+    const wide = m.v1 !== m.v2 || KINTRO.test(m.t);
+    if (!wide) { if (!seen.has(m.sid + m.pi)) { seen.add(m.sid + m.pi); out.push(m); } return; }
+    if (seen.has(m.sid)) return; seen.add(m.sid);
+    const bt = kelBest(s, b, c, n);
+    out.push(bt ? Object.assign({}, m, bt, { at: "v" }) : Object.assign({}, m, { at: "p", rng: `${BIB[b][0]} ${c}:${m.v1}${m.v2 > m.v1 ? "–" + (m.v2 >= 999 ? "끝" : m.v2) : ""}` }));
+  });
+  return out;
+}
 function kelSnip(t, n) { t = String(t || "").replace(/\[(주\s?\d+|자료[^\]]{0,20})\]/g, "").replace(/\s+/g, " ").trim(); return t.length > (n || 120) ? t.slice(0, n || 120) + "…" : t; }
 function kelMentionsHtml(L, max) {
   if (!L.length) return "";
-  return `<p class="vs-h" style="margin-top:1.4em">팀 켈러가 이 말씀을 다룬 곳</p>` + L.slice(0, max || 6).map(m => { const s = kel.by[m.sid]; return `<button type="button" class="sh-link" data-open="${esc(m.sid)}@${esc(m.pi)}">${esc(s ? s.title : "")}<small>${esc(kelSnip(m.t))}</small></button>`; }).join("") + (L.length > (max || 6) ? `<p class="sh-more">이 밖에 ${L.length - (max || 6)}곳 더 있어요.</p>` : "") + `<p class="n-cap">켈러 원고는 이 폰과 내 계정에만 있는 개인 학습본이에요.</p>`;
+  return `<p class="vs-h" style="margin-top:1.4em">팀 켈러가 이 말씀을 다룬 곳</p>` + L.slice(0, max || 6).map(m => { const s = kel.by[m.sid]; if (m.at === "p") return `<button type="button" class="sh-link" data-open="${esc(m.sid)}">${esc(s ? s.title : "")}<small>이 설교 전체가 ${esc(m.rng)}을 본문으로 다뤄요. 이 절만 따로 짚은 대목은 없어서, 누르면 설교를 처음부터 열어요.</small></button>`; return `<button type="button" class="sh-link" data-open="${esc(m.sid)}@${esc(m.pi)}">${esc(s ? s.title : "")}<small>${m.at === "v" ? "이 절을 짚은 대목 · " : ""}${esc(kelSnip(m.t))}</small></button>`; }).join("") + (L.length > (max || 6) ? `<p class="sh-more">이 밖에 ${L.length - (max || 6)}곳 더 있어요.</p>` : "") + `<p class="n-cap">켈러 원고는 이 폰과 내 계정에만 있는 개인 학습본이에요.</p>`;
 }
 async function kelMergeStore(pack) {
   try {
@@ -1527,7 +1556,7 @@ async function bibNote(id, wy) {
     if (vv) {
       const sv = smvOf(b, d.c), sml = sv && sv.v && sv.v[vv] || [];
       if (sml.length) extra += `<h4>설교에서 이 말씀 (${BIB[b][0]} ${d.c}:${vv})</h4>` + sml.slice(0, 5).map(([sid, i]) => { const s = SMBY[sid], m = s && s.m && s.m[i]; return s ? `<button type="button" class="sh-link" data-open="${esc(sid)}">${esc(s.title)}<small>${esc(s.preacher)} 목사 · ${esc(kelSnip(m && m.how, 90))}</small></button>` : ""; }).join("");
-      if (kel.ready) extra += kelMentionsHtml(kelAt(b, d.c, vv, vv), 4);
+      if (kel.ready) extra += kelMentionsHtml(kelAtV(b, d.c, vv), 4);
     }
   }
   fillSheet(n ? (wy ? `<p class="nt-wy">${esc(wy)}</p>` : "") + noteHtml(n, b, d.c) + extra : `<p class="sh-more">해설을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 눌러 주세요.</p>`, n ? `${(NK[n.k] || ["해설"])[0]} 해설 · ${BIB[b][0]} ${d.c}장` : "해설");
@@ -1554,7 +1583,7 @@ async function bibVerse(n) {
   if (ln.length) h += `<h4>이 절의 해설</h4><div class="b-chips">${ln.map(l => `<button type="button" class="b-chip ${NK[l[2]] ? NK[l[2]][1] : ""}" data-nt="${esc(l[0])}">${esc(nt && nt[l[0]] ? nt[l[0]].t : l[1])}</button>`).join("")}</div>`;
   const sv = smvOf(b, c), sml = sv && sv.v && sv.v[n] || [];
   if (sml.length) h += `<h4 class="vk-h sm">설교에서 이 말씀</h4>` + sml.map(([sid, i]) => { const s = SMBY[sid], m = s && s.m && s.m[i]; if (!m) return ""; return `<div class="vm"><button type="button" class="sh-link" data-open="${esc(sid)}">${esc(s.title)}<small>${esc(s.preacher)} 목사</small></button><p>${refHtml(m.how || "")}</p>${m.quote ? `<p class="n-cap">“${esc(m.quote)}”</p>` : ""}</div>`; }).join("");
-  if (kel.ready) h += kelMentionsHtml(kelAt(b, c, n, n), 6);
+  if (kel.ready) h += kelMentionsHtml(kelAtV(b, c, n), 6);
   h += `<p class="vk-legend"><i class="vd kr"></i>빨강: 개역한글과 달라진 곳<i class="vd ix"></i>파랑: 원어로 본 중요한 의미·해석<i class="vd ms"></i>보라: 사본 차이<i class="vd sm"></i>초록: 설교에서 다룬 절<i class="vd kp"></i>주황: 켈러라면 짚고 갈 곳</p>`;
   fillSheet(h, ref);
 }

@@ -292,3 +292,11 @@
 - 57m: 창세기 원어 고침 9(rev4/out/zzzzzz_sw_ffjudge.jsonl)·이사야 49:26·표기(케시타, 여부스, 브누엘, 기럇아르바)·갈 3:13 말투·창 35:15. 안 고친 것: 신 광야(Sin/Zin), 엘라/알론, 14:14 '조카', 미쉬파하 등(문맥 번역 차이), 유브라데(전권 50곳 일관).
 - 21:04 사용자: "일단 신명기 율법서까지만 하고 배포하고 멈춰줘". → formfix 는 ff034(신명기 끝)까지만. ff035부터(여호수아~) 띄우지 않음. 모두 끝나면 빌드·배포(57n)·화면 확인·백업 후 멈춤.
 - 21:1x 서버 재시작으로 작업자 10명(ff022~031) 끊김 → SendMessage 로 재개.
+
+## 12-19 작업 환경 복구
+- 서버 교체로 /home/claude/renewal·bw·private·sermons·wip 사라짐. 백업 renewal_core_1212.tgz(notes2·3·5·7, rev4, tools)만 남음. mkapp 입력(rev2·rev3·notes6·bout46 등)은 없어 처음부터 빌드 불가.
+- 복구: 원어 자료는 공개 저장소(morphhb·sblgnt·STEPBible)에서 다시 받아 tools/build_orig.py 로 bw/orig 재생성(Gen 38 나탄 8번 등 일치 확인), lex.py 다시 씀, tqv.py 는 배포본 mz 기준으로 다시 씀.
+- 빌드: tools/overlay.py — 57n 배포본(base57n) + nt_pre 위에 cardfix2·formfix(done−baked)·quotesync·formgloss·subfix2·rev4/out2·forms·para를 덧입힘. --check 로 배포본과 같음 확인(Gen 4:25 fm 한 곳만 OSHB 판 차이).
+- 배포: tools/deploy2.sh VER "설명" (서가만), 작업 폴더는 tools/savework.sh 로 v30-wip 가지 dev/renewal_live 에 저장. 되살리는 법은 RESTORE.md.
+- 앞으로 새 판단: 카드 고침은 notes7/cardfix2/, 본문 표기는 notes7/subfix2.jsonl, 원어 본문 고침은 rev4/out2/ (옛 cardfix·subfix·rev4/out 은 이미 base 에 들어 있음).
+- 남은 복구: 장 훑기(mkpk·fin)용 비공개 켈러·IVP 자료(private/), notes3 카드 → 서가 카드 변환(mkapp 일부를 overlay 로 옮겨야 함).

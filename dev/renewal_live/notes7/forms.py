@@ -109,6 +109,16 @@ def gcons(s):
     s = unicodedata.normalize('NFD', s or '').lower()
     return ''.join(ch for ch in s if 'α' <= ch <= 'ω')
 
+# 12-19 사용자: 형태 이름은 반드시 뜻과 함께 — 화면의 '원어 형태' 줄(fm)에 헬라어 시제·태·법 풀이를 붙인다
+GR_GLOSS = {'현재': '현재(지금 이어지거나 되풀이되는 일로 봄)', '미완료': '미완료(지난 일을 이어지던 장면으로 봄)',
+            '미래': '미래(앞으로 일어날 일)', '아오리스트': '아오리스트(일을 하나의 사건으로 통째로 봄)',
+            '현재완료': '현재완료(이미 일어난 일의 결과가 지금까지 이어짐)', '과거완료': '과거완료(지난 어느 때에 이미 끝나 있던 일)',
+            '능동태': '능동태(주어가 직접 함)', '수동태': '수동태(주어가 일을 당함)', '중간태': '중간태(주어가 자기에게·자기를 위해 함)',
+            '직설법': '직설법(사실로 말함)', '명령법': '명령법(하라고 시킴)', '가정법': '가정법(가능성·목적·조건)',
+            '희구법': '희구법(바람)', '부정사': '부정사(동사를 이름씨처럼 씀)', '분사': '분사(동사를 꾸미는 말처럼 씀)'}
+def gr_gloss(lab):
+    return ' · '.join(GR_GLOSS.get(p, p) for p in lab.split(' · ')) if lab else lab
+
 def label_for(b, c, v, he):
     ws = words(b, c, v)
     if not ws or not he: return ''
@@ -128,7 +138,7 @@ def label_for(b, c, v, he):
             for w in ws:
                 if strip(w[0]).endswith(strip(t)) or cons(w[0]).endswith(cons(t)): hit = w; break
         if hit is None: continue
-        lab = he_label(hit[2]) if b <= 39 else gr_label(hit[2], hit[1])
+        lab = he_label(hit[2]) if b <= 39 else gr_gloss(gr_label(hit[2], hit[1]))
         if lab: labs.append((t, lab))
     if not labs: return ''
     if len(labs) == 1: return labs[0][1]

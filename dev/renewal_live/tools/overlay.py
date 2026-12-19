@@ -181,6 +181,28 @@ if not CHECK:
         if lv:
             k = len(lv); lv[:] = [e for e in lv if e[0] != r['id']]; nul += k - len(lv)
     log['잘못 걸린 카드 뗌(unlink2)'] = nul
+    # 12-19 밤 '층 전부' 리뉴얼: 절 풀이 다시 쓰기(nt/vn), 장 머리(nt/head), 대화 표시(nt/sp)
+    nv = nvd = 0; vmiss = []
+    for r in ntrows('vn'):
+        vl = xx(r['b']).get(str(r['c']), {}).get('vn', {}).get(str(r['v']))
+        if not vl: vmiss.append((r['b'], r['c'], r['v'])); continue
+        hit = None
+        if r.get('now') is not None:
+            hit = next((m for m in vl if m.get('now') == r['now']), None)
+        elif r.get('번호') is not None and r['번호'] < len(vl):
+            hit = vl[r['번호']]
+        if hit is None: vmiss.append((r['b'], r['c'], r['v'], (r.get('now') or '')[:15])); continue
+        if r.get('drop'): vl.remove(hit); nvd += 1; continue
+        hit.update(r.get('set') or {}); nv += 1
+    log['절 풀이 다시 씀·뺌(nt/vn)'] = f'{nv} · {nvd}'
+    if vmiss: log['절 풀이 못 찾음'] = vmiss
+    nh = 0
+    for r in ntrows('head'):
+        xc = xx(r['b']).setdefault(str(r['c']), {}); xc.update(r.get('set') or {}); nh += 1
+    nsp = 0
+    for r in ntrows('sp'):
+        xc = xx(r['b']).setdefault(str(r['c']), {}); xc.setdefault('sp', {})[str(r['v'])] = r['sp']; nsp += 1
+    log['장 머리·대화 표시'] = f'{nh} · {nsp}'
     for b, d in MZ.items(): json.dump(d, open(f'{OUTB}/mz/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for b, d in XX.items(): json.dump(d, open(f'{OUTB}/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     log['본문 고침'] = f'표기 {len(rows(f"{R}/notes7/subfix2.jsonl")) + len(ntrows("sub"))} · 원어 {n4}'

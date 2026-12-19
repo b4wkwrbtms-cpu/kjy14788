@@ -97,10 +97,61 @@ def pk(fid, chs):
     print(fid, '장', len(chs), '절', sum(len(c['verses']) for c in out['chapters']), '다시 쓸 카드', len(out['cards']), '참고 카드', len(out['refcards']))
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.argv[1:2] != ['r']:
     a = sys.argv[1:]
     if a[0] == 'plan': plan()
     elif a[0] == 'try': pk(a[1], [tuple(map(int, x.split(':'))) for x in a[2].split(',')])
     else:
         P = json.load(open(f'{O}/plan.json'))
         for x in a: pk(x, [tuple(t) for t in P[x]])
+
+
+# ---- 12-19 밤: 신약 '층 전부' 리뉴얼 꾸러미 (ntrNNN). 이미 배포된 판(app)을 바탕으로 한 장에서 독자가 보는 층을 다 넣는다 ----
+def newset():
+    import glob as G
+    s = set()
+    for f in G.glob(f'{O}/rev/*.jsonl'):
+        for l in open(f):
+            if l.strip(): s.add(json.loads(l)['new'])
+    return s
+
+
+def rpk(fid, chs):
+    NEW = newset(); out = {'id': fid, 'chapters': []}
+    for b, c in chs:
+        mz = json.load(open(f'{R}/app/bible/mz/{b:02d}.json'))[c - 1]['v']
+        krv = json.load(open(f'{R}/app/bible/krv/{b:02d}.json'))[c - 1]
+        X = json.load(open(f'{R}/app/bible/x/{b:02d}.json')).get(str(c), {})
+        NTJ = json.load(open(f'{R}/app/bible/nt/{b:02d}.json'))
+        vs = []
+        for i, now in enumerate(mz):
+            v = i + 1
+            try:
+                ws = FM.words(b, c, v); orig = [[w[0], w[1], FM.gr_label(w[2], w[1])] for w in ws]
+            except Exception as e: orig = f'원어 자료 못 읽음 {e}'
+            notes = []
+            for j, n in enumerate((X.get('vn') or {}).get(str(v), [])):
+                d = {k: n.get(k) for k in ('m', 'he', 'rd', 'gl', 'krv', 'was', 'now', 't', 'alt', 'pick', 'fm') if n.get(k) not in (None, '', [])}
+                d['번호'] = j; d['이번 신약 작업에서 새로 씀'] = n.get('now') in NEW
+                notes.append(d)
+            cards = []
+            for l in (X.get('ln') or {}).get(str(v), []):
+                cd = NTJ.get(l[0]) or {}
+                own = l[0].startswith(f'nt-{b:02d}') or l[0].startswith(f'nn-{b:02d}')
+                cards.append({'id': l[0], '밑줄 낱말': l[1], '종류': l[2] if len(l) > 2 else '', '제목': cd.get('t'), '이 책 카드': own, '연결 설명': l[3] if len(l) > 3 else ''})
+            vs.append({'v': v, '지금': now, '개역한글': krv[i] if i < len(krv) else '', '원어': orig, '절 풀이': notes, '밑줄 카드': cards,
+                       '대화 표시': (X.get('sp') or {}).get(str(v))})
+        head = {k: X.get(k) for k in ('t', 'q', 'g', 'one')}
+        out['chapters'].append({'b': b, 'book': NAMES[b - 1], 'c': c, '장 머리': head, 'verses': vs})
+    os.makedirs(f'{O}/rpk', exist_ok=True)
+    json.dump(out, open(f'{O}/rpk/{fid}.json', 'w'), ensure_ascii=False, indent=1)
+    nn = sum(len(v['절 풀이']) for ch in out['chapters'] for v in ch['verses']); old = sum(1 for ch in out['chapters'] for v in ch['verses'] for n in v['절 풀이'] if not n['이번 신약 작업에서 새로 씀'])
+    nc = len({c['id'] for ch in out['chapters'] for v in ch['verses'] for c in v['밑줄 카드']})
+    print(fid, '장', len(chs), '절', sum(len(c['verses']) for c in out['chapters']), '절 풀이', nn, '(예전', old, ')', '카드', nc)
+
+
+if __name__ == '__main__' and sys.argv[1:2] == ['r']:
+    P = json.load(open(f'{O}/plan.json'))
+    for x in sys.argv[2:]:
+        src = 'nt' + x[3:]
+        rpk(x, [tuple(t) for t in P[src]])

@@ -5,6 +5,7 @@ pk = json.load(open(f'{R}/notes7/nt/kpk/{fid}.json'))
 b, c = pk['b'], pk['c']
 err = []; warn = []
 sys.argv = [sys.argv[0], '__none__']
+sys.path.insert(0, f'{R}/notes7')
 JARGON = re.compile(r'꾸러미|점검표|작업자|총괄|formfix|[a-z_]+\.py\b|우리 자료|이번 자료|요약 도구|target|SBLGNT|MorphGNT|STEPBible|Bible ?Hub|위키|블로그|사이트|확인하지 못했|확인 못 했|이번에 (읽|확인)|읽은 (요약|주석|페이지|자료)|이 카드가 (읽|확인)|이 카드는|제 추론|private|pages/|\.txt|\.pdf')
 VAGUE = re.compile(r'분포|자리가 뜻|자리 자체가 (말|뜻)|쓰인 자리가 (말|뜻|보여)|놓인 자리가 뜻')
 HAPSHO = re.compile(r'(습니다|입니다|합니다|십시오|습니까|ㅂ니까)[.?!\"”]')
@@ -27,6 +28,8 @@ def rows(kind):
 def prose(p, where):
     p = (p or '').strip()
     if not p: err.append(f'빈 문단 {where}'); return
+    import grko
+    if grko.fix_para(p)[1]: err.append(f'헬라어에 한글 읽기 없음 {where} — 읽기(헬라어) 꼴로 [{p[:24]}…]')
     for q in [s for s in p.split('\n\n') if s.strip()]:
         if len(q) > 230: err.append(f'230자 넘는 문단 {where} ({len(q)}자) [{q[:20]}…]')
         if HAPSHO.search(re.sub(r'[“‘][^”’]*[”’]', '', q)): err.append(f'합쇼체 {where} [{q[:20]}…]')

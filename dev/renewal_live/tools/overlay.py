@@ -339,5 +339,6 @@ if not CHECK:
 
 # 7. forms, para
 FM = mod('forms', f'{R}/notes7/forms.py'); FM.run(OUTB)
+GK = mod('grko', f'{R}/notes7/grko.py'); log['헬라어 한글 읽기 붙임'] = GK.run(APP)   # 12-19 사용자: 헬라어만 쓰고 읽기 빠진 곳
 PA = mod('para', f'{R}/notes7/para.py'); log['문단 나눔'] = PA.run(APP)
 for k, v in log.items(): print(k, ':', v)

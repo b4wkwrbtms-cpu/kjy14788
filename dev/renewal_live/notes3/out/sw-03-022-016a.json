@@ -1,0 +1,67 @@
+{
+ "id": "sw-03-022-016a",
+ "v": 16,
+ "term": "죄책을 짊어지게 만들면 안 된다",
+ "k": "hebrew",
+ "q": "15–16절에서 ‘속되게 하는’ 사람과 ‘죄책을 짊어지는’ 사람은 각각 누구일까요?",
+ "title": "죄를 대신 져야 할 사람이 죄를 지우는 사람이 되지 않게",
+ "expr": [
+  [
+   "וְהִשִּׂיאוּ אוֹתָם עֲוֺן אַשְׁמָה",
+   "베히시우 오탐 아본 아슈마",
+   "그들에게 죄책의 죄를 지우다"
+  ]
+ ],
+ "core": "15–16절의 원문에는 ‘제사장들은’, ‘백성이’라는 말이 없고 ‘그들은’, ‘그들에게’만 있어요. 지금 본문은 15절의 ‘그들’을 제사장으로, 16절에서 거룩한 제물을 먹는 ‘그들’을 백성으로 읽었어요. 제사장이 살피지 않아 백성이 거룩한 제물을 먹게 되면, 제사장이 백성에게 죄책을 지운 셈이 된다는 뜻이에요.",
+ "body": [
+  "개역은 16절을 ‘그들이 성물을 먹으면 그 죄로 인하여 형벌을 받게 할 것이니라’라고 옮겼고, 원문은 15절의 ‘…하면 안 된다’에 이어지는 문장이라 여기서는 ‘죄책을 짊어지게 만들면 안 된다’로 옮겼어요. 이 읽기에 서는 주석가가 많아요. 칼뱅은 15–16절을 제사장에게 하신 말씀으로 읽고, 제사장이 막지 않으면 백성까지 죄에 끌어들이게 된다고 풀어요. 웨슬리는 16절 앞에 15절의 ‘안 된다’가 그대로 이어진다고 보고, 제사장은 백성이 그 벌을 받게 두지 말고 갚을 것을 갚게 해야 한다고 해요. 엘리콧도 제사장이 조심하지 않아 다른 사람에게 죄책을 지우는 일로 읽어요.",
+  "다른 읽기도 있어요. 카일과 델리치는 10–14절이 제사장이 아니라 일반 사람의 이야기였다는 점을 들어 주어를 막연한 ‘사람들’로 보고, 모르고 먹은 사람이 14절의 배상으로 그 죄책을 진다는 뜻으로 읽어요. 존 길도 죄책이 먹은 사람들에게 돌아간다는 쪽에 서요. 칠십인역은 ‘자기들에게’ 지운다고 옮겼다고 길이 전해요. JFB는 ‘그들’이 제사장인지 백성인지 분명하지 않다고 그대로 적어요. 원문이 대명사만 쓰기 때문에 생기는 갈림이고, 어느 읽기에서도 거룩한 제물을 아무나 먹게 두면 안 된다는 요점은 같아요.",
+  "지금 본문의 읽기를 따르면 ‘짊어지다’라는 낱말이 눈에 들어와요. ‘짊어지게 만들다’(히시우)는 ‘짊어지다’(나사)의 사역형이에요. 레위기 10:17에서 제사장은 ‘회중의 죄를 짊어지는’ 사람이었어요. 백성의 죄를 대신 지라고 세운 사람이 제 할 일을 하지 않으면, 거꾸로 백성에게 죄를 지우는 사람이 돼요. ‘죄책의 죄’(아본 아슈마)라는 표현은 구약에서 이 절에만 나온다고 케임브리지 주석이 짚어요. 그리고 이 단락은 ‘나는 그들을 거룩하게 하는 여호와다’로 끝나요. 제사장과 제물과 백성을 거룩하게 하시는 분이 하나님이시니, 그 거룩함을 지키는 일은 제사장 혼자만의 문제가 아니라는 거예요."
+ ],
+ "deep": [],
+ "src": [
+  {
+   "t": "OSHB(WLC) 형태 분석 — 레위기 22:15–16(נשׂא 히필), 레위기 10:17",
+   "u": "https://github.com/openscriptures/morphhb"
+  },
+  {
+   "t": "John Calvin · Harmony of the Law(모세 오경 조화 주석) · 레위기 22장 해당 절 · 실린 주해 전부 확인",
+   "u": "https://biblehub.com/commentaries/calvin/leviticus/22.htm"
+  },
+  {
+   "t": "John Wesley(웨슬리) · Explanatory Notes upon the Old Testament · 레위기 22장 · 장 전체 확인",
+   "u": "https://biblehub.com/commentaries/wes/leviticus/22.htm"
+  },
+  {
+   "t": "C. J. Ellicott · Commentary for English Readers · 레위기 22장 · 장 전체 확인",
+   "u": "https://mail.biblehub.com/commentaries/ellicott/leviticus/22.htm"
+  },
+  {
+   "t": "C. F. Keil · F. Delitzsch · Biblical Commentary on the Old Testament · 레위기 22장 · 장 전체 확인",
+   "u": "https://worthy.bible/commentaries/keil-delitzsch-commentary/commentary-on-leviticus-22"
+  },
+  {
+   "t": "John Gill(존 길) · Exposition of the Bible · 레위기 22장 · 장 전체 확인",
+   "u": "https://mail.biblehub.com/commentaries/gill/leviticus/22.htm"
+  },
+  {
+   "t": "Jamieson · Fausset · Brown(JFB) · Commentary Critical and Explanatory · 레위기 22장 · 장 전체 확인",
+   "u": "https://mail.biblehub.com/commentaries/jfb/leviticus/22.htm"
+  },
+  {
+   "t": "Cambridge Bible for Schools and Colleges · 레위기 22장 · 장 전체 확인",
+   "u": "https://mail.biblehub.com/commentaries/cambridge/leviticus/22.htm"
+  }
+ ],
+ "memo": "절 풀이(vn)가 두 갈래 읽기를 짧게 적어 둠. 카드에서는 누가 어느 쪽에 서는지와 ‘나사’ 되풀이를 보탬. 칠십인역의 ‘자기들에게’는 길의 전언으로만 확인(헬라어 본문 직접 확인 못 함).",
+ "also": [
+  "레위기 22:15"
+ ],
+ "alsow": {
+  "레위기 22:15": "이 절의 ‘제사장들은’은 원문에 없는 주어를 채운 말이에요. 누가 주어인지에 따라 16절의 뜻이 갈리는 것을 이 카드가 풀어요."
+ },
+ "b": 3,
+ "c": 22,
+ "alt": [],
+ "tq": ""
+}

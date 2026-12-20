@@ -294,7 +294,7 @@ if not CHECK:
                         if isinstance(p_, str): ps[i_] = GK0.fix_para(p_)[0]
     kbad = []; nkc = nka = nkp = 0
     MT = lambda b: b.startswith(('ntv40', 'ntx40'))   # 12-20: 마가부터 쓰기(ntw)는 마태 마감·검증 뒤 배포본을 보고 썼다 → 그 뒤에, 그 권 검증(ntv41…)은 다시 그 뒤에
-    for KD in ([b for b in KDONE if b.startswith('ntk')], [b for b in KDONE if b.startswith('ntf')], [b for b in KDONE if MT(b)], [b for b in KDONE if b.startswith('ntw')], [b for b in KDONE if b.startswith(('ntv', 'ntx')) and not MT(b)]):   # 보강 → 마감 정리 → 장별 검증 고침   # 보강 먼저, 마감 정리는 그 뒤
+    for KD in ([b for b in KDONE if b.startswith('ntk')], [b for b in KDONE if b.startswith('ntf40')], [b for b in KDONE if MT(b)], [b for b in KDONE if b.startswith('ntw')], [b for b in KDONE if (b.startswith(('ntv', 'ntx')) or (b.startswith('ntf') and not b.startswith('ntf40'))) and not MT(b)]):   # 12-20: 마가부터 마감 정리(ntf41…)는 쓰기(ntw) 뒤, 검증 묶음과 같은 무리   # 보강 → 마감 정리 → 장별 검증 고침   # 보강 먼저, 마감 정리는 그 뒤
         def _cfix(r):
             if re.match(r'^n[tn]-\d\d-', r['id']):
                 cd = findcard(r['id'])
@@ -311,6 +311,9 @@ if not CHECK:
         for r in krows('add', KD):
             cid = kid(r); cd = findcard(cid) if cid else None
             if cd is None: kbad.append(('add', r.get('id'))); continue
+            if r.get('mode') == 'drop':   # 12-20: 소제목째 빼기(이름 바꿀 때 drop + append)
+                for x in cd['bl']: x['it'] = [i for i in x.get('it') or [] if i.get('h') != r.get('h')]
+                nka += 1; continue
             ps = [p for p in (r.get('p') or []) if (p or '').strip()]; h = r.get('h', '')
             if not ps: continue   # 빈 표시 줄
             if h == '본문 해설':

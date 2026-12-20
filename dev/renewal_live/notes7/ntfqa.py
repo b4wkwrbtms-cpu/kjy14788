@@ -3,7 +3,7 @@ import json, os, re, sys, collections
 R = '/home/claude/renewal'; fid = sys.argv[1]
 pk = json.load(open(f'{R}/notes7/nt/fpk/{fid}.json'))
 sys.path.insert(0, f'{R}/notes7')
-import grko
+import grko, anon
 err = []
 J = re.compile(r'요약해 읽음|요약만|직접 인용 아님|확인|STEPBible|MorphGNT|Bible ?Hub|biblehub|Wikipedia|위키|he/\d|\bbin\b|꾸러미|로컬|정리본|작업|preceptaustin|podscripts')
 HAPSHO = re.compile(r'(습니다|입니다|합니다|십시오|습니까)[.?!\"”]')
@@ -26,6 +26,7 @@ def prose(p, where):
         if HAPSHO.search(re.sub(r'[“‘][^”’]*[”’]', '', q)): err.append(f'합쇼체 {where}')
         if TC.search(q): err.append(f'작업 말 남음 {where}')
         if grko.fix_para(q)[1]: err.append(f'헬라어에 한글 읽기 없음 {where}')
+        for a in anon.find(q): err.append(f'누구인지 없는 남의 말 {where}: {a[:50]}')
 
 
 C = {x['id']: x for x in pk['카드']}

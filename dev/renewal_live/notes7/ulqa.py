@@ -45,6 +45,8 @@ def check(fid):
             if ex: ex[3:] = [r.get('why', '')]
             else: ls.append([r['link'], r['term'], 'hebrew', r.get('why', '')])
         else: LN.setdefault(str(r['v']), []).append([f'new{i}', r['term'], (r.get('card') or {}).get('k', 'hebrew')])
+    for r in _rows(f'{R}/notes7/nt/new/{fid}.jsonl'):   # 12-24 떠넘기는 연결 설명 금지
+        if r.get('link') and (not r.get('why') or re.search(r'카드|해설', r['why'])): err.append(f'{r["v"]}절 ‘{r["term"]}’ 연결 설명이 없거나 다른 카드로 떠넘김: 누른 말의 답을 써요')
     S = _shown(vs, LN); Q = _rows(f'{R}/notes7/nt/ulq/{fid}.jsonl'); have = {q.get('v') for q in Q}
     miss = [v for v in range(1, len(vs) + 1) if vs[v - 1].strip() and v not in have]
     if miss: err.append(f'핵심 물음 표(nt/ulq)에 빠진 절 {miss}')

@@ -3,7 +3,7 @@ import re, json, sys, os
 R = '/home/claude/renewal'
 sys.path.insert(0, f'{R}/notes7')
 import grko, anon
-JARGON = re.compile(r'직접 셈|꾸러미|점검표|작업자|총괄|장부|대목 \d|formfix|[a-z_]+\.py\b|우리 자료|이번 자료|요약 도구|target|SBLGNT|MorphGNT|STEPBible|Bible ?Hub|위키|블로그|사이트|확인하지 못했|확인 못 했|이번에 (읽|확인)|읽은 (요약|주석|페이지|자료)|이 카드가 (읽|확인)|이 카드는|제 추론|제 관찰|private|pages/|\.txt|\.pdf|\.png|쪽 그림')
+JARGON = re.compile(r'직접 셈|꾸러미|점검표|작업자|총괄|장부|대목 \d|formfix|[a-z_]+\.py\b|우리 자료|이번 자료|요약 도구|target|SBLGNT|MorphGNT|STEPBible|Bible ?Hub|위키(?!백과에 정리된 내용이고)|블로그|사이트|(?<!책 본문은 )확인하지 못했|확인 못 했|이번에 (읽|확인)|읽은 (요약|주석|페이지|자료)|이 카드가 (읽|확인)|이 카드는|제 추론|제 관찰|private|pages/|\.txt|\.pdf|\.png|쪽 그림')
 VAGUE = re.compile(r'분포|자리가 뜻|자리 자체가 (말|뜻)|쓰인 자리가 (말|뜻|보여)|놓인 자리가 뜻')
 HAPSHO = re.compile(r'(습니다|입니다|합니다|십시오|습니까|ㅂ니까)[.?!\"”]')
 FORM = re.compile(r'(?<![가-힣])(미완료|아오리스트|부정과거|과거완료|현재완료|중간태|수동태|가정법|희구법|명령법|직설법|현재 분사|분사|부정사)')

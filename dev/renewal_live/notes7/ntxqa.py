@@ -6,7 +6,7 @@ import grko, anon
 pk = json.load(open(f'{R}/notes7/nt/xpk/{fid}.json'))
 err = []; warn = []
 HAPSHO = re.compile(r'(습니다|입니다|합니다|십시오|습니까)[.?!\"”]')
-TC = re.compile(r'이 카드(는|로|가|에서)|제 판단|제 정리|제 추론|확인하지 못했|읽지 못했|요약으로만|꾸러미')
+TC = re.compile(r'이 카드(는|로|가|에서)|제 판단|제 정리|제 추론|(?<!책 본문은 )확인하지 못했|읽지 못했|요약으로만|꾸러미')
 MARK = re.compile(r'\((?:문장|문단|설교자)[^)]{0,80}(?:삭제|지움|뺌|밝히)|삭제\)|또는 앱 안에서')
 SWAP = re.compile(r'설교|해석|읽기|주석|견해|설명')
 def rows(kind):

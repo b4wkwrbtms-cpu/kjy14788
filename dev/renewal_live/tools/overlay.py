@@ -361,6 +361,16 @@ if not CHECK:
             if o is not None and o is not d[cid] and o != d[cid]: d[cid] = o; nsync += 1
     log['다른 책 파일의 카드 사본 맞춤'] = nsync
     if kbad: log['보강 못 붙임'] = kbad
+    # 5-9. 밑줄 답 고치기(whyfix, 12-24): 다른 절 카드로 떠넘기던 연결 설명을 그 말의 답으로. old 가 다르면 건드리지 않고 알린다
+    _wfbad = []; _wfn = 0
+    for r in rows(f'{R}/notes7/nt/whyfix/_apply.jsonl'):
+        lnv = (XX.get(r['b']) or {}).get(str(r['c']), {}).get('ln', {}).get(str(r['v']), [])
+        ex = next((e for e in lnv if e[0] == r['id'] and e[1] == r['term'] and (e[3] if len(e) > 3 else '') == r['old']), None)
+        if ex is None: _wfbad.append((r['b'], r['c'], r['v'], r['term'])); continue
+        if r['verdict'] == '뗌': lnv.remove(ex); _wfn += 1; continue
+        while len(ex) < 4: ex.append('hebrew' if len(ex) == 2 else '')
+        ex[3] = r['why']; ex[1] = r.get('new_term') or ex[1]; _wfn += 1
+    print('밑줄 답 고침', _wfn, '못 붙임', len(_wfbad), _wfbad[:8])
     for b, d in MZ.items(): json.dump(d, open(f'{OUTB}/mz/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for b, d in XX.items(): json.dump(d, open(f'{OUTB}/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for b, d in NTJ.items(): json.dump(d, open(f'{OUTB}/nt/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))

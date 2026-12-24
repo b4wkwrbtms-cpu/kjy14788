@@ -7,7 +7,7 @@ import grko
 err = []
 HAPSHO = re.compile(r'(습니다|입니다|합니다|십시오|습니까)[.?!\"”]')
 TC = re.compile(r'이 카드(는|로|가|에서)|제 판단|제 정리|제 추론|확인하지 못했|읽지 못했')
-J = re.compile(r'요약해 읽음|요약만|직접 인용 아님|Bible ?Hub|biblehub|Wikipedia|위키|he/\d|꾸러미|로컬|정리본|작업')
+J = re.compile(r'직접 셈|요약해 읽음|요약만|직접 인용 아님|Bible ?Hub|biblehub|Wikipedia|위키|he/\d|꾸러미|로컬|정리본|작업')
 
 
 def rows(kind):

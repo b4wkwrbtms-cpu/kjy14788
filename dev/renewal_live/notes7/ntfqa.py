@@ -5,7 +5,7 @@ pk = json.load(open(f'{R}/notes7/nt/fpk/{fid}.json'))
 sys.path.insert(0, f'{R}/notes7')
 import grko, anon
 err = []
-J = re.compile(r'요약해 읽음|요약만|직접 인용 아님|확인|STEPBible|MorphGNT|Bible ?Hub|biblehub|Wikipedia|위키|he/\d|\bbin\b|꾸러미|로컬|정리본|작업|preceptaustin|podscripts')
+J = re.compile(r'직접 셈|요약해 읽음|요약만|직접 인용 아님|확인|STEPBible|MorphGNT|Bible ?Hub|biblehub|Wikipedia|위키|he/\d|\bbin\b|꾸러미|로컬|정리본|작업|preceptaustin|podscripts')
 HAPSHO = re.compile(r'(습니다|입니다|합니다|십시오|습니까)[.?!\"”]')
 TC = re.compile(r'이 카드(는|로|가|에서)|이 카드를 (보면|통해)')
 

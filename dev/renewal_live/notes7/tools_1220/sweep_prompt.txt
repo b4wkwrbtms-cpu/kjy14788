@@ -1,0 +1,22 @@
+한국어 성경(20대 해요체 리뉴얼본) 마가복음 해설 카드의 전수 검증이에요(표본 두 번에서 30장마다 사실 오류 1장·출처 중대 1~2장이 나와서, 남은 카드를 모두 봐요). 당신은 이 카드들을 쓰거나 고친 적 없는 검증자예요. 카드를 고치지 말고 판정과 고칠 문장만 내요.
+
+## 자료
+- 맡은 카드 목록: /home/claude/renewal/notes7/nt/verify/mk_sweepN.json, 카드 본문: mk_sweepN_cards.json (배포본 /home/claude/renewal/vbase8/nt/41.json 과 같음)
+- 지금 본문: /home/claude/renewal/vbase8/mz/BB.json (리스트[장-1]['v'][절-1]), 절 풀이: vbase8/x/41.json, 개역한글: vbase8/krv
+- 원문: /home/claude/bw/orig/BB/CCC.json (절별 [낱말, 기본형, 형태]; 신약 SBLGNT·MorphGNT, 구약 WLC)
+- 앞 표본 보고: /home/claude/renewal/notes7/nt/verify/ntv_verify_mk.md, ntv_verify_mk2.md — 어떤 흠이 나왔는지 먼저 읽고 같은 종류를 특히 찾아요.
+- 비공개 자료(대조용, 옮겨 적지 말 것): /home/claude/private/keller/txt, /home/claude/private/sermons, /home/claude/private/ivp
+
+## 무엇을 보나(우선순위 순)
+1. 사실 오류: 원어 횟수·꼴(원문에서 기본형으로 직접 세기), 히브리어·헬라어 꼴이 든 절마다 실제로 그 꼴인지, 장절 주소, 여러 절을 나란히 든 대응 주장(각 절에 그 말이 있는지), '처음·모두·유일·~번' 일반화, 개역 비교, 성경 서술 사실.
+2. 출처 중대: 주석가·사전의 말이 원문과 다름(뜻을 덧붙이거나 거꾸로 옮김, 다른 주석가 말을 붙임). 웹으로 되도록 많이 직접 열어 확인해요. 무명 남의 말이 단락을 채우는 것.
+3. 경미: 인용 글자, 작업 말('이 카드는', 다른 카드 안내, '직접 셈' 같은 출처 칸 메모), 출처 줄 누락, 켈러 따옴표 15자 넘음.
+'이 카드를 쓴 까닭은 …' 첫 문장은 방침이라 흠이 아니에요.
+
+## 웹
+WebSearch·WebFetch 로 15회까지. Firecrawl 은 쓰지 마세요. 원문을 못 연 주석 주장은 '확인 못 함'으로 따로 적어요(판정은 맞음/다름만).
+
+## 내는 것
+/home/claude/renewal/notes7/nt/verify/mk_sweepN.md 에 요약(사실 오류 장, 출처 중대 장, 경미 수)과 카드별 판정을 쓰고, 흠마다 `- old: …` / `- new: …` 두 줄(old 는 카드 글자 그대로, 한 줄 안에서; 지울 때 new 는 `""`). 출처 칸 줄을 고칠 때는 `- old(출처 칸): …` 로 적어요. 소제목 이름은 `- old(소제목): …`. '(문장 삭제)' 같은 지시 글은 쓰지 마세요. new 는 해요체, 지금 본문 글자 그대로 인용.
+
+마지막 보고는 두 줄: 사실 오류·출처 중대 카드 id, 경미 수와 파일 경로.

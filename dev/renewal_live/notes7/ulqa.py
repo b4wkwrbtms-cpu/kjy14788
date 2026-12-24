@@ -9,13 +9,14 @@ def _shown(vs, LN):   # 앱(books/index.html markLine)과 같은 규칙: 화면�
         c = []
         for l in LN.get(str(v), []):
             w = l[3] if len(l) > 3 else ''
-            if l[0] in done and (not w or w.startswith('이 해설은 ')): continue
+            if l[0] in done and (w.startswith('이 해설은 ') if w else 'home:' + l[0] in done): continue
             i = t.find(l[1])
             if i >= 0: c.append((i, -len(l[1]), l))
         end = 0; out[v] = []
         for i, n, l in sorted(c, key=lambda z: z[:2]):
             if i < end: continue
             end = i - n; done.add(l[0]); out[v].append(l)
+            if len(l) < 4 or not l[3]: done.add('home:' + l[0])
     return out
 def _split(vs, S):    # 이름에만 밑줄이 있고 바로 뒤 '의 ○○'까지 묶은 밑줄이 없는 곳
     r = []

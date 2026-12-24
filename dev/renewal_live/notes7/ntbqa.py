@@ -98,6 +98,7 @@ else:
             if re.search(r'요약해 읽음|직접 셈|Bible ?Hub|확인', x[0]): err.append(f'srcadd 에 작업 기록 {s.get("id")} [{x[0][:24]}…]')
     n = {v: sum(1 for r in L if r.get('판정') == v) for v in ('맞음', '고침', '뺌', '인용 아님')}
     print('문장', len(S), n)
+sys.path.insert(0, '/home/claude/renewal/notes7'); import srcqa; err += srcqa.check(sys.argv[1])   # 12-24 위키백과·안 펴 본 책 금지
 for e in err: print('오류:', e)
 for w in warn: print('주의:', w)
 print(f'오류 {len(err)}')

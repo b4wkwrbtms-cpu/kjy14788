@@ -217,6 +217,7 @@ for _f in _g.glob(f'/home/claude/renewal/notes7/nt/*/{sys.argv[1]}.jsonl'):
         if re.search(r'\((?:문장|문단)[^)]{0,40}(?:삭제|지움|뺌)|삭제\)|또는 앱 안에서|TODO|여기에 넣|\[고침', _l): err.append(f'고침 지시·표시 글이 독자 글에 들어감 {_f.split("/")[-2]}: {_l[:80]}')
 sys.path.insert(0, '/home/claude/renewal/notes7'); import ulqa   # 12-24 밑줄이 독자의 물음에 답하는가
 _e, _w = ulqa.check(sys.argv[1]); err += _e; warn += _w
+sys.path.insert(0, '/home/claude/renewal/notes7'); import srcqa; err += srcqa.check(sys.argv[1])   # 12-24 위키백과·안 펴 본 책 금지
 for e in err: print('오류', e)
 for w in warn: print('살펴볼 것', w)
 print(json.dumps({'점검 항목': dict(nitem), '켈러 지점': dict(kcount), '보탠 문단 줄': len(ADD), '문장 고침': len(CF), '새 카드': sum(1 for r in NEW if not r.get('link')),

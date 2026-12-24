@@ -1453,12 +1453,12 @@ function findWord(text, w, from) { let i = text.indexOf(w, from || 0); while (i 
 function markLine(text, linNames, links, done) {
   const sp = [];
   (linNames || []).slice().sort((a, b) => b.length - a.length).forEach(nm => { if (!nm) return; let i = findWord(text, nm); while (i >= 0) { sp.push({ a: i, z: i + nm.length, lin: true }); i = findWord(text, nm, i + nm.length); } });
-  (links || []).forEach(L => { const [id, w, k, wy] = L; if (done.has(L) || (done.has(id) && (!wy || wy.startsWith("이 해설은 ")))) return; const i = findWord(text, w); if (i < 0) return; sp.push({ a: i, z: i + w.length, id, k, wy, L }); });   /* 이 절에 맞춘 설명(wy, 기계로 붙인 '이 해설은 …' 글은 빼고)이 있으면 같은 장에서 되풀이돼도 밑줄을 보인다 */
+  (links || []).forEach(L => { const [id, w, k, wy] = L; if (done.has(L) || (done.has(id) && (wy ? wy.startsWith("이 해설은 ") : done.has("home:" + id)))) return; const i = findWord(text, w); if (i < 0) return; sp.push({ a: i, z: i + w.length, id, k, wy, L }); });   /* 이 절에 맞춘 설명(wy, 기계로 붙인 '이 해설은 …' 글은 빼고)이 있으면 같은 장에서 되풀이돼도 밑줄을 보인다. 설명 없는 연결은 그 카드의 제자리라, 앞 절이 먼저 가리켰어도 한 번은 꼭 보인다 */
   if (!sp.length) return esc(text);
   sp.sort((x, y) => x.a - y.a || (!!y.id - !!x.id) || y.z - x.z);   /* 같은 자리면 더 긴 말(‘요나의 표적’)이 먼저 */
   const out = [];
   sp.forEach(s => { const prev = out[out.length - 1]; if (prev && s.a < prev.z) { if (s.lin && prev.id) prev.lin = true; else if (s.id && prev.lin && !prev.id && s.a === prev.a) { s.lin = true; out[out.length - 1] = s; } return; } out.push(s); });
-  out.forEach(s => { if (s.id) { done.add(s.id); if (s.L) done.add(s.L); } });
+  out.forEach(s => { if (s.id) { done.add(s.id); if (!s.wy) done.add("home:" + s.id); if (s.L) done.add(s.L); } });
   let html = "", p = 0;
   out.forEach(s => { html += esc(text.slice(p, s.a)); const t = esc(text.slice(s.a, s.z)); html += s.id ? `<a class="nl ${NK[s.k] ? NK[s.k][1] : ""}${s.lin ? " lin" : ""}${window.__kpS && window.__kpS.has(s.id) ? " kp" : ""}" data-nt="${esc(s.id)}"${s.wy ? ` data-wy="${esc(s.wy)}"` : ""} role="button" tabindex="0">${t}</a>` : `<u class="lin">${t}</u>`; p = s.z; });
   return html + esc(text.slice(p));
@@ -1562,7 +1562,7 @@ const heTerm = tm => `<span class="tm"><bdi dir="rtl" lang="he">${esc(tm[0] || "
 const grTerm = m => `<span class="tm"><bdi lang="el">${esc(m.he)}</bdi><small><b>${esc(m.rd || "")}</b>${esc(m.gl || "")}</small></span>`;
 function noteHtml(n, b, c) {
   const k = NK[n.k] || ["해설", ""];
-  let h = `<div class="n-head"><span class="n-badge ${k[1]}">${esc(n.b || k[0])}</span><small>${esc(n.l || "")}</small></div><h3>${esc(n.t)}</h3>`;
+  let h = `<div class="n-head"><span class="n-badge ${k[1]}">${esc(n.b || k[0])}</span><small>${esc(n.l || "")}</small></div><h3>${esc(n.t).replace(/([‘“])/g, "$1\u2060")}</h3>`;   /* 여는 따옴표만 줄 끝에 남지 않게 */
   if (n.s) h += paras(n.s, "n-brief");
   if (n.tm && n.tm.length) h += `<div class="tms">${n.tm.map(heTerm).join("")}</div>`;
   (n.bl || []).forEach((bl, i) => {

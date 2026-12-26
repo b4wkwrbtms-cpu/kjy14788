@@ -89,6 +89,7 @@ for r in VN + others:
     seen.setdefault(t, k)
 for k, ns in notes.items():
     for n in ns:
+        if os.path.exists(f'{R}/notes7/nt/tr/ntt{k[0]:02d}{k[1]:03d}.jsonl'): continue   # 12-26: 처음부터 새로 옮긴 장은 절 풀이가 이미 새 글
         if not n['이번 신약 작업에서 새로 씀'] and (k, n['번호']) not in done:
             err.append(f'예전 절 풀이를 처리하지 않음 {NAMES[k[0] - 1]} {k[1]}:{k[2]} #{n["번호"]} [{(n.get("t") or n.get("now") or "")[:20]}]')
 

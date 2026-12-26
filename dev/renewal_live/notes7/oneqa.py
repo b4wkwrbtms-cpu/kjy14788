@@ -20,6 +20,13 @@ ALL = {}
 for f in glob.glob(f'{R}/app/bible/nt/*.json'): ALL.update(json.load(open(f)))
 NEW = rows('new'); CF = rows('cfix'); ADD = rows('add'); newc = {f'new:{r["term"]}': r for r in NEW if not r.get('link')}
 own = pk['이 장 카드 전문(모든 문단을 보고 고칠 것)']
+FULL = {r['id'] for r in NEW if r.get('id') and not r.get('link')}   # 통째로 새로 쓴 옛 카드
+for k_ in own:
+    if k_ not in FULL: err.append(f'이 장 옛 카드 {k_} 는 nt/new 에 "id" 를 넣어 통째로 새로 써요(NTONE 4-1)')
+for k_ in FULL - set(own): err.append(f'nt/new 의 id {k_} 는 내 부분의 이 장 카드가 아님')
+for r_ in CF + ADD:
+    if r_.get('id') in FULL: err.append(f'{r_["id"]} 는 통째로 새로 썼으니 cfix·add 를 내지 않아요')
+own = {k_: v_ for k_, v_ in own.items() if k_ not in FULL}
 def paras(cd): return [(it.get('h') or '본문 해설', p) for s in cd.get('bl') or [] for it in s.get('it') or [] for p in it.get('p') or []]
 # 1. 독자 글 전부: 문단 검사 + 인용 글자(책 가리지 않음)
 texts = []

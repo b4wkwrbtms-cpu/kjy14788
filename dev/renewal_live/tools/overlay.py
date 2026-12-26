@@ -302,11 +302,26 @@ if not CHECK:
             cd = findcard(r['link'])
             if cd is None: badn.append((b, c, v, 'link ' + r['link'])); continue
             ntj(b).setdefault(r['link'], cd)
-            ex = next((e for e in lnv if e[0] == r['link']), None)
+            ex = next((e for e in lnv if e[0] == r['link'] and e[1] == r['term']), None)   # 12-26: 같은 카드라도 밑줄 말이 다르면 따로 붙인다(전에는 카드 제자리 밑줄에 남의 연결 설명이 덮였음)
+            if ex is None and r['link'] not in {i for (b_, c_, v_, _t), i in NEWMAP.items() if (b_, c_, v_) == (b, c, v)}: ex = next((e for e in lnv if e[0] == r['link']), None)   # 이 절이 제자리인 새 카드일 때만 따로 붙임
             if ex is not None:   # 이미 붙은 카드면 연결 설명만 바꾼다(중복 붙이기 금지)
                 while len(ex) < 4: ex.append(cd.get('k', 'hebrew') if len(ex) == 2 else '')
                 ex[3] = r.get('why', ''); nlink += 1; continue
             lnv.append([r['link'], r['term'], cd.get('k', 'hebrew'), r.get('why', '')]); nlink += 1
+        elif r.get('id'):   # 12-26: 이 장 옛 카드를 통째로 새로 씀(id 는 그대로 두어 다른 책의 연결이 살아 있게). 사본이 여러 책 파일에 있으면 모두 바꾼다
+            nf = 0
+            for f_ in sorted(glob.glob(f'{OUTB}/nt/*.json')):
+                d_ = ntj(int(os.path.basename(f_)[:2]))
+                if r['id'] in d_:
+                    old_ = d_[r['id']]; cd = json.loads(json.dumps(r['card'])); cd.setdefault('b', old_.get('b', '')); cd.setdefault('l', old_.get('l', '')); d_[r['id']] = cd; nf += 1
+            if not nf: badn.append((b, c, v, 'full ' + r['id'])); continue
+            ex = next((e for e in lnv if e[0] == r['id']), None)
+            if ex is None: lnv.append([r['id'], r['term'], r['card'].get('k', 'hebrew')])
+            else:
+                ex[1] = r['term']
+                if len(ex) > 2: ex[2] = r['card'].get('k', 'hebrew')
+                del ex[3:]
+            NEWMAP[(b, c, v, r['term'])] = r['id']; nnew += 1
         else:
             key = (b, c, v); seq[key] = seq.get(key, 0) + 1
             cid = f'nn-{b:02d}-{c:03d}-{v:03d}{chr(96 + seq[key])}'

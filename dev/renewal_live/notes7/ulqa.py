@@ -41,7 +41,7 @@ def check(fid):
     for i, r in enumerate(_rows(f'{R}/notes7/nt/new/{fid}.jsonl')):
         if r.get('c') != c: continue
         if r.get('link'):
-            ls = LN.setdefault(str(r['v']), []); ex = next((l for l in ls if l[0] == r['link']), None)
+            ls = LN.setdefault(str(r['v']), []); ex = next((l for l in ls if l[0] == r['link'] and l[1] == r['term']), None)
             if ex: ex[3:] = [r.get('why', '')]
             else: ls.append([r['link'], r['term'], 'hebrew', r.get('why', '')])
         else: LN.setdefault(str(r['v']), []).append([f'new{i}', r['term'], (r.get('card') or {}).get('k', 'hebrew')])

@@ -55,7 +55,9 @@ for r in NEW:
     if r.get('link'):
         if str(r['link']).startswith('new:'):
             _, nv, nt_ = r['link'].split(':', 2)
-            if not any((not x.get('link')) and x['v'] == int(nv) and x['term'] == nt_ for x in NEW): err.append(f'new link 새 카드 없음 {r["link"]}')
+            import glob as _g
+            SIB = [json.loads(l) for f in _g.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nt/new', fid[:8] + '*.jsonl')) for l in open(f) if l.strip()]   # 12-26 같은 장의 다른 부분 카드로도 이을 수 있음
+            if not any((not x.get('link')) and x['v'] == int(nv) and x['term'] == nt_ for x in NEW + SIB): err.append(f'new link 새 카드 없음 {r["link"]}')
         elif r['link'] not in ALL: err.append(f'new link 카드 없음 {r["link"]}')
         if r.get('why'): prose(r['why'], f'연결 설명 {k}')
         continue

@@ -526,6 +526,23 @@ if not CHECK:
             if m.get('now') and m['now'] not in t: warn.append(f'{b}:{c}:{v} 절 풀이 now "{m["now"][:20]}" 가 본문에 없음')
     if warn: log['살펴볼 것'] = warn
 
+# 6-9. 사전 카드 통째로 다시 쓴 것(12-27, 사용자가 본 처음 읽는 사람 확인: 옛 인물·지명 카드에 작업 말·문법 말·옛 인용). notes7/nt/dict/out*.jsonl {id, card}
+#      같은 id 의 사본이 여러 책 파일에 있으니 모두 바꾼다. 옛 카드의 b(갈래)·l(대표 절)은 살린다.
+_DC = {}
+for _f in sorted(glob.glob(f'{R}/notes7/nt/dict/out*.jsonl')):
+    for _l in open(_f):
+        if _l.strip(): _r = json.loads(_l); _DC[_r['id']] = _r['card']
+_dn = 0
+for _f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
+    _d = json.load(open(_f)); _ch = False
+    for _k in list(_d):
+        if _k in _DC:
+            _c = json.loads(json.dumps(_DC[_k]))
+            for _x in ('b', 'l'):
+                if _x in _d[_k]: _c.setdefault(_x, _d[_k][_x])
+            _d[_k] = _c; _ch = True; _dn += 1
+    if _ch: json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+print('사전 카드 다시 씀 :', len(_DC), '장, 사본', _dn)
 # 7. forms, para
 FM = mod('forms', f'{R}/notes7/forms.py'); FM.run(OUTB)
 # 12-26 밤: 엘리콧 주석의 복음서는 플럼프터가, 매튜 풀 주석의 복음서는 이어 쓴 사람이 썼다 → 사람 이름을 책 이름으로(출처 칸은 그대로)

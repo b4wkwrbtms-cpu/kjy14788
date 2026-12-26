@@ -1,1 +1,1 @@
-/home/claude/renewal/notes7/NTONER.md 를 읽고 그대로 따르세요. 맡은 꾸러미는 /home/claude/renewal/notes7/nt/oner/{RID}.json (사무엘하)이에요. 그 문서가 말한 파일로 결과를 내고, 다섯 줄 안으로 보고하세요(걸린 곳 수, 답이 안 된 곳 수, 가장 크게 막힌 세 곳).
+/home/claude/renewal/notes7/NTONER.md 를 읽고 그대로 따르세요. 맡은 꾸러미는 /home/claude/renewal/notes7/nt/oner/{RID}.json (사무엘하)이에요. 본문만 먼저 읽는 순서를 지키려면 파일을 한꺼번에 열지 말고, python3 한 줄로 절마다 `본문`만 먼저 뽑아 읽고 물음을 적은 뒤에 `누르면`을 열어요. 그 문서가 말한 파일로 결과를 내고, 임시 파일은 반드시 /tmp/{RID}_work/ 안에만 만들어요(/tmp 바로 아래에 w.py, b.txt 같은 이름 금지. 다른 작업과 겹쳐 덮어쓴 일이 있었어요). 다섯 줄 안으로 보고하세요(걸린 곳 수, 답이 안 된 곳 수, 가장 크게 막힌 세 곳).

@@ -76,6 +76,7 @@ def build(B):
         if len(k) == 3 or n < 5: continue
         (nb, nc, nv), (ob, oc, ov) = k; e = votes[(k[0], k[1], 'end')]
         cs = sorted({x for vv in range(ov, max(ov, e) + 1) for x in home.get((ob, oc, vv), [])}, key=lambda x: (not cards[x[0]].get('bl'), x[0]))
+        _s = set(); cs = [x for x in cs if not (x[0] in _s or _s.add(x[0]))]   # 같은 카드가 두 밑줄로 걸려 있어도 한 번만
         out[nb][nc][nv]['구약 구절'].append({'자리': ko(ob, oc, ov, e), '표': n, '우리 본문': ' '.join(txt(ob, oc, vv) for vv in range(ov, min(max(ov, e), ov + 3) + 1))[:260], '카드': [brief(i, t, ob, oc) for i, t in cs[:4]]})
         ot[f'{ob}:{oc}:{ov}'].append([ko(nb, nc, nv), n])
     # ② 구약 카드가 직접 든 신약 장:절

@@ -99,7 +99,7 @@ gone = {(r['id'], s) for r in CF for s in srcsent.sentences(r['old'])}
 for cid, cd in own.items():
     rep = {r.get('h') for r in ADD if r['id'] == cid and r.get('mode') == 'replace'}
     need += [(cid, f'옛 카드 {cid}', s, ns) for _, h, s, ns in srcsent.named(cd) if (cid, s) not in gone and (h or '본문 해설') not in rep]
-OKSRC = ['웹', '켈러 원고', '설교 원고', 'IVP 쪽', '사전·원문', '본문']
+OKSRC = ['웹', '켈러 원고', '설교 원고', 'IVP 쪽', '사전·원문', '본문', '서재']
 for cid, w, s, ns in need:
     ls = bys.get(s.strip())
     if not ls: err.append(f'근거 장부에 없음 {w} {ns}: {s[:60]}'); continue
@@ -109,6 +109,11 @@ for cid, w, s, ns in need:
         if not any(nm in (e.get('who') or '') or (e.get('who') or '') in nm and e.get('who') for e in ev): err.append(f'장부: "{nm}" 의 근거 줄 없음 {w}: {s[:40]}')
     for e in ev:
         if e.get('자료') not in OKSRC: err.append(f'장부: 자료 값 {e.get("자료")} (고를 것 {OKSRC})')
+        if e.get('자료') == '서재':   # 12-26 로컬 주석: 인용이 그 글에 글자 그대로 있는지 기계로 확인(검증자가 다시 열 필요 없음)
+            import seojae as SJ
+            try: ok_, msg_ = SJ.quote_ok(e.get('work', ''), int(e.get('b', b)), int(e.get('c', c)), int(e.get('v', 0)), e.get('orig', ''))
+            except Exception as ex_: ok_, msg_ = False, str(ex_)
+            if not ok_: err.append(f'장부: 서재 인용이 그 글에 없음({msg_}) {e.get("work")} {e.get("c", c)}:{e.get("v")} {s[:40]}')
         if e.get('자료') == '웹' and not str(e.get('url', '')).startswith('http'): err.append(f'장부: 웹 근거에 url 없음 {s[:40]}')
         if len(e.get('orig') or '') < 12: err.append(f'장부: orig(원문 문장) 없음·짧음 {s[:40]}')
         if e.get('자료') in ('켈러 원고', '설교 원고', 'IVP 쪽') and not e.get('where'): err.append(f'장부: where 없음 {s[:40]}')

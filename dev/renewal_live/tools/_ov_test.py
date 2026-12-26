@@ -526,6 +526,24 @@ if not CHECK:
 
 # 7. forms, para
 FM = mod('forms', f'{R}/notes7/forms.py'); FM.run(OUTB)
+# 12-26 밤: 엘리콧 주석의 복음서는 플럼프터가, 매튜 풀 주석의 복음서는 이어 쓴 사람이 썼다 → 사람 이름을 책 이름으로(출처 칸은 그대로)
+def _who(o, n):
+    if isinstance(o, str):
+        t = re.sub(r'엘리콧(?! 주석| 엮음)(\((?:[A-Za-z .]+)\))?(?!\()', lambda m: '엘리콧 주석' + (m.group(1) or ''), o)
+        t = re.sub(r'매튜 풀(?! 주석)(\((?:[A-Za-z .]+)\))?(?!\()', lambda m: '매튜 풀 주석' + (m.group(1) or ''), t)
+        if t != o: n[0] += 1
+        return t
+    if isinstance(o, list): return [_who(x, n) for x in o]
+    if isinstance(o, dict): return {k: (v if k == 'src' else _who(v, n)) for k, v in o.items()}
+    return o
+_n = [0]
+for _f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
+    _d = json.load(open(_f)); _d2 = {k: _who(v, _n) for k, v in _d.items()}
+    if _d2 != _d: json.dump(_d2, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+for _f in sorted(glob.glob(f'{OUTB}/x/*.json')):
+    _d = json.load(open(_f)); _d2 = _who(_d, _n)
+    if _d2 != _d: json.dump(_d2, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['주석 이름을 책 이름으로(엘리콧·매튜 풀)'] = _n[0]
 GK = mod('grko', f'{R}/notes7/grko.py'); log['헬라어 한글 읽기 붙임'] = GK.run(APP)   # 12-19 사용자: 헬라어만 쓰고 읽기 빠진 곳
 PA = mod('para', f'{R}/notes7/para.py'); log['문단 나눔'] = PA.run(APP)
 for k, v in log.items(): print(k, ':', v)

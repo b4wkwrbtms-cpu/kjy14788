@@ -36,6 +36,31 @@ for r in subprocess.run(['python3', f'{N}/dist.py', str(b), str(c)], capture_out
     except Exception: continue
     notable[a[0]] = a
 def first(e): return next((v for v in (int(m) for z in e['절'] for m in re.findall(rf'{c}:(\d+)', z)) if v >= 1), 1)   # 스캔 오독 '1:0' 건너뜀
+# 12-26 밤(사용자 "원어가 같은 단어인 경우 … 겹치는 경우 더 빨리 설명할 수 있을 거 아니야. 해설들이나 지역들도 마찬가지고"): 이 책 앞 장에서 이미 쓴 카드를 원어 기본형으로 찾아 꾸러미에 넣는다
+import unicodedata as _ud
+_nz = lambda z: _ud.normalize('NFC', re.sub(r'[^\w]', '', z)).lower()
+PREV = []; PREVL = collections.defaultdict(list)
+_x = json.load(open(f'{R}/app/bible/x/{b:02d}.json')); _nt = json.load(open(f'{R}/app/bible/nt/{b:02d}.json'))
+VERALL = json.load(open(f'{N}/nt/verified.json'))   # 12-26 사용자: "검증을 다 마친 오류가 없는 카드 한에서만" / 마태·마가도 검증을 마쳤으니 재료
+VER = VERALL.get(str(b), {})
+for bb in sorted((int(k) for k in VERALL), key=lambda k: (k != b, k)):   # 같은 책 먼저
+    _x = json.load(open(f'{R}/app/bible/x/{bb:02d}.json')); _nt = json.load(open(f'{R}/app/bible/nt/{bb:02d}.json')); _bn = json.load(open(f'{R}/book_names.json'))[bb - 1]
+    for cc in sorted(int(k) for k in VERALL[str(bb)]):
+        if bb == b and cc >= c: continue
+        if str(cc) not in _x: continue
+        _o = json.load(open(f'{O}/{bb:02d}/{cc:03d}.json')); _seen = set()
+        for vv, ls in sorted((_x[str(cc)].get('ln') or {}).items(), key=lambda t: int(t[0])):
+            for l_ in ls:
+                cid = l_[0]
+                if cid in _seen or (len(l_) > 3 and l_[3]) or not cid.startswith((f'nn-{bb:02d}-{cc:03d}', f'nt-{bb:02d}-{cc:02d}')): continue
+                _seen.add(cid); cd = _nt.get(cid) or {}
+                e = {'카드 id': cid, '절': f'{_bn} {cc}:{vv}', '밑줄 말': l_[1], '제목': cd.get('t', ''), '요점': cd.get('s', '') if bb == b else cd.get('s', '')[:80]}   # 다른 책 카드는 요점 앞머리만(전문은 card.py <id>)
+                if bb == b: PREV.append({k: e[k] for k in ('카드 id', '절', '밑줄 말', '제목')})
+                sur = {_nz(w[0]): w[1] for w in _o.get(str(vv), [])}
+                for t_ in cd.get('tm') or []:
+                    for piece in re.split(r'[\s,·…]+', t_[0]):
+                        lm = sur.get(_nz(piece)) or next((l for l in occ if _nz(l) == _nz(piece)), None)
+                        if lm and e not in PREVL[lm]: PREVL[lm].append(e)
 for n, x, y in parts:
     fid = base + n; rng = range(x, y + 1)
     r2 = json.loads(json.dumps(rp)); r2['id'] = fid; r2['부분'] = n; r2['chapters'][0]['verses'] = [v for v in r2['chapters'][0]['verses'] if v['v'] in rng]
@@ -60,6 +85,13 @@ for n, x, y in parts:
           '되풀이 원어(주인이 카드를 씀)': [r for r in rep if any(v in rng for v in r['절'])], '눈에 띄는 낱말': lu,
           '켈러 원고에서 이 장을 다룬 곳': [h for h in kp['켈러 원고에서 이 장을 다룬 곳'] if h['절'] is None or h['절'] in rng],
           '장진명·유기성 설교에서 이 장을 다룬 곳': [h for h in kp['장진명·유기성 설교에서 이 장을 다룬 곳'] if h['절'] is None or h['절'] in rng]}
+    STOP = {'ὁ', 'καί', 'δέ', 'αὐτός', 'ἐν', 'εἰμί', 'εἰς', 'οὗτος', 'ὅς', 'ἐπί', 'πρός', 'ὅτι', 'ἐκ', 'σύ', 'ἐγώ', 'γάρ', 'μή', 'οὐ', 'τις', 'πᾶς', 'ἀπό', 'κατά', 'μετά', 'διά', 'ὡς', 'ἵνα'}
+    pk['앞 장에서 이미 풀이한 원어(같은 뜻이면 새로 쓰지 말고 이 카드에 이음)'] = [{'원어 기본형': l, '이 부분의 절': sorted({v for v in occ[l] if v in rng}), '앞 장 카드': [e_ for e_ in PREVL[l] if e_['절'].startswith(kp['book'])][:3] + [e_ for e_ in PREVL[l] if not e_['절'].startswith(kp['book'])][:2]} for l in occ if l in PREVL and l not in STOP and any(v in rng for v in occ[l])]
+    pk['이 책 앞 장 카드 목록(주제가 겹치면 이음)'] = PREV
+    _vid = tuple(p_ for bb_ in VERALL for cc_ in VERALL[bb_] for p_ in (f'nn-{int(bb_):02d}-{int(cc_):03d}', f'nt-{int(bb_):02d}-{int(cc_):02d}'))
+    for v_ in vs:
+        for k_ in v_.get('밑줄 카드') or []:
+            if isinstance(k_, dict) and k_.get('id'): k_['검증 마침'] = bool(_vid) and k_['id'].startswith(_vid)
     trf = f'{N}/nt/tr/ntt{b}{c:03d}.jsonl'
     if os.path.exists(trf): pk['옮긴 까닭'] = {str(r['v']): {k: r.get(k) for k in ('lit', '까닭', '알릴 것', 'krvdiff') if r.get(k)} for r in map(json.loads, filter(str.strip, open(trf))) if r.get('v') in rng}
     if n == parts[0][0]: pk['장 머리(이 묶음이 맡음)'] = rp['chapters'][0]['장 머리']; pk['다음 장 앞부분'] = mz[c]['v'][:14] if c < len(mz) else []

@@ -560,8 +560,8 @@ sup.vk.k-ix { color: #2f6fdb !important; font-weight: 800; }
 sup.vk.k-ms { color: #8b5cf6 !important; font-weight: 700; }
 sup.vk.k-sm { color: #2f9e5b !important; font-weight: 800; }
 i.vd { display: inline-block; width: .42em; height: .42em; border-radius: 50%; margin-left: 2px; vertical-align: .18em; font-style: normal; }
-sup.vk.k-kp { color: #e8730c !important; font-weight: 800; } i.vd.kp { background: #e8730c; } a.nl.kp { text-decoration-color: #e8730c !important; text-decoration-style: solid !important; text-decoration-thickness: 2px !important; }
-.nt-wy { margin: 0 0 14px; padding: 10px 12px; border-left: 3px solid #e8730c; background: rgba(232,115,12,.08); border-radius: 6px; font-size: .9em; line-height: 1.6; }
+sup.vk.k-kp { color: #0a97ad !important; font-weight: 800; } i.vd.kp { background: #0a97ad; } a.nl.kp { text-decoration-color: #0a97ad !important; text-decoration-style: solid !important; text-decoration-thickness: 2px !important; }
+.nt-wy { margin: 0 0 14px; padding: 10px 12px; border-left: 3px solid #0a97ad; background: rgba(232,115,12,.08); border-radius: 6px; font-size: .9em; line-height: 1.6; }
 div.nt-wy { font-size: 1em; padding: 14px 14px 12px; } .sh-body div.nt-wy p { margin: 0 0 .5em; } .sh-body div.nt-wy p:last-child { margin: 0; }
 .sh-body div.nt-wy .nt-wyh { font-size: 1.12em; font-weight: 700; line-height: 1.45; color: var(--hi); margin: 0 0 .55em; } .nt-wyh small { display: block; font-size: .7em; font-weight: 500; opacity: .75; margin-bottom: 2px; }
 .sh-body .nt-also { margin: 1.5em 0 .7em; padding-top: 1em; border-top: 1px solid rgba(128,128,128,.28); font-size: .84em; font-weight: 600; opacity: .75; }
@@ -1526,7 +1526,7 @@ function bibDocHtml(d) {
   const sms = smOfChap(b, c), nsv = sv && sv.v ? Object.keys(sv.v).length : 0;
   if (sms.length) h += `<div class="b-sm"><small>이 본문으로 한 설교</small><div class="b-chips">${sms.slice(0, 8).map(sid => { const dd = docOf(sid); return dd ? `<button type="button" class="b-chip" data-open="${esc(sid)}">${esc(dd.title)} · ${esc(dd.kind === "kel" ? "팀 켈러" : dd.s.preacher + " 목사")}</button>` : ""; }).join("")}</div></div>`;
   if (o.ver === "mz" && !mzCh) h += `<p class="b-note">이 장은 20대 말투로 다듬는 중이에요. 지금은 개역한글로 보여 드려요.</p>`;
-  const leg = []; if (o.ln && x && (x.ln || x.un)) leg.push(o.col ? `<span class="k-person">인물</span><span class="k-place">지명</span><span class="k-hebrew">원어</span><span class="k-culture">생활·단위</span>` : (x && x.dp && x.dp.length) ? `<span>굵은 실선 밑줄 = 깊이 푼 해설</span><span>점선 밑줄 = 짧은 풀이·사전</span>` : `<span>점선 밑줄 = 눌러 보는 해설</span>`); if (anyLin) leg.push(`<span class="k-lin">빨간 밑줄 = 아담부터 예수님까지 족보 이름</span>`); if (nsv) leg.push(`<span>금색 절 번호 = 설교에서 다룬 말씀</span>`); if (x && x.kp && Object.keys(x.kp).length) leg.push(`<span style="color:#e8730c">주황 절 번호·밑줄 = 켈러라면 짚고 갈 곳</span>`);
+  const leg = []; if (o.ln && x && (x.ln || x.un)) leg.push(o.col ? `<span class="k-person">인물</span><span class="k-place">지명</span><span class="k-hebrew">원어</span><span class="k-culture">생활·단위</span>` : (x && x.dp && x.dp.length) ? `<span>굵은 실선 밑줄 = 깊이 푼 해설</span><span>점선 밑줄 = 짧은 풀이·사전</span>` : `<span>점선 밑줄 = 눌러 보는 해설</span>`); if (anyLin) leg.push(`<span class="k-lin">빨간 밑줄 = 아담부터 예수님까지 족보 이름</span>`); if (nsv) leg.push(`<span>금색 절 번호 = 설교에서 다룬 말씀</span>`); if (x && x.kp && Object.keys(x.kp).length) leg.push(`<span style="color:#0a97ad">청록 절 번호·밑줄 = 켈러라면 짚고 갈 곳</span>`);
   if (leg.length) h += `<p class="b-legend">${leg.join("")}</p>`;
   const heads = {}; if (showMz) (mzCh.h || []).forEach(t => { if (Array.isArray(t) && t[0] >= 1) heads[t[0]] = (heads[t[0]] ? heads[t[0]] + " · " : "") + t[1]; });
   const folds = (o.flow && x && x.fold) ? x.fold : [];
@@ -1614,7 +1614,7 @@ async function bibVerse(n) {
   const sv = smvOf(b, c), sml = sv && sv.v && sv.v[n] || [];
   if (sml.length) h += `<h4 class="vk-h sm">설교에서 이 말씀</h4>` + sml.map(([sid, i]) => { const s = SMBY[sid], m = s && s.m && s.m[i]; if (!m) return ""; return `<div class="vm"><button type="button" class="sh-link" data-open="${esc(sid)}">${esc(s.title)}<small>${esc(s.preacher)} 목사</small></button><p>${refHtml(m.how || "")}</p>${m.quote ? `<p class="n-cap">“${esc(m.quote)}”</p>` : ""}</div>`; }).join("");
   if (kel.ready) h += kelMentionsHtml(kelAtV(b, c, n), 6);
-  h += `<p class="vk-legend"><i class="vd kr"></i>빨강: 개역한글과 달라진 곳<i class="vd ix"></i>파랑: 원어로 본 중요한 의미·해석<i class="vd ms"></i>보라: 사본 차이<i class="vd sm"></i>초록: 설교에서 다룬 절<i class="vd kp"></i>주황: 켈러라면 짚고 갈 곳</p>`;
+  h += `<p class="vk-legend"><i class="vd kr"></i>빨강: 개역한글과 달라진 곳<i class="vd ix"></i>파랑: 원어로 본 중요한 의미·해석<i class="vd ms"></i>보라: 사본 차이<i class="vd sm"></i>초록: 설교에서 다룬 절<i class="vd kp"></i>청록: 켈러라면 짚고 갈 곳</p>`;
   fillSheet(h, ref);
 }
 /* 성경 목차 화면 */

@@ -1,0 +1,11 @@
+한국어 성경(20대 해요체 리뉴얼본) 사무엘하 해설 카드의 독립 검증이에요. 맡은 묶음은 "{VID}"이에요. 너는 쓴 사람이 아니라 검증자예요.
+읽을 것: /home/claude/renewal/notes7/NTONEV.md(전부 따름. 다만 ROOTS.md는 읽지 않아요) → 꾸러미 /home/claude/renewal/notes7/nt/onev/{VID}.json.
+구약이라 달라지는 것:
+- 원어는 히브리어예요. 원문 /home/claude/bw/orig/10/CCC.json, 낱말 세기 `python3 /home/claude/renewal/notes7/occ.py`, 사전 `python3 /home/claude/renewal/notes7/seojae.py lex H####`.
+- 장부의 자료가 "서재"인 인용은 글자가 그 주석에 있는지 기계가 이미 확인했어요. 다시 열지 말고, **카드 문장이 그 원문의 뜻·방향·주어와 맞는지**만 맞대요. 전문이 필요하면 `python3 /home/claude/renewal/notes7/seojae.py v 10 장 절 --full --w 작품`.
+- 짧은 답 카드(본문 해설 없이 두세 문장)는 본문 장:절과 맞는지, 물음에 답이 되는지만 봐요.
+- 인물·지명 사전 카드(sam-dict-…)로 가는 연결은 연결 설명만 봐요(사전 카드 본문은 이번에 안 봐요).
+- 히브리어 꼴 이름(완료·미완료·와우 연속·분사·칼·니팔·피엘·히필 등)이 원문 형태 표시와 맞는지, 꼴 하나로 큰 결론을 내지 않았는지 봐요.
+- 본문이 원어와 달라 틀린 절을 보면 고치지 말고 기록 ‘총괄에게’에 적어요. Firecrawl 도구는 쓰지 않아요. 다른 묶음 파일과 app/bible 은 건드리지 않아요.
+끝: NTONEV대로 파일을 내고 기록 nt/log/{VID}.md, 다섯 줄 안으로 보고(판정 수: 맞음·고침·뺌, 중대 몇, 총괄에게).
+- 꾸러미에 `장부`·`물음 표` 칸이 따로 없으면: 이름 붙은 문장의 원문은 `볼 것`의 그 줄과 쓴 쪽 장부 `/home/claude/renewal/notes7/nt/led/ntw…(같은 번호).jsonl` 에서, 물음은 `볼 것`의 물음 갈래에서 봐요. 새 주장이나 서재 밖 주석을 보태지 않아요.

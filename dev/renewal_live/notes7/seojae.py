@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # 서재: 로컬에 받아 둔 공개 주석·사전을 절 단위로 읽고, 인용이 정말 그 글에 있는지 기계로 확인한다. (12-26)
-#   python3 seojae.py v 42 2 7            그 절을 다룬 주석 전부(작품마다 앞 1,200자). --full 이면 전문, --w gill,calvin 이면 그 작품만
+#   python3 seojae.py v 42 2 7 (또는 7-12)  그 절을 다룬 주석 전부(작품마다 앞 1,200자). --full 이면 전문, --w gill,calvin 이면 그 작품만
 #   python3 seojae.py q john-gill 42 2 7 "exact english words"     인용이 그 주석의 그 절(앞뒤 절 포함)에 글자 그대로 있는지
 #   python3 seojae.py s 42 2 "phrase"     그 장 주석 전체에서 말 찾기
 #   python3 seojae.py lex G4991 | H3444   STEPBible 짧은 사전
@@ -55,10 +55,10 @@ if __name__ == '__main__':
     if '--w' in a: ws = a[a.index('--w') + 1].split(','); a = [x for i, x in enumerate(a) if x != '--w' and a[i - 1] != '--w']
     a = [x for x in a if x != '--full']
     if a[0] == 'v':
-        b, c, v = map(int, a[1:4])
+        b, c = int(a[1]), int(a[2]); v1, _, v2 = a[3].partition('-'); vv = range(int(v1), int(v2 or v1) + 1); seen = set()   # 절 범위 1-5 도 됨
         for w in works():
             if ws and not any(k in w for k in ws): continue
-            for e in notes(w, b, c, v):
+            for e in [e for v in vv for e in notes(w, b, c, v) if not ((w, str(e)[:300]) in seen or seen.add((w, str(e)[:300])))]:
                 t = e['text'].strip(); rng = f"{e['c1']}:{e['v1']}" + (f"–{e['v2']}" if (e.get('v2') or e['v1']) != e['v1'] else '')
                 print(f"\n## {w} [{WHO[w][0]}] {OSIS[b-1]} {rng} ({len(t)}자)\n" + (t if full or len(t) <= 1200 else t[:1200] + f' …[{len(t)-1200}자 더: --full --w {w}]'))
     elif a[0] == 'q':

@@ -107,5 +107,12 @@ for n, x, y in parts:
     trf = f'{N}/nt/tr/ntt{b}{c:03d}.jsonl'
     if os.path.exists(trf): pk['옮긴 까닭'] = {str(r['v']): {k: r.get(k) for k in ('lit', '까닭', '알릴 것', 'krvdiff') if r.get(k)} for r in map(json.loads, filter(str.strip, open(trf))) if r.get('v') in rng}
     if n == parts[0][0]: pk['장 머리(이 묶음이 맡음)'] = rp['chapters'][0]['장 머리']; pk['다음 장 앞부분'] = mz[c]['v'][:14] if c < len(mz) else []
+    # 12-26 밤(사용자: "신약 쓸 때 다시 구약을 읽어 보고 쓰지 않게 … 바로바로 연결"): 구약↔신약 고리 색인(bridge.py)
+    try:
+        import bridge as _br
+        if b >= 40: pk['구약 고리 — 이 절이 쓰거나 닿는 구약 구절(우리 본문 글자)과 거기 달린 구약 카드. 구약을 다시 찾아 읽지 말고 이것으로 써요. 카드는 검증 마침만 잇고, 아닌 것은 읽을거리'] = _br.for_part(b, c, range(x, y + 1))
+        else:
+            _ot = json.load(open(f'{N}/nt/bridge/_ot.json')); pk['신약이 이 절을 쓰는 곳(표 수 또는 card=이미 어느 카드가 듦) — 큰 카드가 그리스도께 이을 때는 여기 있는 장:절을 글에 적어요. 그래야 신약을 쓸 때 이 카드가 바로 불려 와요'] = {str(v): sorted(_ot[f'{b}:{c}:{v}'], key=lambda r: -(r[1] if isinstance(r[1], int) else 99))[:6] for v in range(x, y + 1) if f'{b}:{c}:{v}' in _ot}
+    except Exception as _e: print('고리 색인 없음', _e)
     os.makedirs(f'{N}/nt/one', exist_ok=True); json.dump(pk, open(f'{N}/nt/one/{fid}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print(fid, '절', len(vs), '글자', os.path.getsize(f'{N}/nt/one/{fid}.json'), 'IVP', len(pk['IVP 대목']), '되풀이', len(pk['되풀이 원어(주인이 카드를 씀)']), '눈에 띄는', len(lu), '이 장 카드', list(k2['이 장 카드 전문']))

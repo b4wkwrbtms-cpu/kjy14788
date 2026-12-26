@@ -1,0 +1,1 @@
+/home/claude/renewal/notes7/NTONER.md 를 읽고 그대로 따르세요. 맡은 꾸러미는 /home/claude/renewal/notes7/nt/oner/{RID}.json (사무엘하)이에요. 그 문서가 말한 파일로 결과를 내고, 다섯 줄 안으로 보고하세요(걸린 곳 수, 답이 안 된 곳 수, 가장 크게 막힌 세 곳).

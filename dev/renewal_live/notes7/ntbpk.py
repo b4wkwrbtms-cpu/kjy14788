@@ -47,4 +47,4 @@ else:
           '카드 여는 법': 'python3 /home/claude/renewal/notes7/card.py <카드 id>'}
 out = f"{R}/notes7/nt/bpk/{pk['id']}.json"
 json.dump(pk, open(out, 'w'), ensure_ascii=False, indent=1)
-print(out, len(open(out).read()), '자', '| 대목' if kind == 'i' else '| 문장', len(pk.get('IVP 대목') or pk.get('문장')))
+print(out, len(open(out).read()), '자', '| 대목' if kind == 'i' else '| 문장', len(pk.get('IVP 대목') or pk.get('문장') or []))

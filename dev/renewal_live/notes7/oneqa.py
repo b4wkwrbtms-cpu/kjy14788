@@ -147,7 +147,7 @@ for cid, cd in own.items():
         if m: err.append(f'옛 카드에 작업 말이 남음 {cid} [{p[max(0, m.start() - 20):m.end() + 10]}]')
     if re.search(r'bin \d|MorphGNT|블로그|확인|읽고 요약', json.dumps(cd.get('src'), ensure_ascii=False)) and not any(r['id'] == cid for r in rows('src')): err.append(f'옛 카드 출처 칸에 작업 기록 {cid} — nt/src 로 완성본')
 # 12-26 밤(사용자 "히브리원어 시제랑 이런건 싹 뺀거같던데" → "당연히 다채워야지"): 원어 상자가 있는 카드는 꼴·쓰임 풀이가 있어야 함
-GR = re.compile(r'현재|미완료|부정과거|완료|수동|중간|가정법|명령|분사|단수|복수|여격|속격|대격|주격|미래|희구')
+GR = re.compile(r'현재|미완료|부정과거|완료|수동|중간|가정법|명령|분사|단수|복수|여격|속격|대격|주격|미래|희구|니팔|피엘|푸알|히필|호팔|히트파엘|와우 연속|연계형|부정어|물음을 알리는|청유|지시형|불변화사')
 for r in NEW:
     if r.get('link') or not (r.get('card') or {}).get('tm'): continue
     cd = r['card']; hs = [it.get('h') for sec in cd.get('bl') or [] for it in sec.get('it') or []]; txt = json.dumps(cd.get('bl'), ensure_ascii=False)

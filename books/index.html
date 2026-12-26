@@ -564,6 +564,7 @@ sup.vk.k-kp { color: #e8730c !important; font-weight: 800; } i.vd.kp { backgroun
 div.nt-wy { font-size: 1em; padding: 14px 14px 12px; } .sh-body div.nt-wy p { margin: 0 0 .5em; } .sh-body div.nt-wy p:last-child { margin: 0; }
 .sh-body div.nt-wy .nt-wyh { font-size: 1.12em; font-weight: 700; line-height: 1.45; color: var(--hi); margin: 0 0 .55em; } .nt-wyh small { display: block; font-size: .7em; font-weight: 500; opacity: .75; margin-bottom: 2px; }
 .sh-body .nt-also { margin: 1.5em 0 .7em; padding-top: 1em; border-top: 1px solid rgba(128,128,128,.28); font-size: .84em; font-weight: 600; opacity: .75; }
+.sh-body details.nt-fold { margin: 1.5em 0 .4em; padding-top: 1em; border-top: 1px solid rgba(128,128,128,.28); } .sh-body details.nt-fold > summary { font-size: .88em; font-weight: 600; opacity: .8; cursor: pointer; padding: .45em 0; list-style: none; } .sh-body details.nt-fold > summary::-webkit-details-marker { display: none; } .sh-body details.nt-fold > summary::before { content: "＋ "; } .sh-body details.nt-fold[open] > summary::before { content: "－ "; } .sh-body details.nt-fold[open] > summary { margin-bottom: .6em; }
 i.vd.kr { background: #d63a3a; } i.vd.ix { background: #2f6fdb; } i.vd.ms { background: #8b5cf6; } i.vd.sm { background: #2f9e5b; }
 h4.vk-h.kr { color: #d63a3a; } h4.vk-h.ix { color: #2f6fdb; } h4.vk-h.ms { color: #8b5cf6; } h4.vk-h.sm { color: #2f9e5b; }
 p.vk-legend { font-size: .78em; opacity: .8; margin-top: 1.2em; line-height: 1.9; } p.vk-legend i.vd { margin: 0 3px 0 8px; }
@@ -1587,7 +1588,7 @@ async function bibNote(id, wy, at) {   /* at: 누른 절과 말. 다른 절의 �
       if (kel.ready) extra += kelMentionsHtml(kelAtV(b, d.c, vv), 4);
     }
   }
-  fillSheet(n ? (wy ? (at && at.v && !wy.startsWith("이 해설은 ") ? `<div class="nt-wy"><p class="nt-wyh"><small>${esc(BIB[b][0])} ${d.c}:${at.v}</small>${esc(at.w)}</p>${wy.split(/\n+/).map(x => `<p>${refHtml(x)}</p>`).join("")}</div><p class="nt-also">함께 읽을 카드</p>` : `<p class="nt-wy">${esc(wy)}</p>`) : "") + noteHtml(n, b, d.c) + extra : `<p class="sh-more">해설을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 눌러 주세요.</p>`, n ? `${(NK[n.k] || ["해설"])[0]} 해설 · ${BIB[b][0]} ${d.c}장` : "해설");
+  fillSheet(n ? (wy ? (at && at.v && !wy.startsWith("이 해설은 ") ? `<div class="nt-wy"><p class="nt-wyh"><small>${esc(BIB[b][0])} ${d.c}:${at.v}</small>${esc(at.w)}</p>${wy.split(/\n+/).map(x => `<p>${refHtml(x)}</p>`).join("")}</div><details class="nt-fold"><summary>함께 읽을 카드 · ${esc(n.t || "")}</summary>${noteHtml(n, b, d.c)}</details>` : `<p class="nt-wy">${esc(wy)}</p>` + noteHtml(n, b, d.c)) : noteHtml(n, b, d.c)) + extra : `<p class="sh-more">해설을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 눌러 주세요.</p>`, n ? `${(NK[n.k] || ["해설"])[0]} 해설 · ${BIB[b][0]} ${d.c}장` : "해설");
   if (nt) { const box = $("pgc").querySelector("[data-ntall]"); if (box && !box.dataset.named) { box.dataset.named = "1"; box.querySelectorAll("[data-nt]").forEach(bt => { const x = nt[bt.dataset.nt]; if (x) bt.textContent = x.t; }); } }
 }
 function altHtml(m, always) {

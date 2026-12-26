@@ -141,6 +141,13 @@ for cid, cd in own.items():
         m = W.search(p)
         if m: err.append(f'옛 카드에 작업 말이 남음 {cid} [{p[max(0, m.start() - 20):m.end() + 10]}]')
     if re.search(r'bin \d|MorphGNT|블로그|확인|읽고 요약', json.dumps(cd.get('src'), ensure_ascii=False)) and not any(r['id'] == cid for r in rows('src')): err.append(f'옛 카드 출처 칸에 작업 기록 {cid} — nt/src 로 완성본')
+# 12-26 밤(사용자 "히브리원어 시제랑 이런건 싹 뺀거같던데" → "당연히 다채워야지"): 원어 상자가 있는 카드는 꼴·쓰임 풀이가 있어야 함
+GR = re.compile(r'현재|미완료|부정과거|완료|수동|중간|가정법|명령|분사|단수|복수|여격|속격|대격|주격|미래|희구')
+for r in NEW:
+    if r.get('link') or not (r.get('card') or {}).get('tm'): continue
+    cd = r['card']; hs = [it.get('h') for sec in cd.get('bl') or [] for it in sec.get('it') or []]; txt = json.dumps(cd.get('bl'), ensure_ascii=False)
+    if '시제·문법이 보여 주는 의미' not in hs and '실제 용례와 당시 배경' not in hs: err.append(f'{r["v"]}절 ‘{r["term"]}’ 원어 상자가 있는데 ‘시제·문법이 보여 주는 의미’도 ‘실제 용례와 당시 배경’도 없음(NTONE 원어 여섯 단계)')
+    if '시제·문법이 보여 주는 의미' in hs and not GR.search(txt): err.append(f'{r["v"]}절 ‘{r["term"]}’ 시제·문법 칸에 꼴 이름이 없음(뜻을 먼저 쉬운 말로, 이름은 뒤에)')
 err = list(dict.fromkeys(err)); warn = list(dict.fromkeys(warn))
 for e in err: print('오류', e)
 for w in warn: print('살펴볼 것', w)

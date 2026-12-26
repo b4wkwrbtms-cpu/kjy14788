@@ -7,7 +7,7 @@ import forms as FM
 NAMES = json.load(open(f'{R}/book_names.json'))
 STOP = {'ὁ', 'καί', 'αὐτός', 'δέ', 'ἐν', 'εἰμί', 'εἰς', 'οὐ', 'ὅς', 'οὗτος', 'λέγω', 'ἐγώ', 'σύ', 'ὅτι', 'ἐκ', 'ἐπί', 'πρός', 'γάρ', 'μή',
         'τις', 'διά', 'ἀπό', 'ἀλλά', 'πᾶς', 'ἵνα', 'τίς', 'ὡς', 'κατά', 'μετά', 'ἤ', 'οὖν', 'τε', 'εἰ', 'ἔχω', 'γίνομαι', 'ἄν', 'ἐάν', 'περί', 'ὑπό', 'παρά'}
-KO_ABBR = {40: '마', 41: '막', 42: '눅', 43: '요', 44: '행', 45: '롬'}
+KO_ABBR = dict(zip(range(1, 67), '창 출 레 민 신 수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에 욥 시 잠 전 아 사 렘 애 겔 단 호 욜 암 옵 욘 미 나 합 습 학 슥 말 마 막 눅 요 행 롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬 히 약 벧전 벧후 요일 요이 요삼 유 계'.split()))   # 12-26 전권(약어가 비면 아무 '1:8'이나 걸렸음)
 
 
 def ivp_for(b, c, nv):
@@ -32,7 +32,7 @@ def text_hits(files, b, c):
             for m in pat.finditer(l):
                 v = next((g for g in m.groups()[1:] if g), None)
                 out.append({'파일': f, '줄': i + 1, '절': int(v) if v else None, '앞뒤': l.strip()[:160]})
-    return out
+    return out[:40]
 
 
 def freq(b, c, nv):
@@ -73,7 +73,7 @@ def kpk(b, c, fid=None):
                    '절 풀이': [{k: n.get(k) for k in ('m', 'now', 't') if n.get(k)} for n in (X.get('vn') or {}).get(str(v), [])],
                    '밑줄 카드': cards, '켈러 지점(이미 표시됨)': (X.get('kp') or {}).get(str(v), [])})
     kel = sorted(glob.glob(f'{P}/keller/txt/*.txt'))
-    ser = sorted(glob.glob(f'{P}/sermons/*.txt'))
+    ser = sorted(glob.glob(f'{P}/sermons/*.txt')) + sorted(glob.glob(f'{P}/hdg/*.txt'))   # 12-26 사용자: 하도균 교수 강의도("교수님의 시선도 참고하면 좋지")
     out = {'id': fid, 'b': b, 'book': NAMES[b - 1], 'c': c, '장 머리': {k: X.get(k) for k in ('t', 'q', 'g', 'one')},
            'verses': vs, '이 장 카드 전문': own,
            'IVP 쪽': ivp_for(b, c, len(mz)),

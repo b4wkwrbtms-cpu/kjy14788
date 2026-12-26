@@ -92,6 +92,18 @@ for n, x, y in parts:
     for v_ in vs:
         for k_ in v_.get('밑줄 카드') or []:
             if isinstance(k_, dict) and k_.get('id'): k_['검증 마침'] = bool(_vid) and k_['id'].startswith(_vid)
+    # 12-26 밤: 서재(로컬 주석)에서 그 절을 다룬 글의 앞머리. 전문은 python3 seojae.py v 책 장 절 --full --w 작품
+    import seojae as SJ
+    sj = {}
+    for v_ in rng:
+        got = []
+        for w_ in SJ.works():
+            for e_ in SJ.notes(w_, b, c, v_):
+                if e_['v1'] != v_ and not (e_['v1'] < v_ and v_ == rng[0]): continue   # 여러 절 묶음은 첫 절에만
+                t_ = re.sub(r'\s+', ' ', e_['text']).strip()
+                got.append({'작품': w_, '부르는 이름': SJ.WHO[w_][0], '절': f"{e_['v1']}" + (f"–{e_['v2']}" if (e_.get('v2') or e_['v1']) != e_['v1'] else ''), '길이': len(t_), '앞머리': t_[:420]})
+        if got: sj[str(v_)] = got
+    pk['서재(로컬 주석) 발췌 — 인용은 seojae.py 로 전문을 읽고, 장부 자료는 "서재"'] = sj
     trf = f'{N}/nt/tr/ntt{b}{c:03d}.jsonl'
     if os.path.exists(trf): pk['옮긴 까닭'] = {str(r['v']): {k: r.get(k) for k in ('lit', '까닭', '알릴 것', 'krvdiff') if r.get(k)} for r in map(json.loads, filter(str.strip, open(trf))) if r.get('v') in rng}
     if n == parts[0][0]: pk['장 머리(이 묶음이 맡음)'] = rp['chapters'][0]['장 머리']; pk['다음 장 앞부분'] = mz[c]['v'][:14] if c < len(mz) else []

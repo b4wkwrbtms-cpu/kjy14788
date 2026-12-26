@@ -30,7 +30,7 @@ def _load(b, c):
     return json.load(open(f'{R}/app/bible/mz/{b:02d}.json'))[c - 1]['v'], json.load(open(f'{R}/app/bible/x/{b:02d}.json')).get(str(c), {}).get('ln') or {}
 def check(fid):
     m = re.match(r'ntw(\d\d)(\d{3})([a-z]?)$', fid)
-    if not m or int(m[1]) < 42: return [], []
+    if not m or int(m[1]) in (40, 41): return [], []   # 12-26 구약도 봄
     b, c = int(m[1]), int(m[2]); vs, LN = _load(b, c); LN = json.loads(json.dumps(LN)); err = []; warn = []
     vs = list(vs)
     for kind in ('sub', 'rev'):

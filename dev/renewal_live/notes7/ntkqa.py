@@ -63,7 +63,7 @@ for r in NEW:
         continue
     newterms.add((r['v'], r['term'])); cd = r.get('card') or {}
     for f in ('k', 't', 's', 'bl', 'src'):
-        if not cd.get(f): err.append(f'새 카드 {f} 없음 {k}')
+        if not cd.get(f) and not (f == 'bl' and not cd.get('tm')): err.append(f'새 카드 {f} 없음 {k}')
     if len(cd.get('s', '')) > 320: err.append(f'새 카드 요점 320자 넘음 {k}')
     for sec in cd.get('bl') or []:
         if sec.get('s') not in ('본문 해설', '더 깊이 읽기'): err.append(f'새 카드 묶음 이름 {sec.get("s")} {k}')

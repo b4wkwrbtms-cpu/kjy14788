@@ -151,7 +151,7 @@ for r in rows(f'{R}/notes7/nt/new/{fid}.jsonl'):
         prose(r.get('why') or '', f'연결 {k}', need_form=False); continue
     c = r.get('card') or {}
     for f in ('k', 't', 's', 'bl', 'src'):
-        if not c.get(f): err.append(f'새 카드 {f} 없음 {k}')
+        if not c.get(f) and not (f == 'bl' and not c.get('tm')): err.append(f'새 카드 {f} 없음 {k}')
     for bl in c.get('bl') or []:
         for it in bl.get('it') or []:
             for p in it.get('p') or []: prose(p, f'새 카드 {k}')

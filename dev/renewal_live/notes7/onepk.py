@@ -1,0 +1,67 @@
+# 신약 장 쓰기 꾸러미 한 개로(12-26). python3 notes7/onepk.py 42 1 a:1-25 b:26-56 c:57-80
+# 작업자는 nt/one/{묶음}.json 하나만 읽는다. rpk·kpk 의 부분 사본은 옛 검사기(ntrqa·ntkqa)용.
+import json, sys, os, re, subprocess, glob, collections
+R = '/home/claude/renewal'; N = f'{R}/notes7'; sys.path.insert(0, N)
+b, c = int(sys.argv[1]), int(sys.argv[2]); parts = [(p.split(':')[0], *map(int, p.split(':')[1].split('-'))) for p in sys.argv[3:]]
+base = f'ntw{b}{c:03d}'
+subprocess.run(['python3', f'{N}/ntwpk.py', str(b), str(c)], check=True); subprocess.run(['python3', f'{N}/ntbpk.py', 'i', str(b), str(c)], check=True)
+rp = json.load(open(f'{N}/nt/rpk/{base}.json')); kp = json.load(open(f'{N}/nt/kpk/{base}.json')); ip = json.load(open(f'{N}/nt/bpk/nti{b}{c:03d}.json'))
+mz = json.load(open(f'{R}/app/bible/mz/{b:02d}.json')); whole = {str(i + 1): t for i, t in enumerate(mz[c - 1]['v'])}
+assert sorted(v for _, x, y in parts for v in range(x, y + 1)) == list(range(1, len(whole) + 1)), '절이 빠지거나 겹침'
+import dist, forms as FM
+O = '/home/claude/bw/orig'
+LK = collections.defaultdict(list)
+for f in sorted(os.listdir(f'{O}/{b:02d}')):
+    for v, ws in json.load(open(f'{O}/{b:02d}/{f}')).items():
+        for w in ws:
+            l = dist.lem(b, w)
+            if l: LK[l].append(f'{int(f[:3])}:{v}')
+ALL = {}
+for f in glob.glob(f'{R}/app/bible/nt/*.json'): ALL.update(json.load(open(f)))
+idx = json.load(open(dist.IDX))['nt']
+part_of = {v: n for n, x, y in parts for v in range(x, y + 1)}
+occ = collections.defaultdict(list)
+for v in range(1, len(whole) + 1):
+    for w in FM.words(b, c, v):
+        l = dist.lem(b, w)
+        if l: occ[l].append(v)
+rep = []
+for l, vs in occ.items():
+    ps = collections.Counter(part_of[v] for v in vs)
+    if len(vs) >= 3 or (len(vs) >= 2 and len(ps) > 1): rep.append({'원어 기본형': l, '횟수': len(vs), '절': vs, '주인': max(sorted(ps), key=lambda k: ps[k])})
+rep.sort(key=lambda r: -r['횟수'])
+notable = {}
+for r in subprocess.run(['python3', f'{N}/dist.py', str(b), str(c)], capture_output=True, text=True).stdout.splitlines():
+    try: a = eval(r)
+    except Exception: continue
+    notable[a[0]] = a
+def first(e): return next((v for v in (int(m) for z in e['절'] for m in re.findall(rf'{c}:(\d+)', z)) if v >= 1), 1)   # 스캔 오독 '1:0' 건너뜀
+for n, x, y in parts:
+    fid = base + n; rng = range(x, y + 1)
+    r2 = json.loads(json.dumps(rp)); r2['id'] = fid; r2['부분'] = n; r2['chapters'][0]['verses'] = [v for v in r2['chapters'][0]['verses'] if v['v'] in rng]
+    json.dump(r2, open(f'{N}/nt/rpk/{fid}.json', 'w'), ensure_ascii=False)
+    k2 = json.loads(json.dumps(kp)); k2['id'] = fid; k2['verses'] = [v for v in k2['verses'] if v['v'] in rng]
+    ids = [cd['id'] for v in k2['verses'] for cd in v['밑줄 카드']]; k2['이 장 카드 전문'] = {i: k for i, k in kp['이 장 카드 전문'].items() if i in ids and re.match(rf'n[tn]-{b:02d}-0*{c}-', i)}
+    json.dump(k2, open(f'{N}/nt/kpk/{fid}.json', 'w'), ensure_ascii=False)
+    vs = r2['chapters'][0]['verses']
+    for v in vs:
+        for cd in v['밑줄 카드']:
+            cd['요점'] = (ALL.get(cd['id']) or {}).get('s'); cd['이 장 카드'] = cd['id'] in k2['이 장 카드 전문']; cd.pop('이 책 카드', None)
+    lu = {}
+    for l, w in occ.items():
+        here = [v for v in w if v in rng]
+        if not here: continue
+        t = idx.get(l) or {}; tot = t.get('n', 0); la = (t.get('b') or {}).get('42', 0) + (t.get('b') or {}).get('44', 0)
+        if l in notable: lu[l] = {'절': here, '눈에 띄는 까닭': notable[l][4], f'{kp["book"]}에서 나오는 곳': LK[l][:14]}
+        elif 2 <= len(LK[l]) <= 14 and tot and la / tot >= .5: lu[l] = {'절': here, '눈에 띄는 까닭': [f'신약 {tot}번 가운데 누가·사도행전에 {la}번'], f'{kp["book"]}에서 나오는 곳': LK[l][:14]}
+    pk = {'id': fid, 'b': b, 'c': c, '책': kp['book'], '맡은 절': [x, y], '다른 부분': {base + m: [p, q] for m, p, q in parts if m != n},
+          '장 전체 본문': whole, '절마다': vs, '이 장 카드 전문(모든 문단을 보고 고칠 것)': k2['이 장 카드 전문'],
+          'IVP 대목': [e for e in ip['IVP 대목'] if first(e) in rng],
+          '되풀이 원어(주인이 카드를 씀)': [r for r in rep if any(v in rng for v in r['절'])], '눈에 띄는 낱말': lu,
+          '켈러 원고에서 이 장을 다룬 곳': [h for h in kp['켈러 원고에서 이 장을 다룬 곳'] if h['절'] is None or h['절'] in rng],
+          '장진명·유기성 설교에서 이 장을 다룬 곳': [h for h in kp['장진명·유기성 설교에서 이 장을 다룬 곳'] if h['절'] is None or h['절'] in rng]}
+    trf = f'{N}/nt/tr/ntt{b}{c:03d}.jsonl'
+    if os.path.exists(trf): pk['옮긴 까닭'] = {str(r['v']): {k: r.get(k) for k in ('lit', '까닭', '알릴 것', 'krvdiff') if r.get(k)} for r in map(json.loads, filter(str.strip, open(trf))) if r.get('v') in rng}
+    if n == parts[0][0]: pk['장 머리(이 묶음이 맡음)'] = rp['chapters'][0]['장 머리']; pk['다음 장 앞부분'] = mz[c]['v'][:14] if c < len(mz) else []
+    os.makedirs(f'{N}/nt/one', exist_ok=True); json.dump(pk, open(f'{N}/nt/one/{fid}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    print(fid, '절', len(vs), '글자', os.path.getsize(f'{N}/nt/one/{fid}.json'), 'IVP', len(pk['IVP 대목']), '되풀이', len(pk['되풀이 원어(주인이 카드를 씀)']), '눈에 띄는', len(lu), '이 장 카드', list(k2['이 장 카드 전문']))

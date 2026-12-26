@@ -95,8 +95,9 @@ for k, ns in notes.items():
 # 장 머리
 HD = {(r.get('b'), r.get('c')): r for r in rows(f'{R}/notes7/nt/head/{fid}.jsonl')}
 for ch in pk['chapters']:
+    if pk.get('부분') and pk['부분'] != 'a': continue   # 12-26 장을 나눠 쓸 때 머리는 a 가 맡음
     k = (ch['b'], ch['c']); h = dict(ch['장 머리']); h.update((HD.get(k) or {}).get('set') or {})
-    alltext = re.sub(r'\s+', '', ' '.join(text[(ch['b'], ch['c'], v['v'])] for v in ch['verses']))
+    alltext = re.sub(r'\s+', '', ' '.join(text[(ch['b'], ch['c'], v['v'])] for v in ch['verses'])) + (re.sub(r'\s+', '', ' '.join(json.load(open(f'{R}/app/bible/mz/{ch["b"]:02d}.json'))[ch['c'] - 1]['v'])) if pk.get('부분') else '')
     if not h.get('one') or re.sub(r'\s+', '', h['one']) not in alltext: err.append(f'장 머리 한 절(one)이 본문에 없음 {ch["book"]} {ch["c"]}장 [{(h.get("one") or "")[:20]}]')
     if not (h.get('q') or '').strip().endswith('?'): err.append(f'장 머리 물음(q)이 물음표로 끝나지 않음 {ch["c"]}장')
     for g in h.get('g') or []: prose(g, f'장 머리 이어짐 {ch["c"]}장', need_form=False)

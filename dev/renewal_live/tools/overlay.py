@@ -143,6 +143,31 @@ if not CHECK:
         vs[r['v'] - 1] = t.replace(r['old'], r['new']); npost += 1
         LNMAP.append((r['b'], r['c'], r['v'], r['old'], r['new'], r.get('ln') or {}, 'sub'))
     log['장 밖 통일(post)'] = npost
+    # 12-26 장을 처음부터 새로 옮긴 것(nt/tr/ntt*): 절 글·절 풀이를 통째로 바꾸고, 밑줄 낱말은 ln 지도대로(이을 말이 없으면 뗌). 쓰기(ntw)의 sub·rev 는 새 본문을 보고 쓴 것이라 이 뒤에 한 번 더 시도한다
+    TRCH = set(); ntr = 0
+    for r in ntrows('tr'):
+        if 'h' in r and 'v' not in r: mz(r['b'])[r['c'] - 1]['h'] = r['h']; continue   # 소제목
+        b, c, v = r['b'], r['c'], r['v']; mz(b)[c - 1]['v'][v - 1] = r['new']; xc = xx(b).setdefault(str(c), {}); TRCH.add((b, c)); ntr += 1
+        xc.setdefault('vn', {}).pop(str(v), None)
+        if r.get('vn'): xc['vn'][str(v)] = [dict(z, fx=1) if z.get('m') == '개역과 달라진 곳' else dict(z, ix=1) if z.get('m') == '원어 해석' else dict(z) for z in r['vn']]
+        lv = xc.setdefault('ln', {}).get(str(v)) or []
+        for e in lv:
+            if e[1] not in r['new']: e[1] = (r.get('ln') or {}).get(e[1]) or ''
+        if lv: lv[:] = [e for e in lv if e[1]]
+        xc.setdefault('sp', {}).pop(str(v), None)
+        if r.get('sp'): xc['sp'][str(v)] = r['sp']
+    if TRCH:
+        still = []
+        for x_ in bad:   # 새 본문 기준으로 쓴 고침
+            if x_[0] in ('rev4', 'post') and (x_[1], x_[2]) in TRCH:
+                kind_ = 'rev' if x_[0] == 'rev4' else 'sub'; r = next((q for q in ntrows(kind_) if (q['b'], q['c'], q['v'], q['old']) == tuple(x_[1:5])), None); t = mz(x_[1])[x_[2] - 1]['v'][x_[3] - 1]
+                if r and t.count(r['old']) == 1:
+                    mz(x_[1])[x_[2] - 1]['v'][x_[3] - 1] = t.replace(r['old'], r['new']); LNMAP.append((r['b'], r['c'], r['v'], r['old'], r['new'], r.get('ln') or {}, kind_))
+                    if kind_ == 'rev': xx(r['b'])[str(r['c'])].setdefault('vn', {}).setdefault(str(r['v']), []).append({'he': r['he'], 'rd': r['rd'], 'm': '개역과 달라진 곳', 'fx': 1, 'krv': r['krv'], 'gl': r['gl'], 'now': r['new'], 't': r['why'], 'alt': [], 'pick': ''})
+                    continue
+            still.append(x_)
+        bad[:] = still
+    log['새로 옮긴 절(tr)'] = ntr
     # 바뀐 절의 밑줄 낱말 맞춤: 줄에 적은 ln 지도 → 없으면 old→new 치환
     nln = nvn = ndrop = 0
     P = lambda z: z.rstrip('.?!,')
@@ -231,6 +256,19 @@ if not CHECK:
         xc = xx(r['b']).setdefault(str(r['c']), {}); xc.setdefault('sp', {})[str(r['v'])] = r['sp']; nsp += 1
     log['장 머리·대화 표시'] = f'{nh} · {nsp}'
     for b, d in MZ.items(): json.dump(d, open(f'{OUTB}/mz/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    if TRCH:   # 새로 옮긴 장은 줄이 달라지니 대화 꼴(dg)을 그 장만 다시 계산
+        import tempfile; td = tempfile.mkdtemp(); dlg = mod('dialog', f'{R}/tools/dialog.py')
+        for d_ in ('x', 'mz'): os.makedirs(f'{td}/{d_}')
+        for b in sorted({b for b, _ in TRCH}): json.dump(XX[b], open(f'{td}/x/{b:02d}.json', 'w'), ensure_ascii=False); json.dump(MZ[b], open(f'{td}/mz/{b:02d}.json', 'w'), ensure_ascii=False)
+        keep_ = open(f'{R}/notes5/sp_fixlog_rest.json').read() if os.path.exists(f'{R}/notes5/sp_fixlog_rest.json') else None
+        dlg.run(td)
+        if keep_ is not None: open(f'{R}/notes5/sp_fixlog_rest.json', 'w').write(keep_)
+        for b, c in TRCH:
+            nd = json.load(open(f'{td}/x/{b:02d}.json')).get(str(c), {})
+            for k_ in ('dg', 'dq', 'dgh', 'sp'):
+                if k_ in nd: XX[b][str(c)][k_] = nd[k_]
+                else: XX[b][str(c)].pop(k_, None)
+        shutil.rmtree(td)
     for b, d in XX.items(): json.dump(d, open(f'{OUTB}/x/{b:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     log['본문 고침'] = f'표기 {len(rows(f"{R}/notes7/subfix2.jsonl")) + len(ntrows("sub"))} · 원어 {n4}'
     # 5-1. 새 카드·연결 (신약 장별 마무리) — 본문 고침 뒤라 term 은 고친 본문 기준

@@ -29,7 +29,7 @@ def _split(vs, S):    # 이름에만 밑줄이 있고 바로 뒤 '의 ○○'까
 def _load(b, c):
     return json.load(open(f'{R}/app/bible/mz/{b:02d}.json'))[c - 1]['v'], json.load(open(f'{R}/app/bible/x/{b:02d}.json')).get(str(c), {}).get('ln') or {}
 def check(fid):
-    m = re.match(r'ntw(\d\d)(\d{3})$', fid)
+    m = re.match(r'ntw(\d\d)(\d{3})([a-z]?)$', fid)
     if not m or int(m[1]) < 42: return [], []
     b, c = int(m[1]), int(m[2]); vs, LN = _load(b, c); LN = json.loads(json.dumps(LN)); err = []; warn = []
     vs = list(vs)
@@ -48,7 +48,8 @@ def check(fid):
     for r in _rows(f'{R}/notes7/nt/new/{fid}.jsonl'):   # 12-24 떠넘기는 연결 설명 금지
         if r.get('link') and (not r.get('why') or re.search(r'카드|해설', r['why'])): err.append(f'{r["v"]}절 ‘{r["term"]}’ 연결 설명이 없거나 다른 카드로 떠넘김: 누른 말의 답을 써요')
     S = _shown(vs, LN); Q = _rows(f'{R}/notes7/nt/ulq/{fid}.jsonl'); have = {q.get('v') for q in Q}
-    miss = [v for v in range(1, len(vs) + 1) if vs[v - 1].strip() and v not in have]
+    rng = [v['v'] for v in json.load(open(f'{R}/notes7/nt/kpk/{fid}.json'))['verses']]
+    miss = [v for v in rng if vs[v - 1].strip() and v not in have]
     if miss: err.append(f'핵심 물음 표(nt/ulq)에 빠진 절 {miss}')
     for q in Q:
         if not q.get('q'): continue

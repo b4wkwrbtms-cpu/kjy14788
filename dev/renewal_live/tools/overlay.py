@@ -565,4 +565,21 @@ for _f in sorted(glob.glob(f'{OUTB}/x/*.json')):
 log['주석 이름을 책 이름으로(엘리콧·매튜 풀)'] = _n[0]
 GK = mod('grko', f'{R}/notes7/grko.py'); log['헬라어 한글 읽기 붙임'] = GK.run(APP)   # 12-19 사용자: 헬라어만 쓰고 읽기 빠진 곳
 PA = mod('para', f'{R}/notes7/para.py'); log['문단 나눔'] = PA.run(APP)
+# 12-27 사용자: “어떤 게 깊이 푼 건지 잘 모르겠어” → 그 절에서 직접 깊이 푼 카드(본문 해설이 있는 카드, 사전·이어 보기 제외)의 id를 장마다 dp 에 적는다. 앱이 실선 밑줄로 그린다.
+_ndp = 0
+for _f in sorted(glob.glob(f'{OUTB}/x/[0-9][0-9].json')):
+    _d = json.load(open(_f)); _nf = _f.replace('/x/', '/nt/')
+    _N = json.load(open(_nf)) if os.path.exists(_nf) else {}
+    def _deep(i):
+        c = _N.get(i)
+        if not c or i.startswith('bg-') or '-dict-' in i: return False
+        n = sum(len(q) for s_ in (c.get('bl') or []) for it in (s_.get('it') or [s_]) for q in (it.get('p') or []) if isinstance(q, str))
+        return n >= 300
+    for _c, _ch in _d.items():
+        if not isinstance(_ch, dict) or 'ln' not in _ch: continue
+        _s = sorted({a[0] for arr in _ch['ln'].values() for a in arr if (len(a) < 4 or not a[3]) and _deep(a[0])})
+        if _s: _ch['dp'] = _s; _ndp += len(_s)
+        else: _ch.pop('dp', None)
+    json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['깊이 푼 카드 표시(dp)'] = _ndp
 for k, v in log.items(): print(k, ':', v)

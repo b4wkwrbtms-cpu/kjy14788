@@ -393,6 +393,7 @@ if not CHECK:
             if not cid or findcard(cid) is None: kbad.append(('kp', r.get('card'))); continue
             kv = xx(r['b']).setdefault(str(r['c']), {}).setdefault('kp', {}).setdefault(str(r['v']), [])
             if cid not in kv: kv.append(cid); nkp += 1
+            if r.get('why'): xx(r['b'])[str(r['c'])].setdefault('kw', {})[cid] = [r.get('t') or '', r['why']]   # 12-27 사용자: 왜 주목하는지 설명이 없다 → 관점과 까닭을 앱에 넘긴다
     nord = 0
     for bb in range(40, 67):
         if not os.path.exists(f'{OUTB}/nt/{bb:02d}.json'): continue

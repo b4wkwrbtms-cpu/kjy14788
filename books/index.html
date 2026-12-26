@@ -560,6 +560,7 @@ sup.vk.k-ix { color: #2f6fdb !important; font-weight: 800; }
 sup.vk.k-ms { color: #8b5cf6 !important; font-weight: 700; }
 sup.vk.k-sm { color: #2f9e5b !important; font-weight: 800; }
 i.vd { display: inline-block; width: .42em; height: .42em; border-radius: 50%; margin-left: 2px; vertical-align: .18em; font-style: normal; }
+.n-kel { margin: 1.1em 0 .4em; padding: .15em 0 .15em .95em; border-left: 3px solid #0a97ad; } .n-kel p { margin: .35em 0; } .n-kel .n-kelh { color: #0a97ad; font-weight: 700; font-size: .86em; letter-spacing: 0; } .n-kel .n-kelv { font-size: .86em; opacity: .7; }
 sup.vk.k-kp { color: #0a97ad !important; font-weight: 800; } i.vd.kp { background: #0a97ad; } a.nl.kp { text-decoration-color: #0a97ad !important; text-decoration-style: solid !important; text-decoration-thickness: 2px !important; }
 .nt-wy { margin: 0 0 14px; padding: 10px 12px; border-left: 3px solid #0a97ad; background: rgba(232,115,12,.08); border-radius: 6px; font-size: .9em; line-height: 1.6; }
 div.nt-wy { font-size: 1em; padding: 14px 14px 12px; } .sh-body div.nt-wy p { margin: 0 0 .5em; } .sh-body div.nt-wy p:last-child { margin: 0; }
@@ -1565,10 +1566,13 @@ function bibDocHtml(d) {
 const paras = (t, cls) => String(t || "").split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p${cls ? ` class="${cls}"` : ""}>${refHtml(x.trim())}</p>`).join("");
 const heTerm = tm => `<span class="tm"><bdi dir="rtl" lang="he">${esc(tm[0] || "")}</bdi><small><b>${esc(tm[1] || "")}</b>${esc(tm[2] || "")}</small></span>`;
 const grTerm = m => `<span class="tm"><bdi lang="el">${esc(m.he)}</bdi><small><b>${esc(m.rd || "")}</b>${esc(m.gl || "")}</small></span>`;
-function noteHtml(n, b, c) {
+const KELV = { K1: ["비어 있는 자리", "있을 법한데 없는 말, 뜻밖의 행동에서 멈춰요"], K2: ["한 낱말의 길", "이 절의 한 낱말이 성경을 따라 그리스도께 닿는 길을 따라가요"], K3: ["대신 치른 값", "누가 값을 대신 치르는지, 누가 대신 서는지를 봐요"], K4: ["마음 아래의 사랑", "행동 아래에서 무엇을 더 사랑하고 있는지를 봐요"], K5: ["두 가지 길 잃음", "규칙을 깨는 사람과 규칙으로 자기를 구하려는 사람을 함께 봐요"], K6: ["받아들임이 먼저", "명령보다 은혜와 선물이 먼저 나오는 자리를 봐요"], K7: ["우리 편이 된 성품", "두려운 하나님의 성품이 복음 안에서 우리 편이 되는 곳을 봐요"], K8: ["규칙과 뒤집힘", "그때의 관습을 알아야 보이는 뒤집힘을 봐요"], K9: ["심고 거두기", "사람이 바라던 말이 하나님의 행동으로 돌아오는 곳을 봐요"], K10: ["말의 무게", "그 말이 당시 사회에서 지닌 무게를 봐요"], K11: ["감정의 문장", "탄식과 버려짐의 말을 그리스도가 먼저 겪으신 곳을 봐요"], K12: ["두 사람의 대조", "같은 일에 다르게 반응한 두 사람을 나란히 봐요"], K13: ["되풀이", "같은 낱말이 거듭 나오는 곳에서 누가 주어인지, 어디서 달라지는지를 봐요"] };
+function kelWhyHtml(b, c, id) { const x = id && xChap(b, c), kw = x && x.kw && x.kw[id]; if (!kw) return ""; const v = KELV[kw[0]]; return `<div class="n-kel"><p class="n-kelh">켈러라면 여기서 멈춰요${v ? ` · ${esc(v[0])}` : ""}</p><p>${refHtml(kw[1])}</p>${v ? `<p class="n-kelv">켈러의 설교에 자주 나오는 읽는 법이에요. ${esc(v[1])}.</p>` : ""}</div>`; }
+function noteHtml(n, b, c, id) {
   const k = NK[n.k] || ["해설", ""];
   let h = `<div class="n-head"><span class="n-badge ${k[1]}">${esc(n.b || k[0])}</span><small>${esc(n.l || "")}</small></div><h3>${esc(n.t).replace(/([‘“])/g, "$1\u2060")}</h3>`;   /* 여는 따옴표만 줄 끝에 남지 않게 */
   if (n.s) h += paras(n.s, "n-brief");
+  h += kelWhyHtml(b, c, id);
   if (n.tm && n.tm.length) h += `<div class="tms">${n.tm.map(heTerm).join("")}</div>`;
   (n.bl || []).forEach((bl, i) => {
     h += `<details class="n-bl"${i === 0 ? " open" : ""}><summary>${esc(bl.s || "더 읽기")}</summary>` + (bl.it || []).map(it => (it.h ? `<h4>${esc(it.h)}</h4>` : "") + (it.tm ? `<div class="tms">${it.tm.map(heTerm).join("")}</div>` : "") + (it.f ? `<p class="n-form">${esc(it.f)}</p>` : "") + (it.p || []).map(p => `<p>${refHtml(p)}</p>`).join("") + (it.src && it.src.length ? `<p class="n-src">${it.src.map(([t, u]) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || "자료")}</a>` : esc(t)).join(" · ")}</p>` : "")).join("") + `</details>`;
@@ -1589,7 +1593,7 @@ async function bibNote(id, wy, at) {   /* at: 누른 절과 말. 다른 절의 �
       if (kel.ready) extra += kelMentionsHtml(kelAtV(b, d.c, vv), 4);
     }
   }
-  fillSheet(n ? (wy ? (at && at.v && !wy.startsWith("이 해설은 ") ? `<div class="nt-wy"><p class="nt-wyh"><small>${esc(BIB[b][0])} ${d.c}:${at.v}</small>${esc(at.w)}</p>${wy.split(/\n+/).map(x => `<p>${refHtml(x)}</p>`).join("")}</div><details class="nt-fold"><summary>함께 읽을 카드 · ${esc(n.t || "")}</summary>${noteHtml(n, b, d.c)}</details>` : `<p class="nt-wy">${esc(wy)}</p>` + noteHtml(n, b, d.c)) : noteHtml(n, b, d.c)) + extra : `<p class="sh-more">해설을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 눌러 주세요.</p>`, n ? `${(NK[n.k] || ["해설"])[0]} 해설 · ${BIB[b][0]} ${d.c}장` : "해설");
+  fillSheet(n ? (wy ? (at && at.v && !wy.startsWith("이 해설은 ") ? `<div class="nt-wy"><p class="nt-wyh"><small>${esc(BIB[b][0])} ${d.c}:${at.v}</small>${esc(at.w)}</p>${wy.split(/\n+/).map(x => `<p>${refHtml(x)}</p>`).join("")}</div><details class="nt-fold"><summary>함께 읽을 카드 · ${esc(n.t || "")}</summary>${noteHtml(n, b, d.c, id)}</details>` : `<p class="nt-wy">${esc(wy)}</p>` + noteHtml(n, b, d.c, id)) : noteHtml(n, b, d.c, id)) + extra : `<p class="sh-more">해설을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 눌러 주세요.</p>`, n ? `${(NK[n.k] || ["해설"])[0]} 해설 · ${BIB[b][0]} ${d.c}장` : "해설");
   if (nt) { const box = $("pgc").querySelector("[data-ntall]"); if (box && !box.dataset.named) { box.dataset.named = "1"; box.querySelectorAll("[data-nt]").forEach(bt => { const x = nt[bt.dataset.nt]; if (x) bt.textContent = x.t; }); } }
 }
 function altHtml(m, always) {

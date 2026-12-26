@@ -101,7 +101,8 @@ for n, x, y in parts:
             for e_ in SJ.notes(w_, b, c, v_):
                 if e_['v1'] != v_ and not (e_['v1'] < v_ and v_ == rng[0]): continue   # 여러 절 묶음은 첫 절에만
                 t_ = re.sub(r'\s+', ' ', e_['text']).strip()
-                got.append({'작품': w_, '부르는 이름': SJ.WHO[w_][0], '절': f"{e_['v1']}" + (f"–{e_['v2']}" if (e_.get('v2') or e_['v1']) != e_['v1'] else ''), '길이': len(t_), '앞머리': t_[:420]})
+                got.append({'작품': w_, '부르는 이름': SJ.WHO[w_][0], '절': f"{e_['v1']}" + (f"–{e_['v2']}" if (e_.get('v2') or e_['v1']) != e_['v1'] else ''), '길이': len(t_), '앞머리': t_[:160]}) if len(t_) >= 60 else None
+        got = [g_ for g_ in got if g_]
         if got: sj[str(v_)] = got
     pk['서재(로컬 주석) 발췌 — 인용은 seojae.py 로 전문을 읽고, 장부 자료는 "서재"'] = sj
     trf = f'{N}/nt/tr/ntt{b}{c:03d}.jsonl'

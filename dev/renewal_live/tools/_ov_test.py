@@ -583,4 +583,22 @@ for _f in sorted(glob.glob(f'{OUTB}/x/[0-9][0-9].json')):
         else: _ch.pop('dp', None)
     json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
 log['깊이 푼 카드 표시(dp)'] = _ndp
+# 12-27 사용자: 켈러 밑줄에 왜 주목하는지 설명이 없다 → 창세기~사무엘상(옛 꼴 카드)의 관점·까닭도 kw 로 넘긴다(원본 notes3/out 의 kp 칸)
+_nkw = 0; _KW = {}
+for _f in glob.glob(f'{R}/notes3/out/sw-*.json'):
+    try: _o = json.load(open(_f))
+    except Exception: continue
+    _k = _o.get('kp')
+    if isinstance(_k, dict) and _k.get('why') and not re.search('꾸러미|묶음|이 카드는|작업자|총괄|장부', _k['why']):
+        _KW.setdefault(_o.get('b'), []).append((_o.get('c'), _o.get('link') or _o['id'], _k.get('t') or '', _k['why']))
+for _b, _L in _KW.items():
+    _f = f'{OUTB}/x/{_b:02d}.json'
+    if not os.path.exists(_f): continue
+    _d = json.load(open(_f))
+    for _c, _i, _t, _w in _L:
+        _ch = _d.get(str(_c))
+        if not _ch or not any(_i in v for v in (_ch.get('kp') or {}).values()): continue
+        if _i not in _ch.setdefault('kw', {}): _ch['kw'][_i] = [_t, _w]; _nkw += 1
+    json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['켈러 까닭(옛 카드, kw)'] = _nkw
 for k, v in log.items(): print(k, ':', v)

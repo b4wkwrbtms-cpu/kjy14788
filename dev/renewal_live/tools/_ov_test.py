@@ -642,6 +642,26 @@ for _b, _L in _KW.items():
         if _i not in _ch.setdefault('kw', {}): _ch['kw'][_i] = [_t, _w]; _nkw += 1
     json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
 log['켈러 까닭(옛 카드, kw)'] = _nkw
+# 12-28: 켈러 표시(kp) 옮기기·떼기. notes7/nt/kpfix/{묶음}.jsonl {b, c, v, id, to?: 옮길 절, term?: 그 절 그 밑줄에 지금 걸린 카드로 바꿈(까닭 줄도 함께)}. 카드 연결을 끊은 자리에 초록만 남는 것을 막는다
+_kpn = 0; _kpbad = []; _KPM = {}   # _KPM: 까닭 줄이 옮겨 간 새 카드(옛 id 로 적힌 kwfix 가 따라가게)
+for _f in sorted(glob.glob(f'{R}/notes7/nt/kpfix/*.jsonl')):
+    if os.path.basename(_f)[:-6] not in KDONE: continue
+    for _l in open(_f):
+        if not _l.strip(): continue
+        _r = json.loads(_l); _xf = f'{OUTB}/x/{_r["b"]:02d}.json'; _d = json.load(open(_xf)); _ch = _d.get(str(_r['c'])) or {}
+        _kp = _ch.get('kp') or {}; _v = str(_r['v'])
+        if _r['id'] not in _kp.get(_v, []): _kpbad.append((_r['c'], _r['v'], _r['id'])); continue
+        _t = _r['id']; _tv = str(_r.get('to') or _v)
+        if _r.get('term'):
+            _t = next((a[0] for a in _ch['ln'].get(_tv, []) if a[1] == _r['term']), None)
+            if not _t: _kpbad.append((_r['c'], _r['v'], _r['term'])); continue
+        _kp[_v].remove(_r['id'])
+        if not _kp[_v]: del _kp[_v]
+        if _r.get('to') or _r.get('term'):
+            if _t not in _kp.setdefault(_tv, []): _kp[_tv].append(_t)
+            if _t != _r['id'] and _r['id'] in (_ch.get('kw') or {}): _ch['kw'][_t] = _ch['kw'].pop(_r['id']); _KPM[(_r['b'], str(_r['c']), _r['id'])] = _t
+        _kpn += 1; json.dump(_d, open(_xf, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['켈러 표시 고침(kpfix)'] = f'{_kpn}, 못 찾음 {_kpbad}'
 # 12-27: 켈러 까닭(kw) 한 줄 고침. notes7/nt/kwfix/{묶음}.jsonl {b, c, id, old, new} (new 가 비면 그 줄을 뺀다). 카드를 고친 뒤 까닭 줄이 어긋나던 문제
 _kwn = 0; _kwbad = []
 for _f in sorted(glob.glob(f'{R}/notes7/nt/kwfix/*.jsonl'), key=lambda f: (not os.path.basename(f).startswith('ntx'), f)):   # 총괄 묶음(ntx)이 먼저: 확인 작업자는 그 뒤 글자를 보고 쓴다
@@ -649,6 +669,7 @@ for _f in sorted(glob.glob(f'{R}/notes7/nt/kwfix/*.jsonl'), key=lambda f: (not o
     for _l in open(_f):
         if not _l.strip(): continue
         _r = json.loads(_l); _xf = f'{OUTB}/x/{_r["b"]:02d}.json'; _d = json.load(open(_xf)); _kw = (_d.get(str(_r['c'])) or {}).get('kw') or {}
+        if _r['id'] not in _kw: _r['id'] = _KPM.get((_r['b'], str(_r['c']), _r['id']), _r['id'])
         _e = _kw.get(_r['id'])
         if not _e or _r['old'] not in _e[1]: _kwbad.append((_r['c'], _r['id'], _r['old'][:20])); continue
         if _r.get('drop'): del _kw[_r['id']]

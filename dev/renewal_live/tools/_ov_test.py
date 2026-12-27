@@ -38,6 +38,7 @@ def each_nt(fn):
         d = json.load(open(f)); ch = fn(d)
         if ch: json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
 
+_ALLCF = []   # 12-27: 통째로 다시 쓴 사전 카드(dict/out)에 덮이는 cfix 를 그 뒤에 다시 붙이려고 모아 둔다
 _LATECF = []   # 12-27: 이름 바꿈(엘리콧 주석 등) 뒤의 글자로 쓴 늦은 cfix 는 그 단계 뒤에 한 번 더 붙인다
 def str_replace_in(obj, old, new):
     """카드 안 모든 문자열에서 old 를 new 로(첫 번째 맞는 문자열 하나)."""
@@ -349,7 +350,7 @@ if not CHECK:
                     for i_, p_ in enumerate(ps):
                         if isinstance(p_, str): ps[i_] = GK0.fix_para(p_)[0]
     kbad = []; nkc = nka = nkp = 0
-    _LATECF.clear()
+    _LATECF.clear(); _ALLCF.clear()
     MT = lambda b: b.startswith(('ntv40', 'ntx40'))   # 12-20: 마가부터 쓰기(ntw)는 마태 마감·검증 뒤 배포본을 보고 썼다 → 그 뒤에, 그 권 검증(ntv41…)은 다시 그 뒤에
     for KD in ([b for b in KDONE if b.startswith('ntk')], [b for b in KDONE if b.startswith('ntf40')], [b for b in KDONE if MT(b)], [b for b in KDONE if b.startswith('ntw')], [b for b in KDONE if (b.startswith(('ntv', 'ntx')) or (b.startswith('ntf') and not b.startswith('ntf40'))) and not MT(b)], [b for b in KDONE if b.startswith(('nti', 'ntl'))]):   # 12-22: IVP 보강(nti)·근거 장부(ntl)는 배포본(총괄 zz 뒤)을 보고 쓰므로 맨 뒤 무리   # 12-20: 마가부터 마감 정리(ntf41…)는 쓰기(ntw) 뒤, 검증 묶음과 같은 무리   # 보강 → 마감 정리 → 장별 검증 고침   # 보강 먼저, 마감 정리는 그 뒤
         def _cfix(r):
@@ -363,6 +364,7 @@ if not CHECK:
             return ok_
         retry = []
         for r in krows('cfix', KD):
+            _ALLCF.append(r)
             if not _cfix(r): retry.append(r); continue
             nkc += 1
         for r in krows('add', KD):
@@ -546,6 +548,20 @@ for _f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
             _d[_k] = _c; _ch = True; _dn += 1
     if _ch: json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('사전 카드 다시 씀 :', len(_DC), '장, 사본', _dn)
+# 12-27: 통째로 다시 쓴 카드가 그 뒤에 쓴 손보기·확인 고침(cfix)을 덮는다(창 10장 확인에서 드러남) → 새 카드에 옛 글자가 있고 새 글자가 아직 없으면 다시 붙인다
+_rc = 0
+if _DC:
+    _rows = [r for r in _ALLCF if r['id'] in _DC and r.get('old')]
+    if _rows:
+        for _f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
+            _d = json.load(open(_f)); _ch = False
+            for _r in _rows:
+                if _r['id'] in _d:
+                    _s = json.dumps(_d[_r['id']], ensure_ascii=False)
+                    if json.dumps(_r['old'], ensure_ascii=False)[1:-1] in _s and not (_r.get('new') and json.dumps(_r['new'], ensure_ascii=False)[1:-1] in _s):
+                        if str_replace_in(_d[_r['id']], _r['old'], _r['new']): _ch = True; _rc += 1
+            if _ch: json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['다시 쓴 사전 카드에 cfix 다시 붙임'] = _rc
 # 7. forms, para
 FM = mod('forms', f'{R}/notes7/forms.py'); FM.run(OUTB)
 # 12-26 밤: 엘리콧 주석의 복음서는 플럼프터가, 매튜 풀 주석의 복음서는 이어 쓴 사람이 썼다 → 사람 이름을 책 이름으로(출처 칸은 그대로)
@@ -574,6 +590,7 @@ if _LATECF:
         _ok = False
         for _f, _d in _files.items():
             if _r['id'] in _d and str_replace_in(_d[_r['id']], _r['old'], _r['new']): _ok = True; _dirty.add(_f)
+            elif _r['id'] in _d and _r.get('new') and json.dumps(_r['new'], ensure_ascii=False)[1:-1] in json.dumps(_d[_r['id']], ensure_ascii=False): _ok = True   # 다시 쓴 사전 카드 단계에서 이미 붙은 줄
         if _ok: _lc += 1
         else: _still.append(('cfix', _r.get('_b'), _r['id'], _r['old'][:30]))
     for _f in _dirty: json.dump(_files[_f], open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))

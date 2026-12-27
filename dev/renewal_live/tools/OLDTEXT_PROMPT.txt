@@ -1,0 +1,44 @@
+한국어 성경(20대 해요체 리뉴얼본) **본문 고침 결정**이에요. 범위: {RANGE}. 묶음 이름 "{XID}".
+검증자들이 이 장들의 우리 본문을 히브리어와 한 절씩 맞대어 ‘본문 고칠 것’ 후보를 냈어요: /home/claude/renewal/notes7/nt/probe/{LIST} (줄마다 c 장, 자리, 문장(지금 본문), 근거, 제안). 너는 후보를 **하나씩 히브리어 원문에서 직접 확인하고** 고칠지 정해서, 본문 고침 파일을 만드는 사람이에요. 사용자 지시: “고치면서 오류가 발견됐는데 본문에도 영향 있는 것은 꼭 다 고쳐 줘야 해.” 그리고 “본문은 그대로 두고 … 문제 있거나 해석이 잘못되어 있거나 문맥이 이상한 곳은 고치는 방향으로.”
+
+## 확인하는 법
+- 지금 본문 /home/claude/renewal/app/bible/mz/BB.json (리스트[장-1]['v'][절-1], 창 01). 개역한글 /home/claude/renewal/app/bible/krv/BB.json. 히브리어 /home/claude/bw/orig/BB/CCC.json (절마다 [낱말, 사전 번호, 형태 표시]), 사전 `python3 /home/claude/renewal/notes7/seojae.py lex H####`.
+- 그 절의 밑줄 말과 절 풀이(now 글자): /home/claude/renewal/app/bible/x/BB.json 의 ['장']['ln']['절'] (각 [카드 id, 밑줄 글자, …]) 와 ['장']['vn']['절'] (각 풀이의 now).
+
+## 고치는 기준
+- **고쳐요**: 원어에 있는 말이 빠져 뜻이 달라지거나 줄어든 곳, 원어에 없는 말을 보태 뜻이 달라진 곳, 주어·대상·말한 사람·시제·단수/복수가 원어와 다른 곳, 같은 장(또는 바로 이어지는 장)에서 같은 원어를 뜻이 달라 보이게 다르게 옮겨 되풀이가 안 들리는 곳, 절 풀이·카드가 맞게 말하는 원어 뜻과 본문이 어긋나는 곳, 괄호 풀이가 근거 없는 곳.
+- **그대로 둬요**: 뜻이 같은 우리말 다듬기(말투·어순), 원어의 접속사 하나를 문맥에 맞게 풀거나 생략한 것처럼 뜻에 영향이 없는 것, 우리말로는 주어를 되풀이하지 않아도 분명한 곳, 책 전체에서 쓰는 표기 약속(‘그룹 천사’, 지명 현대식, 인명 개역한글). 그대로 두는 것도 까닭을 적어요.
+- 한 낱말을 고치면 **같은 원어가 나오는 가까운 절**(후보가 짚은 절, 예: 6:17과 9:15, 7:11과 8:2)도 함께 맞춰요. 범위 밖 책의 절은 고치지 말고 ‘뒤로 넘길 것’에 적어요.
+- 고친 글은 20대 해요체 리뉴얼본의 본문 말투(서술은 ‘~했다’, 대화는 지금 본문의 말투 그대로)를 지켜요. 다른 번역 본문을 통째로 가져오지 않아요.
+
+## 내는 것
+- `/home/claude/renewal/notes7/nt/sub/{XID}.jsonl`: 고침마다 `{"b":{BN},"c":장,"v":절,"old":"지금 그 절에 꼭 한 번 나오는 글자","new":"고친 글자","why":"히브리어 낱말(읽기)과 형태, 개역한글 글자, 왜 고치는지 한두 문장(해요체. 독자가 절 풀이로 볼 수 있는 말투)","ln":{"글자가 바뀌는 밑줄 말 전체":"바뀐 뒤 밑줄 말 전체"}}`.
+  - **old 를 정하는 법이 중요해요.** 그 절의 절 풀이 now 글자나 밑줄 말이 고침에 걸리면, old 를 그 now(또는 밑줄) 글자와 **똑같이** 잡거나 그것을 통째로 품게 잡고, 밑줄은 `ln` 에 옛 글자→새 글자로 적어요. 한 절에 고침이 여럿이면 줄을 나누고, 위 줄을 적용한 뒤의 글자를 기준으로 다음 줄의 old 를 써요.
+- `/home/claude/renewal/notes7/nt/probe/{XID}.keep.md`: 그대로 둔 후보(장:절, 까닭), 뒤로 넘길 것(다른 책의 같은 원어 등), 그리고 고친 절마다 “이 고침으로 틀어지는 카드·절 풀이 글”(예: ‘우리 본문은 ~로 옮기지 못했어요’ 같은 문장)을 한 줄씩. 다음 사람이 카드를 새 본문에 맞출 때 봐요.
+- **스스로 확인**: 아래를 돌려 ‘없는 밑줄’과 ‘없는 풀이’가 0이 될 때까지 old·ln 을 고쳐요.
+```
+cd /home/claude/renewal && python3 - <<'PY'
+import json
+d=json.load(open('notes7/ff/done.json'))+['{XID}']; json.dump(d,open('notes7/ff/done_test.json','w'),ensure_ascii=False)
+PY
+sed 's#notes7/ff/done.json#notes7/ff/done_test.json#g' tools/overlay.py > tools/_ov_test.py && OVERLAY_OUT=/tmp/ovX python3 tools/_ov_test.py > /tmp/ovX.log 2>&1; grep -n "Traceback" /tmp/ovX.log
+python3 - <<'PY'
+import json,re
+mz=json.load(open('/tmp/ovX/bible/mz/{BB}.json')); x=json.load(open('/tmp/ovX/bible/x/{BB}.json'))
+for c in range({C1},{C2}+1):
+    ch=x[str(c)]; t=mz[c-1]['v']
+    for v,ls in ch.get('ln',{}).items():
+        for l in ls:
+            if l[1] not in t[int(v)-1]: print('없는 밑줄',c,v,l[1])
+    for v,ns in ch.get('vn',{}).items():
+        for n in ns:
+            if n.get('now') and re.sub(r'\s+',' ',n['now']) not in re.sub(r'\s+',' ',t[int(v)-1]): print('없는 풀이',c,v,n['now'])
+rows=[json.loads(l) for l in open('/home/claude/renewal/notes7/nt/sub/{XID}.jsonl')]
+for r in rows:
+    if r['new'] not in t.__class__(mz[r['c']-1]['v'])[r['v']-1] and r['new'].split('\n')[0] not in mz[r['c']-1]['v'][r['v']-1]: print('안 들어간 고침',r['c'],r['v'],r['new'][:30])
+print('확인 끝')
+PY
+```
+  (빌드는 두세 분 걸려요. 다른 묶음 파일과 app/bible, done.json 은 건드리지 않아요. 임시 파일은 /tmp/{XID}_work/ 에만.)
+- 보고 여섯 줄 안: 첫 줄에 어떤 모델인지, 후보 수, 고친 수와 그대로 둔 수, 고친 것 가운데 뜻이 가장 크게 달라지는 셋(전 → 후), 빌드 확인 결과, 총괄에게.
+- 인터넷을 쓰지 않아요. /home/claude/lib 안의 git 복제본은 파일을 열 때 몰래 내려받을 수 있으니, git 명령을 쓸 때는 앞에 `GIT_NO_LAZY_FETCH=1` 을 붙여요.

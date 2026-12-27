@@ -18,6 +18,8 @@ for b, c in zip(map(int, a[0::2]), map(int, a[1::2])):
     krv = json.load(open(f'{R}/app/bible/krv/{b:02d}.json'))[c - 1]; kv = krv['v'] if isinstance(krv, dict) else krv
     def mine(i):
         if re.match(rf'(ot|sw|nt|nn)-{b:02d}-0*{c}-', i): return True
+        z = re.match(r'(?:ot|sw|nt|nn)-(\d\d)-(\d{3})-', i)
+        if z and (int(z[1]), int(z[2])) in where[i]: return False   # 이름의 장에도 걸려 있으면 그 장만 맡음(12-28, 두 사람이 같은 카드를 고치던 문제)
         if re.match(r'bg-|.*-dict-', i): return False
         return min(where[i]) == (b, c)   # 여러 장에 걸린 카드는 맨 처음 걸린 장에서 봄
     own = {}; verses = []

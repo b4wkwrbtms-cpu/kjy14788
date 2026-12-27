@@ -38,6 +38,7 @@ def each_nt(fn):
         d = json.load(open(f)); ch = fn(d)
         if ch: json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
 
+_LATECF = []   # 12-27: 이름 바꿈(엘리콧 주석 등) 뒤의 글자로 쓴 늦은 cfix 는 그 단계 뒤에 한 번 더 붙인다
 def str_replace_in(obj, old, new):
     """카드 안 모든 문자열에서 old 를 new 로(첫 번째 맞는 문자열 하나)."""
     if isinstance(obj, dict):
@@ -348,6 +349,7 @@ if not CHECK:
                     for i_, p_ in enumerate(ps):
                         if isinstance(p_, str): ps[i_] = GK0.fix_para(p_)[0]
     kbad = []; nkc = nka = nkp = 0
+    _LATECF.clear()
     MT = lambda b: b.startswith(('ntv40', 'ntx40'))   # 12-20: 마가부터 쓰기(ntw)는 마태 마감·검증 뒤 배포본을 보고 썼다 → 그 뒤에, 그 권 검증(ntv41…)은 다시 그 뒤에
     for KD in ([b for b in KDONE if b.startswith('ntk')], [b for b in KDONE if b.startswith('ntf40')], [b for b in KDONE if MT(b)], [b for b in KDONE if b.startswith('ntw')], [b for b in KDONE if (b.startswith(('ntv', 'ntx')) or (b.startswith('ntf') and not b.startswith('ntf40'))) and not MT(b)], [b for b in KDONE if b.startswith(('nti', 'ntl'))]):   # 12-22: IVP 보강(nti)·근거 장부(ntl)는 배포본(총괄 zz 뒤)을 보고 쓰므로 맨 뒤 무리   # 12-20: 마가부터 마감 정리(ntf41…)는 쓰기(ntw) 뒤, 검증 묶음과 같은 무리   # 보강 → 마감 정리 → 장별 검증 고침   # 보강 먼저, 마감 정리는 그 뒤
         def _cfix(r):
@@ -387,7 +389,7 @@ if not CHECK:
             nka += 1
         for r in retry:   # 12-20: 같은 묶음 무리의 문단 바꿈(add) 뒤에 생긴 글을 고치는 줄은 add 뒤에 한 번 더
             if _cfix(r): nkc += 1
-            else: kbad.append(('cfix', r['_b'], r['id'], r['old'][:30]))
+            else: kbad.append(('cfix', r['_b'], r['id'], r['old'][:30])); _LATECF.append(r)
         for r in krows('kp', KD):
             cid = kid(r)
             if not cid or findcard(cid) is None: kbad.append(('kp', r.get('card'))); continue
@@ -564,6 +566,22 @@ for _f in sorted(glob.glob(f'{OUTB}/x/*.json')):
     _d = json.load(open(_f)); _d2 = _who(_d, _n)
     if _d2 != _d: json.dump(_d2, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
 log['주석 이름을 책 이름으로(엘리콧·매튜 풀)'] = _n[0]
+# 12-27: 앱에 보이는 글자(이름 바꿈 뒤)로 쓴 cfix 가 앞 단계에서 못 붙었으면 여기서 다시 붙인다
+_lc = 0; _still = []
+if _LATECF:
+    _files = {f: json.load(open(f)) for f in sorted(glob.glob(f'{OUTB}/nt/*.json'))}; _dirty = set()
+    for _r in _LATECF:
+        _ok = False
+        for _f, _d in _files.items():
+            if _r['id'] in _d and str_replace_in(_d[_r['id']], _r['old'], _r['new']): _ok = True; _dirty.add(_f)
+        if _ok: _lc += 1
+        else: _still.append(('cfix', _r.get('_b'), _r['id'], _r['old'][:30]))
+    for _f in _dirty: json.dump(_files[_f], open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+    _kb = [k for k in (log.get('보강 못 붙임') or []) if not (k[0] == 'cfix' and any(k[1] == _r.get('_b') and k[2] == _r['id'] and k[3] == _r['old'][:30] for _r in _LATECF))] + _still
+    if _kb: log['보강 못 붙임'] = _kb
+    else: log.pop('보강 못 붙임', None)
+    log['늦은 cfix 다시 붙임'] = _lc
+
 GK = mod('grko', f'{R}/notes7/grko.py'); log['헬라어 한글 읽기 붙임'] = GK.run(APP)   # 12-19 사용자: 헬라어만 쓰고 읽기 빠진 곳
 PA = mod('para', f'{R}/notes7/para.py'); log['문단 나눔'] = PA.run(APP)
 # 12-27 사용자: “어떤 게 깊이 푼 건지 잘 모르겠어” → 그 절에서 직접 깊이 푼 카드(본문 해설이 있는 카드, 사전·이어 보기 제외)의 id를 장마다 dp 에 적는다. 앱이 실선 밑줄로 그린다.

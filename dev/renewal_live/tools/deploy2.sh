@@ -13,4 +13,5 @@ git add -A bible books/sw.js && git commit -qm "$VER: $MSG
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01F8jn36rJ2Yy86BxJJDZ5Eb" && git push -q origin main && git log --oneline -1 | cut -c1-70
+python3 /home/claude/renewal/notes7/bridge.py /home/claude/renewal/app/bible > /home/claude/renewal/notes7/nt/bridge/_last.log 2>&1 && echo "구약↔신약 색인 다시 만듦" || echo "!! 구약↔신약 색인 만들기 실패"
 bash /home/claude/renewal/tools/savework.sh "$VER"

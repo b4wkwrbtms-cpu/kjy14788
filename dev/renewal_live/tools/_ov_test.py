@@ -558,7 +558,7 @@ if _DC:
             for _r in _rows:
                 if _r['id'] in _d:
                     _s = json.dumps(_d[_r['id']], ensure_ascii=False)
-                    if json.dumps(_r['old'], ensure_ascii=False)[1:-1] in _s and not (_r.get('new') and json.dumps(_r['new'], ensure_ascii=False)[1:-1] in _s):
+                    if json.dumps(_r['old'], ensure_ascii=False)[1:-1] in _s and not (_r.get('new') and _r['old'] in _r['new'] and json.dumps(_r['new'], ensure_ascii=False)[1:-1] in _s):   # 보태는 고침(old 가 new 안)만 '이미 붙음'을 new 로 가린다. 줄이는 고침(new 가 old 안)은 old 가 있으면 붙인다
                         if str_replace_in(_d[_r['id']], _r['old'], _r['new']): _ch = True; _rc += 1
             if _ch: json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
 log['다시 쓴 사전 카드에 cfix 다시 붙임'] = _rc
@@ -589,8 +589,10 @@ if _LATECF:
     for _r in _LATECF:
         _ok = False
         for _f, _d in _files.items():
-            if _r['id'] in _d and str_replace_in(_d[_r['id']], _r['old'], _r['new']): _ok = True; _dirty.add(_f)
-            elif _r['id'] in _d and _r.get('new') and json.dumps(_r['new'], ensure_ascii=False)[1:-1] in json.dumps(_d[_r['id']], ensure_ascii=False): _ok = True   # 다시 쓴 사전 카드 단계에서 이미 붙은 줄
+            if _r['id'] not in _d: continue
+            _s = json.dumps(_d[_r['id']], ensure_ascii=False); _hn = bool(_r.get('new')) and json.dumps(_r['new'], ensure_ascii=False)[1:-1] in _s; _ho = json.dumps(_r['old'], ensure_ascii=False)[1:-1] in _s
+            if _hn and (_r['old'] in _r['new'] or not _ho): _ok = True   # 이미 붙은 줄은 또 붙이지 않는다(보태는 고침이 두 번 찍히던 문제). 줄이는 고침은 old 가 남아 있으면 붙인다
+            elif str_replace_in(_d[_r['id']], _r['old'], _r['new']): _ok = True; _dirty.add(_f)
         if _ok: _lc += 1
         else: _still.append(('cfix', _r.get('_b'), _r['id'], _r['old'][:30]))
     for _f in _dirty: json.dump(_files[_f], open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))

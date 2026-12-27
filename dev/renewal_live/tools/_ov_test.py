@@ -215,6 +215,10 @@ if not CHECK:
         pat = ''.join(re.escape(ch) + r'(?:\([^()]*\))?' for ch in sub)
         m = re.search(pat, t); return m.group(0) if m else None
     for r in ntrows('vn'):
+        if r.get('add'):   # 12-27: 풀이가 없던 절에 새 절 풀이 {b,c,v,add:{he,rd,m,now,t…}}
+            _l = xx(r['b']).setdefault(str(r['c']), {}).setdefault('vn', {}).setdefault(str(r['v']), [])
+            if not any(m.get('now') == r['add'].get('now') for m in _l): _l.append(dict({'fx': 0, 'mk': 0, 'krv': '', 'gl': '', 'was': '', 'alt': [], 'pick': ''}, **r['add'])); nv += 1
+            continue
         vl = xx(r['b']).get(str(r['c']), {}).get('vn', {}).get(str(r['v']))
         if not vl: vmiss.append((r['b'], r['c'], r['v'])); continue
         hit = None
@@ -648,7 +652,9 @@ for _f in sorted(glob.glob(f'{R}/notes7/nt/kwfix/*.jsonl'), key=lambda f: (not o
         _e = _kw.get(_r['id'])
         if not _e or _r['old'] not in _e[1]: _kwbad.append((_r['c'], _r['id'], _r['old'][:20])); continue
         if _r.get('drop'): del _kw[_r['id']]
-        else: _e[1] = _e[1].replace(_r['old'], _r['new'], 1)
+        else:
+            _e[1] = _e[1].replace(_r['old'], _r['new'], 1)
+            if _r.get('k'): _e[0] = _r['k']   # 관점 기호가 깨진 줄
         _kwn += 1; json.dump(_d, open(_xf, 'w'), ensure_ascii=False, separators=(',', ':'))
 log['켈러 까닭 고침(kwfix)'] = f'{_kwn}, 못 찾음 {_kwbad}'
 for k, v in log.items(): print(k, ':', v)

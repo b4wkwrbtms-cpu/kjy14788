@@ -678,4 +678,24 @@ for _f in sorted(glob.glob(f'{R}/notes7/nt/kwfix/*.jsonl'), key=lambda f: (not o
             if _r.get('k'): _e[0] = _r['k']   # 관점 기호가 깨진 줄
         _kwn += 1; json.dump(_d, open(_xf, 'w'), ensure_ascii=False, separators=(',', ':'))
 log['켈러 까닭 고침(kwfix)'] = f'{_kwn}, 못 찾음 {_kwbad}'
+# 12-28: 같은 원어(미후츠 라마하네)가 ‘진 밖’과 ‘진영 밖’으로 갈려 있던 것을 ‘진영 밖’으로 맞춘다(본문·카드·연결 설명·절 풀이). 개역을 인용한 문장과 krv 칸, 출처 칸은 그대로 둔다
+_JB = re.compile(r'(?<![가-힣])진 밖'); _njb = 0
+def _jb(o, key=None):
+    global _njb
+    if isinstance(o, str):
+        if key in ('krv', 'src', 'was') or not _JB.search(o): return o
+        ps = re.split(r'(?<=[.!?])(\s+)', o)
+        for i, q in enumerate(ps):
+            if '개역' in q: continue
+            ps[i], n = _JB.subn('진영 밖', q); _njb += n
+        return ''.join(ps)
+    if isinstance(o, list): return [_jb(a, key) for a in o]
+    if isinstance(o, dict): return {k: _jb(v, k) for k, v in o.items()}
+    return o
+if 'ntx02004' in KDONE:
+    for _f in sorted(glob.glob(f'{OUTB}/mz/*.json') + glob.glob(f'{OUTB}/nt/*.json') + glob.glob(f'{OUTB}/x/*.json')):
+        _t = open(_f).read()
+        if not _JB.search(_t): continue
+        _d = json.loads(_t); json.dump(_jb(_d), open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['‘진 밖’ → ‘진영 밖’'] = _njb
 for k, v in log.items(): print(k, ':', v)

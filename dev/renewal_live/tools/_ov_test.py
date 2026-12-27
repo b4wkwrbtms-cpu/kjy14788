@@ -638,4 +638,17 @@ for _b, _L in _KW.items():
         if _i not in _ch.setdefault('kw', {}): _ch['kw'][_i] = [_t, _w]; _nkw += 1
     json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
 log['켈러 까닭(옛 카드, kw)'] = _nkw
+# 12-27: 켈러 까닭(kw) 한 줄 고침. notes7/nt/kwfix/{묶음}.jsonl {b, c, id, old, new} (new 가 비면 그 줄을 뺀다). 카드를 고친 뒤 까닭 줄이 어긋나던 문제
+_kwn = 0; _kwbad = []
+for _f in sorted(glob.glob(f'{R}/notes7/nt/kwfix/*.jsonl'), key=lambda f: (not os.path.basename(f).startswith('ntx'), f)):   # 총괄 묶음(ntx)이 먼저: 확인 작업자는 그 뒤 글자를 보고 쓴다
+    if os.path.basename(_f)[:-6] not in KDONE: continue
+    for _l in open(_f):
+        if not _l.strip(): continue
+        _r = json.loads(_l); _xf = f'{OUTB}/x/{_r["b"]:02d}.json'; _d = json.load(open(_xf)); _kw = (_d.get(str(_r['c'])) or {}).get('kw') or {}
+        _e = _kw.get(_r['id'])
+        if not _e or _r['old'] not in _e[1]: _kwbad.append((_r['c'], _r['id'], _r['old'][:20])); continue
+        if _r.get('drop'): del _kw[_r['id']]
+        else: _e[1] = _e[1].replace(_r['old'], _r['new'], 1)
+        _kwn += 1; json.dump(_d, open(_xf, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['켈러 까닭 고침(kwfix)'] = f'{_kwn}, 못 찾음 {_kwbad}'
 for k, v in log.items(): print(k, ':', v)

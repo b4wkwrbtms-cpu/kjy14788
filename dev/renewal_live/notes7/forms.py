@@ -119,10 +119,14 @@ GR_GLOSS = {'현재': '현재(지금 이어지거나 되풀이되는 일로 봄)
 def gr_gloss(lab):
     return ' · '.join(GR_GLOSS.get(p, p) for p in lab.split(' · ')) if lab else lab
 
-def label_for(b, c, v, he):
+# 원어 파일의 형태 표시가 틀린 자리(손으로 확인): (책, 장, 절, 자음) → 표시. 레 2:9 는 앞의 바브 완료(베헤림)에 이어지는 바브 완료(12-29)
+FIXM = {(3, 2, 9, 'והקטיר'): 'HC/Vhq3ms'}
+def label_for(b, c, v, he, rd=''):
     ws = words(b, c, v)
     if not ws or not he: return ''
     toks = [t for t in re.split(r'[\s־]+', he) if t]
+    rds = (rd or '').split()
+    nm = dict(zip(toks, rds)) if len(rds) == len(toks) else {}   # 여러 낱말이면 어느 낱말의 꼴인지 한글 읽기로 밝힌다(12-29)
     labs = []
     for t in toks:
         hit = None
@@ -138,11 +142,13 @@ def label_for(b, c, v, he):
             for w in ws:
                 if strip(w[0]).endswith(strip(t)) or cons(w[0]).endswith(cons(t)): hit = w; break
         if hit is None: continue
-        lab = he_label(hit[2]) if b <= 39 else gr_gloss(gr_label(hit[2], hit[1]))
+        lab = he_label(FIXM.get((b, c, v, cons(t)), hit[2])) if b <= 39 else gr_gloss(gr_label(hit[2], hit[1]))
         if lab: labs.append((t, lab))
     if not labs: return ''
-    if len(labs) == 1: return labs[0][1]
-    return ' / '.join(f'{t}: {l}' for t, l in labs[:3])
+    if len(labs) == 1:
+        t, l = labs[0]
+        return f'{nm[t]}: {l}' if len(toks) > 1 and t in nm else l
+    return ' / '.join(f'{nm.get(t, t)}: {l}' for t, l in labs[:3])
 
 def run(root=f'{R}/app/bible'):
     n = tot = 0
@@ -153,7 +159,7 @@ def run(root=f'{R}/app/bible'):
                 for m in ms:
                     if not (m.get('fx') or m.get('ix')) or not m.get('he'): continue
                     tot += 1
-                    fm = label_for(b, int(c), int(v), m['he'])
+                    fm = label_for(b, int(c), int(v), m['he'], m.get('rd'))
                     if fm:
                         if m.get('fm') != fm: m['fm'] = fm; ch = True
                         n += 1

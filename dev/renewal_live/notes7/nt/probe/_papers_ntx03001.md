@@ -1,0 +1,4 @@
+# 레 1~10장 ‘깊이 볼 물음’ 논문(원문 확인, 전문은 /home/claude/private/papers/)
+- Esias E. Meyer, “Getting bad publicity and staying in power: Leviticus 10 …”, HTS 69(1), 2013, #1990, 7쪽. 10:1 ‘낯선 불’: Achenbach 불이 제단에서 온 것이 아님·대제사장의 일 / Nihan 답은 ‘명령하지 않으신’(10:1)에 있음 / Watts 무엇이 잘못인지 설명하지 않는 것. 10:16–20: Nihan은 아론이 율법 풀이에서 옳다고 인정받은 이야기. Meyer: 우리가 제대로 이해하지 못하는 글.
+- Gyung Yul Kim, “The hattat ritual and the Day of Atonement in the Book of Leviticus”, 프리토리아대 박사 논문, 2013. 10:17(5.3.3.2): 짊어진다(Kiuchi, Gane) / 없앤다(Milgrom, 김). 10:16–20(5.3.4.4): 9:24 불로 이미 받으셨으니 무효 걱정이 아니라 규정을 또 어긴 것 때문(김). Milgrom: 두 아들의 죽음으로 성소가 더러워져 먹는 제물이 태우는 제물로 바뀜. 끼얹기(5.2.4): Noth·Knierim·김 = 생명의 주인에게 피를 돌려 드림(예물이 아님: 피는 ‘불로 바치는 제물’이라 불리지 않음) / Noordtzij·Budd = 짐승을 바친다는 표시(Gilders 2004:72 인용).
+- Roy E. Gane, “The God Who is Affected by Human Problems”, 2021(앤드루스대 저장소). 10:17: 제사장이 백성의 잘못을 짊어져 속죄. 용서는 여호와가 하심(4:26 수동).

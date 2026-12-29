@@ -11,7 +11,10 @@ nz = lambda s: re.sub(r'[^א-ת\u0370-\u03ff]', '', ''.join(ch for ch in unicode
 NT = {}
 for f in glob.glob(f'{A}/nt/*.json'): NT.update(json.load(open(f)))
 def orig(b, c):
-    p = f'{OR}/{b:02d}/{c:03d}.json'; return json.load(open(p)) if os.path.exists(p) else {}
+    # 히브리어 절 번호가 우리와 다른 장(레 5:20–26=우리 6:1–7 등)은 forms.words 로 우리 절 번호에 맞춘다(12-29)
+    import forms
+    n = len(json.load(open(f'{A}/mz/{b:02d}.json'))[c - 1]['v'])
+    return {str(v): forms.words(b, c, v) for v in range(1, n + 1)}
 def vs(o, v): return (o.get(str(v)) or []) if isinstance(o, dict) else (o[v - 1] if v <= len(o) else [])
 lem = lambda w: str(w[1]).split('/')[-1].strip() if '/' in str(w[1]) and str(w[1]).split('/')[-1].strip()[:1].isdigit() else str(w[1])
 CARD = {}; IDX = collections.defaultdict(list); VN = collections.defaultdict(list)

@@ -311,7 +311,7 @@ if not CHECK:
             if cd is None: badn.append((b, c, v, 'link ' + r['link'])); continue
             ntj(b).setdefault(r['link'], cd)
             ex = next((e for e in lnv if e[0] == r['link'] and e[1] == r['term']), None)   # 12-26: 같은 카드라도 밑줄 말이 다르면 따로 붙인다(전에는 카드 제자리 밑줄에 남의 연결 설명이 덮였음)
-            if ex is None and r['link'] not in {i for (b_, c_, v_, _t), i in NEWMAP.items() if (b_, c_, v_) == (b, c, v)}: ex = next((e for e in lnv if e[0] == r['link'] and (b in (40, 41) or id(e) not in _LDONE)), None)   # 이 절이 제자리인 새 카드일 때만 따로 붙임. 12-27: 이번 빌드에서 이미 다른 밑줄로 붙인 줄에는 덮지 않는다(9:7 두 밑줄이 한 카드로 갈 때 설명이 뒤섞였음). 마태·마가는 그 뒤 whyfix 가 합쳐진 꼴을 기준으로 고쳤으니 그대로
+            if ex is None and r['link'] not in {i for (b_, c_, v_, _t), i in NEWMAP.items() if (b_, c_, v_) == (b, c, v)}: ex = next((e for e in lnv if e[0] == r['link'] and (b in (40, 41) or (id(e) not in _LDONE and (e[1] in r['term'] or r['term'] in e[1] or e[1] not in t)))), None)   # 12-29: 옛 밑줄과 말이 전혀 다르면 덮지 않고 새 밑줄을 만든다(레 7:24 ‘먹는 건 절대 안 된다’에 ‘써도 된다’ 설명이 붙었음). 이 절이 제자리인 새 카드일 때만 따로 붙임. 12-27: 이번 빌드에서 이미 다른 밑줄로 붙인 줄에는 덮지 않는다(9:7 두 밑줄이 한 카드로 갈 때 설명이 뒤섞였음). 마태·마가는 그 뒤 whyfix 가 합쳐진 꼴을 기준으로 고쳤으니 그대로
             if ex is not None:   # 이미 붙은 카드면 연결 설명만 바꾼다(중복 붙이기 금지)
                 while len(ex) < 4: ex.append(cd.get('k', 'hebrew') if len(ex) == 2 else '')
                 ex[3] = r.get('why', ''); _LDONE.add(id(ex)); nlink += 1; continue
@@ -698,4 +698,35 @@ if 'ntx02004' in KDONE:
         if not _JB.search(_t): continue
         _d = json.loads(_t); json.dump(_jb(_d), open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
 log['‘진 밖’ → ‘진영 밖’'] = _njb
+
+# 12-29: 주석가 존 길(John Gill)이 ‘길은’으로만 적혀 걷는 길로 읽히던 것(레 5장 처음 읽는 사람이 잡음). 문장 첫머리의 ‘길은/과/도/의’와, 주석가로만 쓰이는 ‘길이 …’만 ‘존 길’로 바꾼다.
+import re as _re2
+_GP = _re2.compile(r"(?:(?<=^)|(?<=[.!?] )|(?<=[.!?][’”)] )|(?<=[’”)] )|(?<=, )|(?<=\n))길(은|도|의|과)(?= )")
+_GI = _re2.compile(r"(?:(?<=^)|(?<=[.!?] )|(?<=[’”)] )|(?<=, )|(?<=[(]))길이(?= (?:지적|말한|말하는|전하는|소개|꼽은|든 |언급|고른|근거로|이렇게 읽는|이방인으로|넓힌|여기서 메시아|시리아어|이 연결|그렇게 읽|이 점을|이 방향|두 가능성|신 24:1))")
+_GX = {'ot-30-009-0817', 'ot-15-007-0078', 'nt-44-09-0591', 'ot-32-001-0822', 'ot-20-003-0381'}   # 정말 길 이야기인 카드
+def _gs(o):
+    if isinstance(o, str): yield o
+    elif isinstance(o, list):
+        for a in o: yield from _gs(a)
+    elif isinstance(o, dict):
+        for a in o.values(): yield from _gs(a)
+_ngl = 0
+def _gfix(o):
+    global _ngl
+    if isinstance(o, str):
+        o, a = _GP.subn(lambda m: '존 길' + m.group(1), o); o, b = _GI.subn('존 길이', o)
+        o = o.replace('존 길과 풀은', '존 길과 매튜 풀은').replace('존 길과 풀도', '존 길과 매튜 풀도'); _ngl += a + b
+        return o
+    if isinstance(o, list): return [_gfix(a) for a in o]
+    if isinstance(o, dict): return {k: (_gfix(a) if k != 'src' else a) for k, a in o.items()}
+    return o
+for _f in sorted(glob.glob(f'{OUTB}/nt/*.json')):
+    _d = json.load(open(_f)); _ch = False
+    for _i, _c in _d.items():
+        _t = ' '.join(_gs(_c))
+        if _i in _GX or not ('존 길' in _t or 'Gill' in _t or _re2.search(r'길 ?주석|길 \d', _t)): continue
+        _n = _gfix(_c)
+        if _n != _c: _d[_i] = _n; _ch = True
+    if _ch: json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['‘길은’ → ‘존 길은’'] = _ngl
 for k, v in log.items(): print(k, ':', v)

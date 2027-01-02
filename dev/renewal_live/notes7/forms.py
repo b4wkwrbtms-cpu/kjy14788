@@ -135,12 +135,16 @@ def label_for(b, c, v, he, rd=''):
                 if strip(w[0]) == strip(t): hit = w; break
             else:
                 if gcons(w[0]) == gcons(t): hit = w; break
+        pre = lambda w, f: f(w[0]).endswith(f(t)) and set(cons(w[0])[:len(cons(w[0])) - len(cons(t))]) <= set('ובלכהמש')   # 2027-01-02: 앞에 남는 글자가 접속사·전치사일 때만(‘레아흐’에 ‘아리아흐’의 꼴이 붙던 오류)
+        if hit is None and b <= 39 and len(cons(t)) >= 3:   # 앞에 붙은 접속사·전치사(ו, ב, ל, ה…)를 뺀 꼴로 적은 경우: 모음까지 같은 것 먼저
+            for w in ws:
+                if pre(w, strip): hit = w; break
         if hit is None and b <= 39:
             for w in ws:
                 if cons(w[0]) == cons(t): hit = w; break
-        if hit is None and b <= 39 and len(cons(t)) >= 3:   # 앞에 붙은 접속사·전치사(ו, ב, ל, ה…)를 뺀 꼴로 적은 경우
+        if hit is None and b <= 39 and len(cons(t)) >= 3:
             for w in ws:
-                if strip(w[0]).endswith(strip(t)) or cons(w[0]).endswith(cons(t)): hit = w; break
+                if pre(w, cons): hit = w; break
         if hit is None: continue
         lab = he_label(FIXM.get((b, c, v, cons(t)), hit[2])) if b <= 39 else gr_gloss(gr_label(hit[2], hit[1]))
         if lab: labs.append((t, lab))

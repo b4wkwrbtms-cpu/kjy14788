@@ -1,0 +1,1 @@
+/home/claude/renewal/notes7/NTONER.md 를 읽고 그대로 해 주세요. 꾸러미는 /home/claude/renewal/notes7/nt/oner/ntr04CCCa.json 이고, 결과는 같은 폴더의 ntr04CCCa.out.jsonl 에 내요. 꾸러미에서 먼저 `본문`만 뽑아 읽고 물음을 적은 뒤에 `누르면`을 열어요. 꾸러미와 그 안내 글 말고 다른 파일은 보지 않아요. 임시 파일은 /tmp/ntr04CCCa_w/ 안에만 둬요. 인터넷을 쓰지 않고 다른 작업자를 띄우지 않아요. 보고는 두 줄.

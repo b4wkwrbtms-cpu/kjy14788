@@ -92,6 +92,23 @@ if __name__ == '__main__':
             for e in [e for v in vv for e in notes(w, b, c, v) if not ((w, str(e)[:300]) in seen or seen.add((w, str(e)[:300])))]:
                 t = e['text'].strip(); rng = f"{e['c1']}:{e['v1']}" + (f"–{e['v2']}" if (e.get('v2') or e['v1']) != e['v1'] else '')
                 print(f"\n## {w} [{WHO[w][0]}] {OSIS[b-1]} {rng} ({len(t)}자)\n" + (t if full or len(t) <= 1200 else t[:1200] + f' …[{len(t)-1200}자 더: --full --w {w}]'))
+    elif a[0] == 'f':   # 2027-01-02: 낱말이 든 문단만 골라 보기(토큰 아끼기). f BB 장 절 "word1|word2" [--w 작품,작품] [문단 수=12]
+        b, c = int(a[1]), int(a[2]); v1, _, v2 = a[3].partition('-'); pat = re.compile(a[4], re.I); mx = int(a[5]) if len(a) > 5 else 12; got = []
+        for w in works():
+            if ws and not any(k in w for k in ws): continue
+            seen = set()
+            for v in range(int(v1), int(v2 or v1) + 1):
+                for e in notes(w, b, c, v):
+                    k = (e['c1'], e['v1'], e['text'][:80])
+                    if k in seen: continue
+                    seen.add(k); wide = (e.get('v2') or e['v1']) - e['v1']
+                    for p_ in re.split(r'\n\s*\n|(?<=[.!?])\s+(?=\(?\d+\)|Verse )', e['text']):
+                        h = pat.findall(p_)
+                        if h:
+                            m = pat.search(p_); i = max(0, m.start() - 350) if len(p_) > 900 else 0
+                            got.append((-len(set(str(x).lower() for x in h)), wide, w, f"{e['c1']}:{e['v1']}" + (f"–{e['v2']}" if wide else ''), ('…' if i else '') + p_[i:i + 900].strip() + ('…' if len(p_) > i + 900 else '')))
+        got.sort(key=lambda g: g[:3]); print(f'문단 {len(got)}개 가운데 {min(mx, len(got))}개(낱말이 많이 든 차례)')
+        for g in got[:mx]: print(f'\n## {g[2]} [{WHO[g[2]][0]}] {OSIS[b-1]} {g[3]}\n{g[4]}')
     elif a[0] == 'q':
         w, b, c, v, q = a[1], int(a[2]), int(a[3]), int(a[4]), a[5]; print(*quote_ok(w, b, c, v, q))
     elif a[0] == 's':

@@ -282,6 +282,14 @@ if not CHECK:
     def ntj(b):
         if b not in NTJ: NTJ[b] = json.load(open(f'{OUTB}/nt/{b:02d}.json'))
         return NTJ[b]
+    # 2027-01-02: dict/out 으로 낸 **새** 카드(옛 책에 없던 id)는 연결을 붙이기 전에 그 책 파일에 넣어 둔다(묶음이 done 목록에 있을 때만)
+    nnewd = 0
+    for _b in NTDONE:
+        for _r in rows(f'{R}/notes7/nt/dict/out_{_b}.jsonl') if os.path.exists(f'{R}/notes7/nt/dict/out_{_b}.jsonl') else []:
+            _m = re.match(r'^[a-z]+-(\d\d)-\d', _r['id'])
+            if _m and not any(_r['id'] in json.load(open(f)) for f in ([f'{OUTB}/nt/{_m.group(1)}.json'] if os.path.exists(f'{OUTB}/nt/{_m.group(1)}.json') else [])):
+                ntj(int(_m.group(1)))[_r['id']] = json.loads(json.dumps(_r['card'])); nnewd += 1
+    if nnewd: log['dict/out 새 카드 넣음'] = nnewd
     def findcard(cid):   # 카드 id 의 책 파일(원본)을 먼저 — 다른 책 파일에는 사본이 있다(12-20 마감 정리에서 발견)
         m_ = re.match(r'^n[tn]-(\d\d)-', cid or '')
         if m_ and os.path.exists(f'{OUTB}/nt/{m_.group(1)}.json') and cid in ntj(int(m_.group(1))): return ntj(int(m_.group(1)))[cid]
@@ -491,7 +499,8 @@ if not CHECK:
             for x in SADD.get(k, []):   # 마감 정리(ntf)가 낸 출처는 완성본 — 보강 출처는 같은 항목이 이미 있으면 넣지 않음
                 if k in SFINAL:
                     jt = ' '.join(str(y[0]) for y in cd.get('src') or []); key = re.search(r'「([^」]+)」', str(x[0]))
-                    if (key and key.group(1) in jt) or str(x[0])[:12] in jt: continue
+                    au_ = str(x[0]).split(',')[0].split('「')[0].strip()   # 2027-01-02: ‘토라 주석’처럼 여러 사람이 같은 책 이름을 쓰면 지은이까지 같아야 같은 항목
+                    if (key and any(key.group(1) in str(y[0]) and au_ in str(y[0]) for y in cd.get('src') or [])) or str(x[0])[:12] in jt: continue
                 if x not in (cd.get('src') or []): cd.setdefault('src', []).append(list(x)); nsrc += 1; ch = True
             for r in SFIX.get(k, []):   # 12-22: 출처 줄 한 줄 고침(old 가 든 줄 → new, new 가 빈 글이면 줄 삭제, url 이 있으면 주소도)
                 hit = False
@@ -517,11 +526,19 @@ if not CHECK:
             if not isinstance(cx, dict): continue
             for ls in (cx.get('ln') or {}).values():
                 for e in ls:
+                    if len(e) > 3 and isinstance(e[3], str) and e[3].startswith('이 해설은 다른 절에 달린 카드예요. 이 절과 이어지는 까닭:'):   # 2027-01-02 작업 말
+                        e[3] = e[3].split('이어지는 까닭:', 1)[1].strip(); nbrk += 1; ch = True
                     if len(e) > 3 and isinstance(e[3], str) and e[3].startswith('이 해설은 에 달린 카드예요.'):
                         e[3] = e[3][len('이 해설은 에 달린 카드예요.'):].lstrip(); nbrk += 1; ch = True
         if ch: json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
     log['깨진 연결 설명 틀 지움'] = nbrk
     log['새 카드·연결'] = f'{nnew} · {nlink}'
+    # 2027-01-02: 민수기 총괄 묶음이 뗀 연결을 다른 묶음(new)이 다시 붙인 것 → 마지막에 한 번 더 뗀다(다른 책은 뗀 뒤 일부러 다시 단 것이 있어 건드리지 않음)
+    for r in ntrows('unlink'):
+        if r.get('b') != 4: continue
+        _p = f'{OUTB}/x/{r["b"]:02d}.json'; _d = json.load(open(_p)); _l = ((_d.get(str(r['c'])) or {}).get('ln') or {}).get(str(r['v']))
+        if _l and len(_l) > 1 and any(e[0] == r['id'] for e in _l):
+            _l[:] = [e for e in _l if e[0] != r['id']]; json.dump(_d, open(_p, 'w'), ensure_ascii=False, separators=(',', ':'))
     if badn: log['새 카드 못 붙임'] = badn
     if bad: log['본문 고침 못 함(old 가 절에 정확히 한 번 있지 않음)'] = bad
     # 밑줄(ln)·옛 절 풀이가 바뀐 낱말에 걸려 있으면 알림
@@ -566,6 +583,23 @@ if _DC:
                         if str_replace_in(_d[_r['id']], _r['old'], _r['new']): _ch = True; _rc += 1
             if _ch: json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
 log['다시 쓴 사전 카드에 cfix 다시 붙임'] = _rc
+# 2027-01-02: 손보기(…c)·확인 단계가 낸 출처 더하기(srcadd)도 통째 카드에 덮이지 않게 다시 더한다
+_sa = 0
+if _DC:
+    _add = {}
+    for _b in NTDONE:
+        if re.match(r'^nt[vx]\d{5}', _b) and not _b.endswith('a'):
+            for _r in rows(f'{R}/notes7/nt/srcadd/{_b}.jsonl'):
+                if _r.get('id') in _DC: _add.setdefault(_r['id'], []).extend(_r.get('add') or [])
+    for _f in sorted(glob.glob(f'{OUTB}/nt/*.json')) if _add else []:
+        _d = json.load(open(_f)); _ch = False
+        for _k, _v in _add.items():
+            if _k in _d:
+                _s0 = _d[_k].setdefault('src', [])
+                for _x in _v:
+                    if not any(_y and _y[0] == _x[0] for _y in _s0): _s0.append(list(_x)); _ch = True; _sa += 1
+        if _ch: json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['통째 카드에 출처 더함'] = _sa
 # 7. forms, para
 FM = mod('forms', f'{R}/notes7/forms.py'); FM.run(OUTB)
 # 12-26 밤: 엘리콧 주석의 복음서는 플럼프터가, 매튜 풀 주석의 복음서는 이어 쓴 사람이 썼다 → 사람 이름을 책 이름으로(출처 칸은 그대로)
@@ -573,6 +607,7 @@ def _who(o, n):
     if isinstance(o, str):
         t = re.sub(r'엘리콧(?! 주석| 엮음)(\((?:[A-Za-z .]+)\))?(?!\()', lambda m: '엘리콧 주석' + (m.group(1) or ''), o)
         t = re.sub(r'매튜 풀(?! 주석)(\((?:[A-Za-z .]+)\))?(?!\()', lambda m: '매튜 풀 주석' + (m.group(1) or ''), t)
+        t = t.replace('이븐 에스라', '이븐 에즈라')   # 2027-01-02 이름 통일
         if t != o: n[0] += 1
         return t
     if isinstance(o, list): return [_who(x, n) for x in o]
@@ -594,7 +629,7 @@ if _LATECF:
         _ok = False
         for _f, _d in _files.items():
             if _r['id'] not in _d: continue
-            _s = json.dumps(_d[_r['id']], ensure_ascii=False); _hn = bool(_r.get('new')) and json.dumps(_r['new'], ensure_ascii=False)[1:-1] in _s; _ho = json.dumps(_r['old'], ensure_ascii=False)[1:-1] in _s
+            _s = json.dumps(_d[_r['id']], ensure_ascii=False); _hn = bool(_r.get('new')) and any(all(json.dumps(_p, ensure_ascii=False)[1:-1] in _s for _p in _nw.split('\n\n') if _p.strip()) for _nw in (_r['new'], _who(_r['new'], [0]))); _ho = json.dumps(_r['old'], ensure_ascii=False)[1:-1] in _s
             if _hn and (_r['old'] in _r['new'] or not _ho): _ok = True   # 이미 붙은 줄은 또 붙이지 않는다(보태는 고침이 두 번 찍히던 문제). 줄이는 고침은 old 가 남아 있으면 붙인다
             elif str_replace_in(_d[_r['id']], _r['old'], _r['new']): _ok = True; _dirty.add(_f)
         if _ok: _lc += 1
@@ -604,6 +639,23 @@ if _LATECF:
     if _kb: log['보강 못 붙임'] = _kb
     else: log.pop('보강 못 붙임', None)
     log['늦은 cfix 다시 붙임'] = _lc
+# 2027-01-02: 사람으로 소개한 자리는 사람 이름으로 되돌린다(‘목사 매튜 풀 주석은’ → ‘목사 매튜 풀은’, ‘엘리콧 주석이 엮은’ → ‘엘리콧이 엮은’)
+def _who2(o, n):
+    if isinstance(o, str):
+        t = re.sub(r'((?:목사|주교|감독|주석가|학자)(?: 찰스)? (?:엘리콧|매튜 풀)) 주석(?=\(|[은이과도의]|[ ,·])', r'\1', o)
+        t = t.replace('엘리콧 주석이 엮은', '엘리콧이 엮은')
+        t = t.replace('펄핏', '풀핏')   # 이름 통일
+        t = re.sub(r'(\d+(?:–\d+)?세기 [^.,“‘’”]{2,24}?) \1', r'\1', t)   # 소개말이 두 번 겹친 곳
+        if t != o: n[0] += 1
+        return t
+    if isinstance(o, list): return [_who2(x, n) for x in o]
+    if isinstance(o, dict): return {k: (json.loads(json.dumps(v, ensure_ascii=False).replace('펄핏', '풀핏')) if k == 'src' else _who2(v, n)) for k, v in o.items()}
+    return o
+_n2 = [0]
+for _f in sorted(glob.glob(f'{OUTB}/nt/*.json')) + sorted(glob.glob(f'{OUTB}/x/*.json')):
+    _d = json.load(open(_f)); _d2 = _who2(_d, _n2)
+    if _d2 != _d: json.dump(_d2, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['사람으로 소개한 이름 되돌림'] = _n2[0]
 
 GK = mod('grko', f'{R}/notes7/grko.py'); log['헬라어 한글 읽기 붙임'] = GK.run(APP)   # 12-19 사용자: 헬라어만 쓰고 읽기 빠진 곳
 PA = mod('para', f'{R}/notes7/para.py'); log['문단 나눔'] = PA.run(APP)

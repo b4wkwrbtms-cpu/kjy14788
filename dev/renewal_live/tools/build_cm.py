@@ -132,6 +132,9 @@ if __name__=='__main__':
             R=ent(w,[d for d in dirs if d not in('barnes-ot','cambridge')])
             if w=='barnes': R={**{k:v for k,v in R.items() if k[0]>=39},**mybible('Barnes',True)}
             if w=='cambridge': R=mybible('CBSC-c',False)
+            if w=='cambridge':   # 모듈에서 빠진 장을 Bible Hub 로 채운 서재 글(2027-01-02, 민 10–13장)
+                for k,es in ent(w,['cambridge']).items():
+                    if sum(len(x[4]) for x in es)>1.5*sum(len(x[4]) for x in R.get(k,[])): R[k]=es
         for (b,c),es in R.items():
             if c<1 or c>len(json.loads('0') if False else range(200)): continue
             es=sorted(es,key=lambda e:(e[0],e[2]))

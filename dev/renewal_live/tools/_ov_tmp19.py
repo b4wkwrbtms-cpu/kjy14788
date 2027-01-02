@@ -282,6 +282,14 @@ if not CHECK:
     def ntj(b):
         if b not in NTJ: NTJ[b] = json.load(open(f'{OUTB}/nt/{b:02d}.json'))
         return NTJ[b]
+    # 2027-01-02: dict/out 으로 낸 **새** 카드(옛 책에 없던 id)는 연결을 붙이기 전에 그 책 파일에 넣어 둔다(묶음이 done 목록에 있을 때만)
+    nnewd = 0
+    for _b in NTDONE:
+        for _r in rows(f'{R}/notes7/nt/dict/out_{_b}.jsonl') if os.path.exists(f'{R}/notes7/nt/dict/out_{_b}.jsonl') else []:
+            _m = re.match(r'^[a-z]+-(\d\d)-\d', _r['id'])
+            if _m and not any(_r['id'] in json.load(open(f)) for f in ([f'{OUTB}/nt/{_m.group(1)}.json'] if os.path.exists(f'{OUTB}/nt/{_m.group(1)}.json') else [])):
+                ntj(int(_m.group(1)))[_r['id']] = json.loads(json.dumps(_r['card'])); nnewd += 1
+    if nnewd: log['dict/out 새 카드 넣음'] = nnewd
     def findcard(cid):   # 카드 id 의 책 파일(원본)을 먼저 — 다른 책 파일에는 사본이 있다(12-20 마감 정리에서 발견)
         m_ = re.match(r'^n[tn]-(\d\d)-', cid or '')
         if m_ and os.path.exists(f'{OUTB}/nt/{m_.group(1)}.json') and cid in ntj(int(m_.group(1))): return ntj(int(m_.group(1)))[cid]
@@ -566,6 +574,23 @@ if _DC:
                         if str_replace_in(_d[_r['id']], _r['old'], _r['new']): _ch = True; _rc += 1
             if _ch: json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
 log['다시 쓴 사전 카드에 cfix 다시 붙임'] = _rc
+# 2027-01-02: 손보기(…c)·확인 단계가 낸 출처 더하기(srcadd)도 통째 카드에 덮이지 않게 다시 더한다
+_sa = 0
+if _DC:
+    _add = {}
+    for _b in NTDONE:
+        if re.match(r'^nt[vx]\d{5}', _b) and not _b.endswith('a'):
+            for _r in rows(f'{R}/notes7/nt/srcadd/{_b}.jsonl'):
+                if _r.get('id') in _DC: _add.setdefault(_r['id'], []).extend(_r.get('add') or [])
+    for _f in sorted(glob.glob(f'{OUTB}/nt/*.json')) if _add else []:
+        _d = json.load(open(_f)); _ch = False
+        for _k, _v in _add.items():
+            if _k in _d:
+                _s0 = _d[_k].setdefault('src', [])
+                for _x in _v:
+                    if not any(_y and _y[0] == _x[0] for _y in _s0): _s0.append(list(_x)); _ch = True; _sa += 1
+        if _ch: json.dump(_d, open(_f, 'w'), ensure_ascii=False, separators=(',', ':'))
+log['통째 카드에 출처 더함'] = _sa
 # 7. forms, para
 FM = mod('forms', f'{R}/notes7/forms.py'); FM.run(OUTB)
 # 12-26 밤: 엘리콧 주석의 복음서는 플럼프터가, 매튜 풀 주석의 복음서는 이어 쓴 사람이 썼다 → 사람 이름을 책 이름으로(출처 칸은 그대로)

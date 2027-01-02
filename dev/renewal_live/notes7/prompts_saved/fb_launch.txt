@@ -1,0 +1,1 @@
+/home/claude/renewal/notes7/nt/probe/oldfb_p04CCC.txt 를 처음부터 끝까지 읽고 그대로 해 주세요. 그 안에서 읽으라는 공통 규칙(OLDCOMMON.md, 맨 아래까지)과 파일들도 먼저 읽어요. 주석은 seojae.py f 로 필요한 문단부터 봐요. Firecrawl·인터넷은 쓰지 않고, 다른 작업자를 띄우지 않아요. 내기 전에 gramchk.py --vid ntv04CCCc 점검이 0인지 꼭 봐요. 보고는 지시문의 꼴대로 짧게.

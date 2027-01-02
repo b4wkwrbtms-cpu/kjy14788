@@ -378,6 +378,10 @@ mark.hl.has-note { border-bottom: 1.5px dotted var(--acc); }
 .sh-more { font: 13.5px/1.5 var(--ui); color: var(--mut); }
 .sh-link { display: block; width: 100%; text-align: left; padding: 11px 0; min-height: 44px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--fg); font: 15px/1.5 var(--ui); cursor: pointer; }
 .sh-link small { display: block; color: var(--mut); font-size: 12.5px; }
+.cm-e + .cm-e { border-top: 1px solid var(--line); margin-top: 1.2em; }
+.cm-t { font: 16.5px/1.62 Georgia, "Times New Roman", serif; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; -webkit-user-select: text; user-select: text; }
+.cm-t p { margin: 0 0 .85em; } .cm-t h5 { font: 600 15.5px/1.45 Georgia, serif; margin: 1em 0 .5em; } .cm-t blockquote { margin: 0 0 1em; padding-left: 12px; border-left: 2px solid var(--line); color: var(--mut); }
+.cm-ch { display: block; width: 100%; text-align: left; min-height: 52px; margin: 1.2em 0 .4em; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--fg); font: 600 15px/1.45 var(--ui); cursor: pointer; } .cm-ch small { display: block; font-weight: 400; color: var(--mut); font-size: 12.5px; }
 .sh-ta { width: 100%; min-height: 120px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--btn); color: var(--fg); font: 16px/1.6 var(--ui); resize: vertical; }
 .sh-q { margin: 0 0 12px; padding-left: 10px; border-left: 3px solid var(--acc); color: var(--fg); }
 .sh-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-family: var(--ui); }
@@ -1400,6 +1404,8 @@ $("reader").addEventListener("click", e => {
   const bv = t.closest("[data-bv]"); if (bv) { setBo("ver", bv.dataset.bv); return; }
   if (t.closest("[data-bopen]")) { toggleOpts(true); const o = $("rOpts"), x = o.querySelector("[data-bk]"); if (x) o.scrollTop = x.closest(".op-r").offsetTop - 10; return; }
   const nt = t.closest("[data-nt]"); if (nt) { e.preventDefault(); const vp = nt.closest("p.mz[data-pi]"); bibNote(nt.dataset.nt, nt.dataset.wy, vp ? { v: (String(vp.dataset.pi).match(/\d+/) || [])[0], w: nt.textContent } : null); return; }
+  const cmv = t.closest("[data-cmv]"); if (cmv) { cmList(+cmv.dataset.cmv); return; }
+  const cmw = t.closest("[data-cmw]"); if (cmw) { const [w, n] = cmw.dataset.cmw.split("|"); cmOpen(w, +n); return; }
   const vn = t.closest("[data-vn]"); if (vn) { e.preventDefault(); bibVerse(+vn.dataset.vn); return; }
   const fo = t.closest("[data-fold-open]"); if (fo) { R.opened[fo.dataset.foldOpen] = 1; rebuildDoc(); return; }
   const fcl = t.closest("[data-fold-close]"); if (fcl) { delete R.opened[fcl.dataset.foldClose]; rebuildDoc(); return; }
@@ -1537,7 +1543,7 @@ function bibDocHtml(d) {
       if (!R.opened[fi]) { if (n === folds[fi][0]) h += foldCard(folds[fi], fi, fi > 0 && folds[fi - 1][3] === folds[fi][3]); continue; }
       if (n === folds[fi][0]) h += `<button type="button" class="b-fold-x" data-fold-close="${fi}">${esc(folds[fi][3])} · 다시 접기</button>`;
     }
-    const hasS = !!(sv && sv.v && sv.v[n]) || (kel.ready && kelAtV(b, c, n).length > 0), hasM = !!(x && x.vn && x.vn[n]), hasF = hasM && x.vn[n].some(m => m.fx), canTap = b <= 11 || hasM || hasS || !!(x && x.ln && x.ln[n]);
+    const hasS = !!(sv && sv.v && sv.v[n]) || (kel.ready && kelAtV(b, c, n).length > 0), hasM = !!(x && x.vn && x.vn[n]), hasF = hasM && x.vn[n].some(m => m.fx), canTap = true;
     window.__kpS = x ? (x.__kps || (x.__kps = new Set(Object.values(x.kp || {}).flat()))) : new Set(); window.__dpS = x && x.dp ? (x.__dps || (x.__dps = new Set(x.dp))) : new Set(); const vkM = hasM ? x.vn[n] : [], kKr = vkM.some(m => m.fx), kIx = vkM.some(m => m.ix || (!m.fx && m.m !== "사본 차이")), kMs = vkM.some(m => m.m === "사본 차이"), vkDots = (kKr ? '<i class="vd kr"></i>' : "") + (kIx ? '<i class="vd ix"></i>' : "") + (kMs ? '<i class="vd ms"></i>' : "") + (hasS ? '<i class="vd sm"></i>' : "") + ((x && x.kp && x.kp[n]) ? '<i class="vd kp"></i>' : ""), kKp = !!(x && x.kp && x.kp[n]), vkCls = " vk" + (kKr ? " k-kr" : kKp ? " k-kp" : kIx ? " k-ix" : kMs ? " k-ms" : hasS ? " k-sm" : "");
     const num = o.nonum ? "" : `<sup class="${canTap ? "vn-t" : ""}${hasM ? " has" : ""}${hasF ? " fx" : ""}${hasS ? " sm" : ""}${vkCls}"${canTap ? ` data-vn="${n}" role="button" tabindex="0" aria-label="${n}절 원어·메모 보기"` : ""}>${n}${vkDots}</sup>`;
     if (showMz) {
@@ -1559,6 +1565,7 @@ function bibDocHtml(d) {
     (x.un || []).forEach(u => { if (!seen.has(u[0])) { seen.add(u[0]); ids.push([u[0], u[1], ""]); } });
     if (ids.length) { const nt = BNT[b]; h += `<details class="b-allnt" data-ntall="${b}"><summary>이 장의 해설 ${ids.length}개 · 인물·지명·원어·생활</summary><div class="b-chips">${ids.map(([id, k, w]) => `<button type="button" class="b-chip ${NK[k] ? NK[k][1] : ""}" data-nt="${esc(id)}">${esc(nt && nt[id] ? nt[id].t : (w || "해설"))}</button>`).join("")}</div></details>`; }
   }
+  h += `<button type="button" class="cm-ch" data-cmv="0">이 장의 주석 원문 펴 보기<small>칼뱅·웨슬리·매튜 헨리·라시 등 · 영어</small></button>`;
   h += `<p class="d-cap">${showMz ? "20대 말투는 개역한글을 원어(히브리어·헬라어) 뜻에서 벗어나지 않게 우리 말투로 다시 쓴 본문이에요. 원어 기준으로 고친 절은 절 번호에 ✎가 붙어요." : "개역한글 본문이에요."} 절 번호를 누르면 원어와 메모를 볼 수 있어요.</p>`;
   return h;
 }
@@ -1592,6 +1599,7 @@ async function bibNote(id, wy, at) {   /* at: 누른 절과 말. 다른 절의 �
       if (sml.length) extra += `<h4>설교에서 이 말씀 (${BIB[b][0]} ${d.c}:${vv})</h4>` + sml.slice(0, 5).map(([sid, i]) => { const s = SMBY[sid], m = s && s.m && s.m[i]; return s ? `<button type="button" class="sh-link" data-open="${esc(sid)}">${esc(s.title)}<small>${esc(s.preacher)} 목사 · ${esc(kelSnip(m && m.how, 90))}</small></button>` : ""; }).join("");
       if (kel.ready) extra += kelMentionsHtml(kelAtV(b, d.c, vv), 4);
     }
+    const cv = at && +at.v || vv; if (cv) extra += cmBtn(cv);
   }
   fillSheet(n ? (wy ? (at && at.v && !wy.startsWith("이 해설은 ") ? `<div class="nt-wy"><p class="nt-wyh"><small>${esc(BIB[b][0])} ${d.c}:${at.v}</small>${esc(at.w)}</p>${wy.split(/\n+/).map(x => `<p>${refHtml(x)}</p>`).join("")}</div><details class="nt-fold"><summary>함께 읽을 카드 · ${esc(n.t || "")}</summary>${noteHtml(n, b, d.c, id)}</details>` : `<p class="nt-wy">${esc(wy)}</p>` + noteHtml(n, b, d.c, id)) : noteHtml(n, b, d.c, id)) + extra : `<p class="sh-more">해설을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 눌러 주세요.</p>`, n ? `${(NK[n.k] || ["해설"])[0]} 해설 · ${BIB[b][0]} ${d.c}장` : "해설");
   if (nt) { const box = $("pgc").querySelector("[data-ntall]"); if (box && !box.dataset.named) { box.dataset.named = "1"; box.querySelectorAll("[data-nt]").forEach(bt => { const x = nt[bt.dataset.nt]; if (x) bt.textContent = x.t; }); } }
@@ -1618,8 +1626,51 @@ async function bibVerse(n) {
   const sv = smvOf(b, c), sml = sv && sv.v && sv.v[n] || [];
   if (sml.length) h += `<h4 class="vk-h sm">설교에서 이 말씀</h4>` + sml.map(([sid, i]) => { const s = SMBY[sid], m = s && s.m && s.m[i]; if (!m) return ""; return `<div class="vm"><button type="button" class="sh-link" data-open="${esc(sid)}">${esc(s.title)}<small>${esc(s.preacher)} 목사</small></button><p>${refHtml(m.how || "")}</p>${m.quote ? `<p class="n-cap">“${esc(m.quote)}”</p>` : ""}</div>`; }).join("");
   if (kel.ready) h += kelMentionsHtml(kelAtV(b, c, n), 6);
+  h += cmBtn(n);
   h += `<p class="vk-legend"><i class="vd kr"></i>빨강: 개역한글과 달라진 곳<i class="vd ix"></i>파랑: 원어로 본 중요한 의미·해석<i class="vd ms"></i>보라: 사본 차이<i class="vd sm"></i>초록: 설교에서 다룬 절<i class="vd kp"></i>청록: 켈러라면 짚고 갈 곳</p>`;
   fillSheet(h, ref);
+}
+/* 주석 원문 (2027-01-02): 공개 저작물과 공개를 허락한 판만. 장마다 묶음 하나(gz)를 받아 풀어요 */
+const CMC = new Map(); let CMW = null;
+function getGz(u) {
+  if (CMC.has(u)) return CMC.get(u);
+  const p = fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(async a => {
+    const h = new Uint8Array(a, 0, 2);
+    if (h[0] !== 0x1f || h[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(a));
+    if (!("DecompressionStream" in window)) throw new Error("old");
+    return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  });
+  CMC.set(u, p); p.catch(() => CMC.delete(u)); if (CMC.size > 12) CMC.delete(CMC.keys().next().value);
+  return p;
+}
+async function cmLoad(b, c) { if (!CMW) { const w = await getJ("../bible/cm1/works.json"); if (!w) throw 0; CMW = w.works; } return getGz(`../bible/cm1/v/${bk2(b)}/${String(c).padStart(3, "0")}.gz`); }
+function cmBtn(n) { return `<button type="button" class="sh-link" data-cmv="${n}">이 절의 주석 원문 보기<small>칼뱅·웨슬리·매튜 헨리·라시 등 · 영어 원문</small></button>`; }
+const cmHit = (e, c, n) => n === 0 || (e[0] >= 1 && e[0] <= n && (e[1] > c || e[2] >= n));
+function cmRange(b, c, e) { if (!e[0]) return "장 머리말"; return e[1] > c ? `${c}:${e[0]}–${e[1]}:${e[2]}` : `${c}:${e[0]}${e[2] > e[0] ? "–" + e[2] : ""}`; }
+const cmErr = x => `<p class="sh-more">${x && x.message === "old" ? "이 기기의 브라우저가 오래되어 원문 묶음을 풀지 못했어요. 아이폰은 iOS 16.4부터 열려요." : "주석 원문을 불러오지 못했어요. 인터넷에 연결한 뒤 다시 눌러 주세요."}</p>`;
+async function cmList(n) {
+  const d = R.doc; if (!d || d.kind !== "bib") return; const { b, c } = d, ref = n ? `${BIB[b][0]} ${c}:${n}` : `${BIB[b][0]} ${c}장`, tt = `${ref} 주석 원문`;
+  openSheet(tt, `<p class="sh-more">주석 목록을 불러오는 중…</p>`);
+  let o; try { o = await cmLoad(b, c); } catch (x) { fillSheet(cmErr(x), tt); return; }
+  const G = { w: ["절마다 푼 주석", ""], j: ["유대 주석", ""], s: ["설교·강해", ""] }; let k = 0;
+  CMW.forEach(([w, nm, who, g]) => {
+    const long = o.l[w], es = (long || o.w[w] || []).filter(e => cmHit(e, c, n)); if (!es.length) return; k++;
+    const len = es.reduce((a, e) => a + (long ? e[4] : e[4].length), 0), rg = n && es.length === 1 ? cmRange(b, c, es[0]) + " · " : es.length > 1 ? `${es.length}꼭지 · ` : "";
+    G[g][1] += `<button type="button" class="sh-link" data-cmw="${w}|${n}">${esc(nm)}<small>${esc(who)} · ${rg}약 ${len >= 10000 ? (len / 10000).toFixed(1).replace(/\.0$/, "") + "만" : len >= 1000 ? Math.round(len / 1000) + "천" : len} 글자</small></button>`;
+  });
+  fillSheet((k ? `<p class="n-cap">영어 원문이에요. 글을 길게 누르면 아이폰의 ‘번역’으로 볼 수 있어요.</p>` : "") + Object.values(G).map(([t, h]) => h ? `<h4>${t}</h4>${h}` : "").join("") + (k ? (n ? `<button type="button" class="sh-link" data-cmv="0">이 장 전체의 주석 보기</button>` : "") : `<p class="sh-more">이 절을 따로 다룬 주석이 없어요.</p><button type="button" class="sh-link" data-cmv="0">이 장 전체의 주석 보기</button>`), tt);
+}
+function cmText(t) {
+  return String(t).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => /^#+\s/.test(p) ? `<h5>${esc(p.replace(/^#+\s*/, ""))}</h5>` : /^>/.test(p) ? `<blockquote>${esc(p.replace(/^>\s?/gm, "").trim()).replace(/\s*\n\s*/g, "<br>")}</blockquote>` : `<p>${esc(p).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>").replace(/\n/g, "<br>")}</p>`).join("");
+}
+async function cmOpen(w, n) {
+  const d = R.doc; if (!d || d.kind !== "bib") return; const { b, c } = d, W = (CMW || []).find(x => x[0] === w); if (!W) return;
+  const tt = `${W[1]} · ${BIB[b][0]} ${c}${n ? ":" + n : "장"}`;
+  openSheet(tt, `<p class="sh-more">원문을 불러오는 중…</p>`);
+  let es; try { const o = await cmLoad(b, c); es = o.l[w] ? await getGz(`../bible/cm1/l/${bk2(b)}/${String(c).padStart(3, "0")}-${w}.gz`) : o.w[w]; } catch (x) { fillSheet(cmErr(x), tt); return; }
+  es = (es || []).filter(e => cmHit(e, c, n));
+  const src = [...new Set(es.map(e => e[5]).filter(Boolean))];
+  fillSheet(`<p class="n-cap">${esc(W[2])} · ${esc(src.length ? src.join(" / ") : W[4])}</p>` + es.map(e => `<section class="cm-e"><h4>${esc(BIB[b][0])} ${esc(cmRange(b, c, e))}</h4><div class="cm-t" lang="en">${e[3] && e[3] !== "장 머리말" ? `<h5>${esc(e[3])}</h5>` : ""}${cmText(e[4])}</div></section>`).join(""), tt);
 }
 /* 성경 목차 화면 */
 function bibBookRead(b) { let n = 0; for (let c = 1; c <= BIB[b][1]; c++) if (S.done[bibSid(b, c)]) n++; return n; }
